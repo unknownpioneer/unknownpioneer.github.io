@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宪法学背诵卡片 · 马工程《宪法学》期末</title>
+<style>
+  :root{
+    --paper:#f7f3ea;
+    --card:#fffdf8;
+    --ink:#1f2328;
+    --muted:#6b6558;
+    --line:#ded5c3;
+    --accent:#9c3b32;
+    --accent-soft:#f3e4e0;
+    --ok:#2f6b4f;
+    --ok-soft:#e4efe8;
+    --shadow:0 10px 30px rgba(60,45,25,.10), 0 2px 6px rgba(60,45,25,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    min-height:100vh;
+    background-image:radial-gradient(rgba(120,100,70,.07) 1px, transparent 1px);
+    background-size:22px 22px;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:28px 18px 56px;}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;}
+  h1{
+    font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+    font-weight:900;font-size:30px;letter-spacing:.04em;margin:0;line-height:1.15;
+  }
+  h1 small{display:block;font-family:"Noto Sans SC",sans-serif;font-weight:400;font-size:12px;letter-spacing:.18em;color:var(--muted);margin-top:8px;}
+  .stat{font-size:13px;color:var(--muted);text-align:right;line-height:1.7;}
+  .stat b{color:var(--accent);font-size:20px;font-family:"Noto Serif SC",serif;font-weight:700;}
+  .bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 16px;}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s;}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:240px;}
+  .chip{
+    border:1px solid var(--line);background:var(--card);color:var(--muted);
+    font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer;font-family:inherit;
+    transition:all .15s;white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--accent);color:var(--accent);}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .chip .n{opacity:.55;font-size:11px;margin-left:4px;}
+  .viewbtns{display:flex;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card);}
+  .viewbtns button{
+    border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:13px;
+    padding:5px 12px;border-radius:999px;cursor:pointer;
+  }
+  .viewbtns button.on{background:var(--ink);color:#fff;}
+
+  .switchline{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px;color:var(--muted);}
+  .switchline label{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;}
+  .switchline input{accent-color:var(--accent);}
+
+  /* 卡片 */
+  .stage{perspective:1600px;}
+  .card{
+    position:relative;width:100%;min-height:420px;cursor:pointer;
+    transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.2,1);
+  }
+  .card.flipped{transform:rotateY(180deg);}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:34px 38px;display:flex;flex-direction:column;
+  }
+  .face.back{transform:rotateY(180deg);background:#fffefb;}
+  .face .meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.1em;color:var(--muted);margin-bottom:18px;}
+  .face .tag{background:var(--accent-soft);color:var(--accent);padding:3px 10px;border-radius:4px;letter-spacing:.05em;font-weight:500;}
+  .face .q{
+    font-family:"Noto Serif SC","Songti SC",serif;font-weight:700;font-size:26px;line-height:1.55;
+    letter-spacing:.02em;flex:1;display:flex;align-items:center;
+  }
+  .face .a{font-size:17px;line-height:1.95;letter-spacing:.01em;flex:1;overflow:auto;padding-right:6px;}
+  .face .a p{margin:0 0 10px;}
+  .face .a b{color:var(--accent);font-weight:700;}
+  .hint{font-size:12px;color:var(--muted);margin-top:14px;letter-spacing:.05em;}
+  .face .foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;border-top:1px dashed var(--line);padding-top:14px;}
+  .mark{
+    border:1px solid var(--line);background:transparent;color:var(--muted);font-family:inherit;
+    font-size:13px;padding:6px 14px;border-radius:999px;cursor:pointer;
+  }
+  .mark.done{background:var(--ok-soft);color:var(--ok);border-color:#bcd6c6;font-weight:700;}
+  .flipbtn{
+    border:0;background:var(--ink);color:#fff;font-family:inherit;font-size:13px;
+    padding:7px 16px;border-radius:999px;cursor:pointer;
+  }
+
+  .controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap;}
+  .ctrl{
+    border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:14px;
+    padding:10px 20px;border-radius:10px;cursor:pointer;transition:all .15s;
+  }
+  .ctrl:hover{border-color:var(--accent);color:var(--accent);}
+  .ctrl.primary{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .ctrl.primary:hover{background:#333;color:#fff;}
+  .ctrl:disabled{opacity:.35;cursor:not-allowed;}
+  .counter{font-family:"Noto Serif SC",serif;font-size:15px;color:var(--muted);min-width:92px;text-align:center;letter-spacing:.05em;}
+
+  /* 清单视图 */
+  .list{display:none;}
+  .list.on{display:block;}
+  .cardview.off{display:none;}
+  .item{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:10px;
+  }
+  .item .iq{font-family:"Noto Serif SC",serif;font-weight:700;font-size:17px;line-height:1.6;display:flex;gap:10px;}
+  .item .iq .tag{flex:none;font-family:"Noto Sans SC",sans-serif;font-weight:500;font-size:11px;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:4px;height:fit-content;margin-top:3px;letter-spacing:.05em;}
+  .item .ia{margin-top:10px;font-size:14.5px;line-height:1.9;color:#3a352c;padding-left:2px;}
+  .item .ia b{color:var(--accent);}
+  .empty{text-align:center;color:var(--muted);padding:60px 0;font-size:15px;}
+
+  kbd{font-family:inherit;font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:#fff;color:var(--muted);}
+
+  @media (max-width:640px){
+    .wrap{padding:18px 12px 48px;}
+    h1{font-size:23px;}
+    .face{padding:24px 20px;}
+    .face .q{font-size:20px;}
+    .face .a{font-size:15px;line-height:1.85;}
+    .card{min-height:460px;}
+    .ctrl{padding:9px 14px;font-size:13px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>宪法学背诵卡片<small>马工程《宪法学》· 期末重点 · 自测翻卡</small></h1>
+    <div class="stat">
+      已掌握 <b id="doneNum">0</b> / <span id="totalNum">0</span><br>
+      <span id="leftNum">还剩 0 张未掌握</span>
+    </div>
+  </header>
+  <div class="bar"><i id="barFill"></i></div>
+
+  <div class="toolbar">
+    <div class="chips" id="chips"></div>
+    <div class="viewbtns">
+      <button id="vCard" class="on">卡片</button>
+      <button id="vList">清单</button>
+    </div>
+  </div>
+  <div class="switchline">
+    <label><input type="checkbox" id="onlyTodo"> 只看未掌握</label>
+    <span>点卡片翻面 · 键盘 <kbd>空格</kbd> 翻面 · <kbd>←</kbd><kbd>→</kbd> 换卡 · <kbd>M</kbd> 标记</span>
+  </div>
+
+  <!-- ===== 视图：卡片 ===== -->
+  <div class="cardview" id="cardview">
+    <div class="stage">
+      <div class="card" id="card">
+        <div class="face front">
+          <div class="meta"><span class="tag" id="fCat">—</span><span id="fIdx">— / —</span></div>
+          <div class="q" id="fQ">加载中…</div>
+          <div class="hint">想好了再翻面 →</div>
+        </div>
+        <div class="face back">
+          <div class="meta"><span class="tag" id="bCat">—</span><span>答案要点</span></div>
+          <div class="a" id="bA"></div>
+          <div class="foot">
+            <button class="mark" id="btnMark">标记为已掌握</button>
+            <button class="flipbtn" id="btnFlipBack">翻回正面</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="ctrl" id="btnPrev">← 上一张</button>
+      <span class="counter" id="counter">1 / 1</span>
+      <button class="ctrl primary" id="btnNext">下一张 →</button>
+      <button class="ctrl" id="btnShuffle">打乱顺序</button>
+      <button class="ctrl" id="btnReset">重置进度</button>
+    </div>
+  </div>
+
+  <!-- ===== 视图：清单 ===== -->
+  <div class="list" id="list"></div>
+</div>
+
+<script>
+/* ===== 分类 ===== */
+const CATS = ["重点","总论","历史","原则","国家性质","基本制度","基本权利","国家机构","特区","宪法监督"];
+const SHORT = {"重点":"重点","总论":"总论","历史":"历史","原则":"原则","国家性质":"国家性质","基本制度":"基本制度","基本权利":"基本权利","国家机构":"国家机构","特区":"特区","宪法监督":"宪法监督"};
+
+/* ===== 卡片数据 [分类, 正面问题, 背面答案] ===== */
+const CARDS = [
+/* ---------- 重点突破：宪法渊源 ---------- */
+["重点","宪法渊源的一般列举有哪六类？","① 宪法典及宪法修正案\n② 宪法性法律\n③ 宪法惯例\n④ 宪法判例\n⑤ 宪法解释\n⑥ 国际条约与国际习惯\n\n注意：六类只是<b>一般类型</b>，落到我国必须另行判断。"],
+["重点","什么是根本法意义上的宪法？","<b>仅指</b>具有最高法律效力的<b>宪法典（包括宪法修正案）及宪法解释</b>。\n这是马工程教材区分“两个意义上的宪法”的第一层，答渊源题必写。"],
+["重点","什么是部门法意义上的宪法？","除根本法意义上的宪法外，还包括<b>普通法律中有关调整宪法关系内容的法律</b>，如选举法、国家机关组织法等，即“宪法相关法”。\n它属于宪法部门，但不等于是宪法的渊源。"],
+["重点","为什么宪法性法律不是我国宪法的渊源？（易错）","作为宪法表现形式的宪法性法律，仅指<b>不成文宪法国家</b>中规定宪法内容、作为宪法组成部分的一系列法律。\n我国是成文宪法、刚性宪法国家，宪法性法律与其他法律效力相同，<b>不具有最高法律效力</b>，因此不是我国宪法渊源。"],
+["重点","按教材口径，我国的宪法渊源有哪些？","① 宪法典及其修正案：基本渊源\n② 宪法解释（全国人大常委会）：与宪法典同属根本法意义上的宪法\n③ 宪法惯例：通说承认，但不具法律强制力\n④ 宪法性法律：<b>不是</b>渊源\n⑤ 宪法判例：不存在\n⑥ 国际条约：宪法无明文，学理有争议"],
+["重点","为什么我国不存在宪法判例？","① 没有宪法诉讼与违宪审查的司法实践\n② 未建立判例制度\n齐玉苓案所依据的批复于2008年已停止适用，不能作为我国存在宪法判例的依据。"],
+["重点","举三个我国宪法惯例的例子。","① 全国人大与全国政协会议同期召开\n② 宪法修正案由全国人大公告公布\n③ 宪法宣誓由全国人大常委会主持\n（宪法惯例长期实践中形成、被反复运用，不写入宪法典）"],
+["重点","我国宪法解释权归谁？其性质是什么？","<b>全国人民代表大会常务委员会</b>。属于立法机关解释模式（由立法机关行使解释权），其解释与宪法典共同构成根本法意义上的宪法。"],
+
+/* ---------- 重点突破：政权组织形式 ---------- */
+["重点","什么是政权组织形式（政体）？","统治阶级采取何种形式组织政权机关、实现国家权力，解决“<b>权力怎样被组织起来行使</b>”。它与解决“谁掌握权力”的国体相区别。\n我国政体：人民代表大会制度。"],
+["重点","我国人民代表大会制度的四项基本内容。","① 国家的一切权力属于人民（逻辑起点）\n② 人民通过民主选举产生人大代表，组成全国人大和地方各级人大，作为人民行使国家权力的机关\n③ 行政机关、监察机关、审判机关、检察机关都由人大产生，对它负责、受它监督\n④ 国家机构实行民主集中制，中央与地方职权划分遵循在中央统一领导下充分发挥地方主动性、积极性"],
+["重点","为什么说人民代表大会制度是根本政治制度？（三点）","① 直接体现人民民主专政的国家性质，是人民当家作主的根本途径和形式\n② 是国家权力的来源：其他机关由它产生、对它负责、受它监督\n③ 是其他政治制度赖以建立的基础（民族区域自治、基层群众自治、选举制度都在其框架内运行）"],
+["重点","人民代表大会制度与西方“三权分立”的四点区别。","① 经济基础：公有制为主体 vs 私有制\n② 阶级本质：人民当家作主 vs 资产阶级内部分权\n③ 组织原则：民主集中制 vs 分权制衡\n④ 权力结构：最高国家权力机关统一行使国家权力 vs 立法、行政、司法平行制衡"],
+["重点","国体与政体如何区分？","国体＝国家性质，回答“<b>谁掌握国家权力</b>”，我国是人民民主专政；\n政体＝政权组织形式，回答“<b>权力怎样组织行使</b>”，我国是人民代表大会制度。\n二者不可说反。"],
+["重点","人民代表大会制度的优越性。","便于人民当家作主；便于集中统一行使国家权力；便于国家机关合理分工协作；能够兼顾中央统一领导与地方主动性积极性。"],
+
+/* ---------- 重点突破：国家结构形式 ---------- */
+["重点","什么是国家结构形式？类型有哪些？","指国家整体与组成部分之间、中央与地方之间的权力关系，解决“国家怎样被划分与联结”。\n类型：单一制与复合制（联邦制、邦联制）。"],
+["重点","单一制与联邦制的根本区别。","单一制：全国只有一部宪法、一个中央政权、统一国籍，地方权力由中央授予。\n联邦制：联邦与成员单位各有宪法和权限，成员单位的权力源自联邦宪法的划分，不是中央授予。"],
+["重点","我国单一制下的三类地方制度。","① 一般地方：省、市、县、乡各级，依法行使职权，接受中央统一领导\n② 民族区域自治地方：自治区、自治州、自治县，设自治机关、行使自治权\n③ 特别行政区：享有高度自治权包括终审权，保持原有资本主义制度"],
+["重点","我国采用单一制的原因（三层）。","历史：长期统一的历史传统；\n民族：各民族大杂居、小聚居的分布格局决定的民族团结需要；\n制度：社会主义制度下人民根本利益的一致性。"],
+["重点","易错：单一制是否意味着地方没有自主权？","不是。宪法第三条第四款确立在中央统一领导下充分发挥地方主动性、积极性的原则；民族区域自治地方享有自治权，特别行政区享有高度自治权，二者都是单一制框架内的特殊安排。"],
+
+/* ---------- 重点突破：基本权利保障与限制 ---------- */
+["重点","公民基本权利保障的四条途径。","① 宪法保障：宪法确认为最高效力规范，任何法律不得抵触\n② 立法保障：普通法律将宪法权利具体化，明确主体、内容、实现方式与救济\n③ 行政保障：提供公共服务与给付行政，同时行政权须受法律保留与正当程序约束\n④ 司法保障：诉请法院救济；法院进行合法性、合宪性判断；备案审查、合宪性审查"],
+["重点","限制基本权利的三项原则。","① <b>法律保留</b>：须有宪法或法律依据；人身自由、剥夺政治权利、犯罪与刑罚等属法律绝对保留事项\n② <b>比例原则</b>：适当性（手段有助于目的）、必要性（最小侵害）、均衡性（损害与利益不显失均衡）\n③ <b>本质内容保障</b>：不得掏空权利核心内容"],
+["重点","比例原则的三阶如何检验？","适当性：手段是否有助于目的实现；\n必要性：是否存在侵害更小的替代手段；\n均衡性：造成的损害与所实现的利益是否明显失衡。\n任何一阶不通过，即属违宪。"],
+["重点","合宪性审查的三档审查基准。","① 严格审查：涉及核心权利、嫌疑分类（户籍、性别、民族等），要求重大迫切利益＋最小侵害\n② 中度审查：涉及重要权利或准嫌疑分类，要求目的实质重要、手段有实质关联\n③ 合理性审查：一般社会经济措施，只要求目的正当、手段不显失均衡"],
+["重点","限制基本权利的总依据是哪一条？","<b>宪法第五十一条</b>：公民在行使自由和权利的时候，不得损害国家的、社会的、集体的利益和其他公民的合法的自由和权利。"],
+["重点","基本权利的概念与四个特征。","由宪法确认和保障的、公民对国家享有的最重要的权利。\n特征：固有性、普遍性、不可转让性、法定性。"],
+["重点","基本权利的主体与效力。","主体：主要是公民；法人和其他组织在性质允许范围内可成为部分权利主体；外国人享有政治权利以外的人身自由等权利。\n效力：对国家权力的防御效力（约束立法、行政、司法）；在一定程度上对私人关系的辐射效力。"],
+
+/* ---------- 重点突破：平等权 ---------- */
+["重点","什么是平等权？宪法依据在哪？","公民在法律面前一律平等，国家不得因民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限等作出不合理差别对待。\n依据：第三十三条第二款（总依据）；第四条民族平等；第四十八条男女平等。"],
+["重点","平等权的双重属性。","既是宪法的<b>基本原则</b>（贯穿立法、执法、司法），又是公民的<b>具体基本权利</b>（可单独主张救济）。"],
+["重点","平等权判断的四步框架（案例题）。","① 是否构成差别对待（找出区别处理的标准）\n② 差别对待的目的是否正当（公共利益、保护特殊群体可正当；管理便利、身份偏好不正当）\n③ 手段与目的之间有无实质关联（如驾驶技能与户籍无关、身高与会计岗位无关）\n④ 是否超出必要限度（有无侵害更小的替代手段）"],
+["重点","哪些属于允许的合理差别？举例。","本质：通过差别对待实现实质平等。\n例：① 对妇女、未成年人、老年人、残疾人的特殊保护\n② 少数民族在选举、教育、文化方面的照顾\n③ 特殊职业基于岗位需要的资格条件（如警察体检标准）"],
+["重点","平等权最常见的三个答题错误。","① 把平等理解为“绝对同等对待”或平均主义\n② 把“禁止歧视”扩展到一切差别\n③ 只写“违反平等权”而不做目的与关联性分析"],
+
+/* ---------- 重点突破：监督权与请求权 ---------- */
+["重点","宪法第四十一条规定了哪六项权利？","批评权、建议权、申诉权、控告权、检举权、取得赔偿权。\n义务主体：国家机关和国家工作人员。\n边界：不得捏造或歪曲事实进行诬告陷害；任何机关不得压制和打击报复。"],
+["重点","监督权与请求权如何分组？","监督权：批评权、建议权（不以违法为前提）；控告权、检举权（针对违法失职行为，控告多与自身权益有关，检举多无直接利害关系）。\n请求权：申诉权（请求有权机关重新处理）、取得赔偿权（依《国家赔偿法》）。"],
+["重点","易混：第四十一条的申诉控告检举与诉讼法上的救济。","前者是宪法上的监督与请求，义务主体是国家机关和国家工作人员；后者是起诉、上诉、申请再审等程序性诉讼权利。答题不能用诉讼法的规定替代宪法条文。"],
+
+/* ---------- 重点突破：国家机构体系与原则 ---------- */
+["重点","我国国家机构体系包括哪七类机关？","① 国家权力机关：全国人大及其常委会、地方各级人大及其常委会\n② 国家主席\n③ 国家行政机关：国务院和地方各级人民政府\n④ 国家监察机关：各级监察委员会\n⑤ 国家军事机关：中央军事委员会\n⑥ 国家审判机关：人民法院\n⑦ 国家检察机关：人民检察院"],
+["重点","国家机构组织活动的六项原则。","① 民主集中制 ② 党的领导 ③ 依法治国 ④ 责任制（总理负责制、主席负责制等） ⑤ 精简与效率 ⑥ 为人民服务、受人民监督"],
+["重点","民主集中制在国家机构中的三重体现。","① 各级人大由民主选举产生，对人民负责、受人民监督\n② 行政机关、监察机关、审判机关、检察机关由人大产生，对人大负责、受人大监督\n③ 中央与地方国家机构职权的划分，遵循在中央统一领导下充分发挥地方主动性、积极性的原则"],
+["重点","民主集中制与首长负责制矛盾吗？","不矛盾。首长负责制是民主集中制在行政机关、军事机关内部的具体实现形式：决策前民主讨论，决策后个人负责，权责更清晰。"],
+
+/* ---------- 重点突破：民族自治地方自治机关 ---------- */
+["重点","民族自治地方的自治机关是哪些？","自治区、自治州、自治县的<b>人民代表大会和人民政府</b>。\n人民法院、人民检察院<b>不是</b>自治机关，不行使自治权（判断题高频陷阱）。"],
+["重点","民族自治地方人事的三条特别要求。","① 自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任\n② 自治地方的人大常委会中应有实行区域自治的民族的公民担任主任或副主任\n③ 自治机关所属工作部门干部中应合理配备实行区域自治的民族和其他少数民族人员"],
+["重点","民族自治地方自治权的六项内容。","① 立法自治权：制定自治条例和单行条例，报批准后生效；可作变通规定（不得违背法律行政法规基本原则）\n② 财政自治权\n③ 经济管理自治权\n④ 文化教育自治权\n⑤ 经国务院批准组织本地方维护社会治安的公安部队\n⑥ 人才培养与干部使用自治权"],
+["重点","自治条例、单行条例的生效程序与变通禁区。","报全国人大常委会或省级人大常委会<b>批准后生效</b>。\n变通禁区：不得违背法律或行政法规的基本原则；不得对宪法、民族区域自治法以及其他法律、行政法规专门就民族自治地方所作的规定作出变通。"],
+["重点","民族区域自治地方与特别行政区的共同点。","都在中央统一领导下；都由宪法确认；都不改变单一制的国家结构形式；权力都来自中央授予或宪法法律规定。"],
+["重点","民族区域自治地方与特别行政区的区别（比较题）。","解决的问题：民族问题 vs 港澳台历史遗留问题\n制度性质：社会主义制度 vs 原有资本主义制度\n法律依据：宪法和民族区域自治法 vs 宪法和基本法\n自治主体：实行区域自治的民族的公民 vs 特别行政区居民整体\n自治机关：人大和政府 vs 行政长官、行政机关、立法机关、司法机关\n权力范围：无终审权 vs 有独立司法权和终审权\n监督：自治条例单行条例报批 vs 立法备案、中央可发回"],
+
+/* ---------- 重点突破：法院与检察院 ---------- */
+["重点","人民法院的性质、体系与审级。","国家的<b>审判机关</b>。体系：最高人民法院、地方各级人民法院（高级、中级、基层）和专门人民法院。\n审级：四级两审终审制。依法独立行使审判权，不受行政机关、社会团体和个人干涉。"],
+["重点","人民检察院的性质与体系。","国家的<b>法律监督机关</b>。体系：最高人民检察院、地方各级人民检察院和专门人民检察院。\n依法独立行使检察权；职权包括批准逮捕、提起公诉、法律监督、公益诉讼等。"],
+["重点","法院与检察院上下级关系有何不同？（必背辨析）","人民法院：上下级是<b>监督关系</b>，上级法院不能指挥下级法院如何裁判。\n人民检察院：上下级是<b>领导关系</b>，上级检察院领导下级检察院的工作。\n两者均由同级人大产生、对它负责、受它监督。"],
+["重点","司法机关依法独立行使职权与党的领导矛盾吗？","不矛盾。党的领导是政治、思想和组织领导，不干预具体案件；坚持“让审理者裁判、由裁判者负责”的司法责任制。"],
+
+/* ---------- 重点突破：宪法监督 ---------- */
+["重点","宪法监督按主体的三种模式。","① 立法机关监督：英国、我国。权威性高，程序偏立法性质，专业化不足\n② 司法机关监督：美国。普通法院在具体案件中附带审查，通过判例形成约束\n③ 专门机关监督：德国、法国。宪法法院或宪法委员会，可作抽象审查"],
+["重点","宪法监督按时间与方式各分哪两类？","按时间：事先审查（预防性，生效前）与事后审查（生效后审查，如备案审查）。\n按方式：抽象审查（不待具体案件，直接审查规范）与附带审查（在具体案件中审查所适用的规范）。"],
+["重点","我国宪法监督制度的五点特点。","① 主体具有最高权威性：全国人大及其常委会，常委会解释宪法\n② 监督范围广泛：法律、行政法规、地方性法规、自治条例和单行条例、司法解释及机关行为\n③ 以事后审查和备案审查为主要方式\n④ 与合宪性审查相衔接：2018年设立全国人大宪法和法律委员会\n⑤ 程序与责任相对薄弱：缺专门程序法和明确违宪责任形式"],
+["重点","2018年设立的宪法和法律委员会是什么？","全国人大专门委员会之一，承担<b>推进合宪性审查、加强宪法监督</b>的职责，使宪法监督有了专门工作机构；但它不是宪法法院，我国仍属立法机关监督模式。"],
+["重点","完善我国宪法监督的四条方向。","① 健全宪法解释程序，使解释常态化\n② 完善合宪性审查启动机制，畅通国家机关、社会组织、公民提出审查建议渠道\n③ 强化备案审查刚性，公开审查结果与说理\n④ 建立违宪责任追究方式，使监督有后果"],
+
+/* ---------- 总论 ---------- */
+["总论","什么是宪法？","以民主事实为基础，由国家制定或认可、调整国家与公民之间关系、规定国家根本制度和根本任务的最高法律。"],
+["总论","宪法的四个基本特征。","① 内容上规定国家最根本最重要的问题\n② 效力上具有最高法律效力，是普通法律的立法依据\n③ 制定和修改程序比普通法律更严格\n④ 体现最广大人民的意志，具有广泛人民性"],
+["总论","宪法的本质是什么？","宪法是阶级斗争的结果和总结，集中体现统治阶级的意志和利益，是各种政治力量实际对比关系的集中表现。\n教材批判了“神意论”“全民意志论”“意志调和论”。"],
+["总论","宪法的分类（三组）。","① 成文宪法与不成文宪法（有无统一宪法典）\n② 刚性宪法与柔性宪法（制定修改程序是否严于普通法律）\n③ 钦定宪法、民定宪法与协定宪法（制定主体）"],
+["总论","什么是制宪权？与修宪权有何区别？","制宪权是一国人民创设宪法的原始权力，先于国家权力存在，由人民一次性行使。\n修宪权由宪法创设，属派生权力，必须按宪法规定的程序行使。"],
+["总论","我国宪法修改的程序（宪法第六十四条）。","由全国人大常委会或者<b>五分之一以上</b>的全国人大代表提议，由全国人大以全体代表的<b>三分之二以上</b>多数通过。\n注意：过半数只是普通法律案的表决要求。"],
+["总论","什么是宪法关系？其主体和客体？","由宪法规范调整的、以宪法权利（权力）和宪法义务（职责）为内容的社会关系。\n主体：公民、国家机关、社会组织、民族、国家。\n客体：行为、物质财富、精神财富。"],
+["总论","宪法规范的特点与逻辑结构。","特点：根本性、最高权威性、原则性、纲领性、相对稳定性。\n结构：假定、处理、制裁三要素；但制裁要素往往隐含在普通法律中。"],
+["总论","宪法效力的三个表现。","① 最高法律效力：一切法律、行政法规、地方性法规不得与宪法抵触\n② 约束力：对所有国家机关、武装力量、政党、社会团体、企业事业组织和全体公民\n③ 全国范围内有效"],
+["总论","宪法的作用有哪些？","确认和巩固国家权力；规范和制约国家权力；保障公民基本权利；为法制统一奠定基础；维护国家统一和民族团结；为经济文化建设提供根本准则。"],
+
+/* ---------- 历史 ---------- */
+["历史","世界上第一部成文宪法与欧洲大陆第一部成文宪法？","1787年美国宪法：世界第一部成文宪法。\n1791年法国宪法：欧洲大陆第一部成文宪法。\n英国宪法是不成文宪法的典型。"],
+["历史","世界上第一部社会主义类型宪法？","1918年苏俄宪法。"],
+["历史","中国历史上第一部宪法性文件？","1908年《钦定宪法大纲》。另有1911年《重大信条十九条》。"],
+["历史","《中华民国临时约法》的性质。","1912年，中国第一部具有资产阶级共和国性质的宪法性文件。"],
+["历史","中国第一部正式公布的宪法？","1923年曹锟“贿选宪法”。\n另有1913年“天坛宪草”、1914年“袁记约法”、1931年《训政时期约法》、1936年“五五宪草”、1946年《中华民国宪法》。"],
+["历史","革命根据地的三部宪法性文件。","1931年《中华苏维埃共和国宪法大纲》；1941年《陕甘宁边区施政纲领》；1946年《陕甘宁边区宪法原则》。"],
+["历史","《共同纲领》的地位。","1949年中国人民政治协商会议通过，起临时宪法作用，是新中国宪法的序幕。"],
+["历史","新中国四部宪法及各自评价。","1954年宪法：第一部社会主义类型宪法，贯穿人民民主原则和社会主义原则，确立人民代表大会制度；\n1975年宪法：受“文革”影响，严重缺陷；\n1978年宪法：仍有“左”的痕迹；\n1982年宪法：现行宪法，以四项基本原则为指导思想。"],
+["历史","为什么说1954年宪法是第一部社会主义类型宪法？","制定主体：第一届全国人大第一次会议；指导思想：过渡时期总路线；内容：确立人民民主专政和人民代表大会制度、规定过渡时期经济制度。"],
+["历史","1982年宪法的五次修改分别在哪几年？","1988、1993、1999、2004、2018。"],
+["历史","1988年与1993年修宪关键词。","1988：私营经济是公有制经济的补充；土地使用权可依法转让。\n1993：社会主义初级阶段；家庭联产承包责任制；实行社会主义市场经济；县级人大任期由三年改为五年。"],
+["历史","1999年修宪关键词。","长期处于社会主义初级阶段；依法治国、建设社会主义法治国家；非公有制经济是社会主义市场经济的重要组成部分；按劳分配为主体、多种分配方式并存；“反革命”改为“危害国家安全”。"],
+["历史","2004年修宪关键词。","“三个代表”入宪；国家尊重和保障人权；公民合法私有财产不受侵犯；土地征收征用给予补偿；建立健全社会保障制度；“戒严”改为“进入紧急状态”；增加国歌规定。"],
+["历史","2018年修宪关键词。","科学发展观、习近平新时代中国特色社会主义思想入宪；“中国共产党领导是中国特色社会主义最本质的特征”；增设监察委员会；赋予设区的市地方立法权；增加宪法宣誓制度；国家主席任期表述调整。"],
+
+/* ---------- 原则 ---------- */
+["原则","我国宪法的指导思想。","马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想。"],
+["原则","我国宪法的五项基本原则。","① 党的领导原则 ② 人民主权原则 ③ 人权保障原则 ④ 法治原则 ⑤ 民主集中制原则。"],
+["原则","人民主权原则的宪法依据与实现形式。","宪法第二条：国家的一切权力属于人民。\n实现：人民通过人民代表大会行使国家权力，也可依法通过各种途径和形式管理国家事务、经济文化事业和社会事务。"],
+["原则","人权保障原则何时入宪？","2004年修宪增加“国家尊重和保障人权”（宪法第三十三条第三款）。"],
+["原则","法治原则的宪法依据。","1999年修宪确认“实行依法治国，建设社会主义法治国家”（宪法第五条）；任何组织和个人不得有超越宪法和法律的特权。"],
+["原则","党的领导与依法治国的关系（论述要点）。","① 党的领导是社会主义法治最根本的保证\n② 党领导人民制定宪法法律，也带头遵守宪法法律\n③ 党必须在宪法和法律的范围内活动\n④ 二者统一于中国特色社会主义法治实践，不是对立关系"],
+
+/* ---------- 国家性质 ---------- */
+["国家性质","什么是国体？我国国体是什么？","国体即国家性质、国家阶级本质，指社会各阶级在国家中的地位。\n我国：工人阶级领导的、以工农联盟为基础的<b>人民民主专政</b>的社会主义国家。"],
+["国家性质","人民民主专政的实质与特色。","实质：与无产阶级专政在领导力量、阶级基础、基本功能上一致，实质上是无产阶级专政。\n特色：以统一战线为重要形式；以中国共产党领导为核心；对人民实行民主与对敌人实行专政相结合。"],
+["国家性质","我国的政体及宪法依据。","人民代表大会制度（宪法第二条、第三条），是我国的根本政治制度。"],
+["国家性质","我国的五大国家标志？","国旗（五星红旗）、国歌（《义勇军进行曲》）、国徽（五星照耀下的天安门，周围谷穗和齿轮）、首都（北京）。"],
+
+/* ---------- 基本制度 ---------- */
+["基本制度","我国经济制度的基础是什么？","生产资料的社会主义公有制，即全民所有制和劳动群众集体所有制。国有经济是国民经济中的主导力量。"],
+["基本制度","我国所有制结构与分配制度。","所有制：公有制为主体、多种所有制经济共同发展；非公有制经济是社会主义市场经济的重要组成部分。\n分配：按劳分配为主体、多种分配方式并存。"],
+["基本制度","社会主义市场经济体制的宪法表述。","宪法确认“国家实行社会主义市场经济”，同时规定国家加强经济立法、完善宏观调控。"],
+["基本制度","我国的政治制度有哪几项？","根本政治制度：人民代表大会制度。\n基本政治制度：中国共产党领导的多党合作和政治协商制度、民族区域自治制度、基层群众自治制度。"],
+["基本制度","多党合作的十六字方针。","长期共存、互相监督、肝胆相照、荣辱与共。"],
+["基本制度","我国政党制度的特点。","共产党领导、多党派合作；共产党执政、多党派参政；以协商民主为重要形式；不以竞争性选举分配政权。"],
+["基本制度","基层群众性自治组织有哪些？","农村村民委员会、城市居民委员会、企业职工代表大会。实行自我管理、自我教育、自我服务、自我监督。"],
+["基本制度","民族区域自治的概念。","在国家统一领导下，各少数民族聚居的地方实行区域自治，设立自治机关，行使自治权。\n自治地方：自治区、自治州、自治县三级。"],
+["基本制度","文化制度的核心内容。","宪法关于教育、科学、文化、卫生、体育、新闻出版等事业的规定，核心是发展为人民服务、为社会主义服务的文化事业。"],
+
+/* ---------- 基本权利 ---------- */
+["基本权利","我国公民的政治权利和自由有哪些？","① 选举权和被选举权\n② 言论、出版、集会、结社、游行、示威的自由\n③ 批评、建议权\n④ 申诉、控告、检举权及取得赔偿权"],
+["基本权利","宗教信仰自由的宪法内容与限制。","内容：信教与不信教自由、信仰何种宗教自由、宗教活动自由。\n限制：不得利用宗教破坏社会秩序、损害公民身体健康、妨碍国家教育制度；宗教团体和宗教事务不受外国势力支配；教育与宗教相分离。"],
+["基本权利","人身自由不受侵犯的宪法规定。","宪法第三十七条：任何公民非经<b>人民检察院批准或者决定，或者人民法院决定，并由公安机关执行</b>，不受逮捕；禁止非法拘禁和以其他方法非法剥夺或者限制人身自由。"],
+["基本权利","人格尊严、住宅、通信自由的宪法保障。","人格尊严不受侵犯，禁止侮辱、诽谤和诬告陷害；\n住宅不受侵犯，禁止非法搜查或者非法侵入；\n通信自由和通信秘密受法律保护，除因国家安全或者追查刑事犯罪的需要，由公安机关或者检察机关依照法律规定的程序对通信进行检查外，任何组织或者个人不得以任何理由侵犯。"],
+["基本权利","我国公民的社会经济权利。","① 公民合法的私有财产不受侵犯\n② 劳动权\n③ 休息权\n④ 获得物质帮助权：公民在年老、疾病或者丧失劳动能力的情况下，有从国家和社会获得物质帮助的权利"],
+["基本权利","我国公民的文化教育权利。","受教育权；进行科学研究、文学艺术创作和其他文化活动的自由。"],
+["基本权利","哪些特定主体的权利受宪法保护？","妇女权益；儿童和老人权益；残疾人权益；华侨、归侨和侨眷权益。"],
+["基本权利","我国公民的五项基本义务。","① 维护国家统一和全国各民族团结\n② 遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律和公共秩序，尊重社会公德\n③ 维护祖国的安全、荣誉和利益\n④ 保卫祖国、依法服兵役\n⑤ 依法纳税"],
+["基本权利","既是权利又是义务的两项是什么？","劳动（第四十二条）和受教育（第四十六条）。"],
+["基本权利","基本权利保障与限制的关系（简述）。","保障是原则，限制是例外；限制须满足法律保留、比例原则、本质内容不受侵害；总依据是宪法第五十一条。"],
+
+/* ---------- 国家机构 ---------- */
+["国家机构","全国人民代表大会的性质、任期与会议制度。","最高国家权力机关。每届任期五年，每年举行一次会议，由全国人大常委会召集；会议须有三分之二以上代表出席方能举行。"],
+["国家机构","全国人大的四项职权。","① 立法权：修改宪法、制定和修改基本法律\n② 监督权：监督宪法实施，监督常委会、国务院、“一委两院”工作\n③ 决定权：审查批准国民经济和社会发展计划、预算，决定战争与和平问题等\n④ 人事任免权：选举国家主席、中央军委主席，决定国务院总理人选等"],
+["国家机构","全国人大常委会的性质与职权。","全国人大的常设机关，在全国人大闭会期间行使部分职权：解释宪法和法律；制定和修改除应由全国人大制定的法律以外的其他法律；监督国务院和“一委两院”工作；决定任免等。\n组成人员不得担任行政机关、监察机关、审判机关、检察机关的职务。"],
+["国家机构","全国人大与全国人大常委会的职权如何划分？","专属全国人大：修改宪法、制定和修改基本法律、选举国家主席和中央军委主席、决定国务院总理人选、审查批准国民经济和社会发展计划及预算等。\n常委会：解释宪法和法律、制定非基本法律、闭会期间部分调整计划和预算、决定部长级任免等。"],
+["国家机构","国家主席的性质与主要职权。","国家元首，由全国人大选举产生，任期同全国人大每届任期相同。\n职权：公布法律、任免国务院组成人员、授予国家勋章和荣誉称号、宣布进入紧急状态、宣布战争状态、发布动员令、进行国事活动、接受和派遣使节等。"],
+["国家机构","国务院的性质与领导体制。","最高国家权力机关的执行机关，最高国家行政机关，实行<b>总理负责制</b>。\n组成人员：总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长。"],
+["国家机构","中央军事委员会的性质与领导体制。","领导全国武装力量，实行<b>主席负责制</b>，主席对全国人大及其常委会负责。"],
+["国家机构","监察委员会的性质、产生与任期。","国家的监察机关，2018年修宪设立，依法独立行使监察权，与党的纪律检查机关合署办公。\n国家监察委员会由全国人大产生，主任任期同全国人大每届任期相同，连续任职不得超过两届。"],
+["国家机构","民族自治地方自治机关的组成要求。","自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任；自治机关是自治地方的人大和人民政府。"],
+
+/* ---------- 特区 ---------- */
+["特区","“一国两制”的内涵。","在一个中国的前提下，国家主体坚持社会主义制度，香港、澳门保持原有的资本主义制度和生活方式长期不变。"],
+["特区","特别行政区的宪制基础是什么？","<b>宪法和基本法</b>共同构成特别行政区的宪制基础。宪法是根本法，在特别行政区有效；基本法根据宪法制定。"],
+["特区","中央对特别行政区直接行使哪些权力？","管理外交事务；管理防务；任命行政长官和主要官员；解释基本法；修改基本法；监督特别行政区立法；决定特别行政区进入紧急状态。"],
+["特区","特别行政区的高度自治权包括哪些？","行政管理权、立法权、独立的司法权和终审权；财政独立，不向中央上缴税收。"],
+["特区","特别行政区的政治体制特点。","行政主导：行政与立法既互相配合又互相制约，司法独立。"],
+["特区","特别行政区行政长官如何产生？任期多久？","在当地通过选举或协商产生，<b>由中央人民政府任命</b>；任期五年，可连任一次。"],
+["特区","特别行政区基本法的解释权归谁？","全国人大常委会；法院在审理案件时可对有关条款自行解释。"],
+
+/* ---------- 宪法监督 ---------- */
+["宪法监督","宪法实施的三种方式。","① 宪法的遵守：一切组织和公民以宪法为根本活动准则\n② 宪法的执行：国家机关依宪法行使职权、履行职责\n③ 宪法的适用：有权机关依据宪法处理具体争议与审查规范"],
+["宪法监督","什么是宪法监督？我国由谁监督？","为保障宪法实施、防止和纠正违宪行为而建立的制度。我国由<b>全国人民代表大会及其常务委员会</b>监督宪法的实施。"],
+["宪法监督","什么是合宪性审查？","对法律、法规和规范性文件是否符合宪法进行审查。2018年修宪后，全国人大设立宪法和法律委员会，承担推进合宪性审查、加强宪法监督的职责。"],
+["宪法监督","什么是备案审查？","行政法规、地方性法规、司法解释等规范性文件应当报送全国人大常委会备案；常委会对与宪法法律相抵触的予以撤销。"],
+["宪法监督","宪法宣誓制度的规定与首次举行。","2018年修宪增加规定：“国家工作人员就职时应当依照法律规定公开进行宪法宣誓。”2015年全国人大常委会已作相关决定，2018年3月首次在全国人大会议上举行。"],
+["宪法监督","什么是宪法解释？我国属哪种模式？","有权机关对宪法条文含义的说明。三种模式：立法机关解释（我国，全国人大常委会）、司法机关解释（美国）、专门机关解释（宪法法院或宪法委员会）。"]
+];
+
+/* ===== 状态 ===== */
+const KEY = "xianfa_cards_done_v1";
+let done = new Set();
+try{ const s = JSON.parse(localStorage.getItem(KEY) || "[]"); if(Array.isArray(s)) done = new Set(s); }catch(e){}
+let filter = "全部";
+let onlyTodo = false;
+let view = "card";
+let order = [];      // 当前筛选后的下标顺序
+let pos = 0;
+let shuffled = false;
+
+/* ===== 元素 ===== */
+const $ = id => document.getElementById(id);
+const cardEl = $("card"), fQ = $("fQ"), fCat = $("fCat"), bCat = $("bCat"), bA = $("bA"), fIdx = $("fIdx");
+const counter = $("counter"), doneNum = $("doneNum"), totalNum = $("totalNum"), leftNum = $("leftNum"), barFill = $("barFill");
+const btnMark = $("btnMark"), chipsEl = $("chips"), listEl = $("list"), cardview = $("cardview");
+const onlyTodoEl = $("onlyTodo");
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function fmtAns(s){ return s.split("\n").map(l => "<p>" + esc(l).replace(/&lt;b&gt;/g,"<b>").replace(/&lt;\/b&gt;/g,"</b>") + "</p>").join(""); }
+
+/* ===== 构建筛选顺序 ===== */
+function rebuild(keepIndex){
+  const curIdx = order[pos];
+  order = [];
+  CARDS.forEach((c, i) => {
+    if(filter !== "全部" && c[0] !== filter) return;
+    if(onlyTodo && done.has(i)) return;
+    order.push(i);
+  });
+  if(keepIndex && curIdx !== undefined){
+    const p = order.indexOf(curIdx);
+    pos = p >= 0 ? p : 0;
+  } else pos = 0;
+  cardEl.classList.remove("flipped");
+  renderCard();
+  renderList();
+  renderStats();
+}
+function renderChips(){
+  const counts = {}; CATS.forEach(c => counts[c] = 0);
+  let allTodo = 0;
+  CARDS.forEach((c,i)=>{ counts[c[0]]++; if(!done.has(i)) allTodo++; });
+  let html = `<button class="chip ${filter==="全部"?"on":""}" data-c="全部">全部<span class="n">${CARDS.length}</span></button>`;
+  CATS.forEach(c => {
+    html += `<button class="chip ${filter===c?"on":""}" data-c="${c}">${SHORT[c]}<span class="n">${counts[c]}</span></button>`;
+  });
+  chipsEl.innerHTML = html;
+  chipsEl.querySelectorAll(".chip").forEach(b => b.onclick = () => { filter = b.dataset.c; renderChips(); rebuild(false); });
+}
+function renderStats(){
+  const total = CARDS.length, d = done.size;
+  doneNum.textContent = d; totalNum.textContent = total;
+  leftNum.textContent = "还剩 " + (total - d) + " 张未掌握";
+  barFill.style.width = (total ? d/total*100 : 0) + "%";
+  btnMark.classList.toggle("done", done.has(order[pos]));
+  btnMark.textContent = done.has(order[pos]) ? "✓ 已掌握（点击取消）" : "标记为已掌握";
+}
+function renderCard(){
+  if(!order.length){
+    fQ.textContent = "这个筛选下没有卡片";
+    fCat.textContent = "—"; fIdx.textContent = "";
+    bA.innerHTML = "<p>换个分类，或取消“只看未掌握”。</p>";
+    counter.textContent = "0 / 0";
+    btnMark.style.display = "none";
+    return;
+  }
+  btnMark.style.display = "";
+  const i = order[pos], c = CARDS[i];
+  fCat.textContent = SHORT[c[0]]; bCat.textContent = SHORT[c[0]];
+  fQ.textContent = c[1];
+  bA.innerHTML = fmtAns(c[2]);
+  fIdx.textContent = (pos+1) + " / " + order.length;
+  counter.textContent = (pos+1) + " / " + order.length;
+  renderStats();
+}
+function renderList(){
+  if(!order.length){ listEl.innerHTML = `<div class="empty">这个筛选下没有卡片</div>`; return; }
+  listEl.innerHTML = order.map(i => {
+    const c = CARDS[i];
+    return `<div class="item"><div class="iq"><span class="tag">${SHORT[c[0]]}</span><span>${esc(c[1])}</span></div><div class="ia">${fmtAns(c[2])}</div></div>`;
+  }).join("");
+}
+
+/* ===== 操作 ===== */
+function flip(){ if(!order.length) return; cardEl.classList.toggle("flipped"); }
+function go(d){
+  if(!order.length) return;
+  cardEl.classList.remove("flipped");
+  setTimeout(()=>{
+    pos = (pos + d + order.length) % order.length;
+    renderCard();
+  }, 120);
+}
+function toggleMark(){
+  if(!order.length) return;
+  const i = order[pos];
+  if(done.has(i)) done.delete(i); else done.add(i);
+  try{ localStorage.setItem(KEY, JSON.stringify([...done])); }catch(e){}
+  if(onlyTodo && done.has(i)){
+    // 标记后从列表移除
+    const idx = order.indexOf(i);
+    order.splice(idx,1);
+    if(pos >= order.length) pos = 0;
+    cardEl.classList.remove("flipped");
+    renderCard();
+  } else renderStats();
+  renderChips();
+  if(view === "list") renderList();
+}
+
+cardEl.onclick = e => { if(e.target.closest("button")) return; flip(); };
+$("btnFlipBack").onclick = e => { e.stopPropagation(); cardEl.classList.remove("flipped"); };
+btnMark.onclick = e => { e.stopPropagation(); toggleMark(); };
+$("btnPrev").onclick = () => go(-1);
+$("btnNext").onclick = () => go(1);
+$("btnShuffle").onclick = () => {
+  order.sort(() => Math.random() - 0.5);
+  pos = 0; cardEl.classList.remove("flipped"); renderCard(); renderList();
+  $("btnShuffle").textContent = "已打乱";
+  setTimeout(()=> $("btnShuffle").textContent = "打乱顺序", 1200);
+};
+$("btnReset").onclick = () => {
+  if(!confirm("确定清空已掌握记录？")) return;
+  done.clear();
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  renderChips(); rebuild(false);
+};
+onlyTodoEl.onchange = () => { onlyTodo = onlyTodoEl.checked; rebuild(false); };
+
+/* 视图切换 */
+$("vCard").onclick = () => { view = "card"; $("vCard").classList.add("on"); $("vList").classList.remove("on"); cardview.classList.remove("off"); listEl.classList.remove("on"); };
+$("vList").onclick = () => { view = "list"; $("vList").classList.add("on"); $("vCard").classList.remove("on"); cardview.classList.add("off"); listEl.classList.add("on"); renderList(); };
+
+/* 键盘 */
+document.addEventListener("keydown", e => {
+  if(e.target.tagName === "INPUT") return;
+  if(e.code === "Space" || e.code === "Enter"){ e.preventDefault(); flip(); }
+  else if(e.code === "ArrowLeft") go(-1);
+  else if(e.code === "ArrowRight") go(1);
+  else if(e.key === "m" || e.key === "M") toggleMark();
+});
+
+/* 初始化 */
+renderChips();
+rebuild(false);
+</script>
+</body>
+</html>
