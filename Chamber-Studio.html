@@ -872,7 +872,24 @@ const STORAGE_KEY = 'chamber-studio-v1';
 const FONT_DISPLAY = '"Noto Sans", "Helvetica Neue", Helvetica, Arial, "Noto Sans SC", sans-serif';
 const FONT_SERIF = '"Noto Sans", "Helvetica Neue", Helvetica, Arial, "Noto Sans SC", sans-serif';
 const FONT_SANS = '"Noto Sans", "Helvetica Neue", Helvetica, Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
-const ADD_COLORS = ['#4f8fb0', '#9c4a3c', '#c9a14a', '#5f9b7a', '#8a6bb8', '#c0763f', '#b65d7e', '#6c8fa3', '#b58a3e', '#7f8c99', '#a85d8d', '#6b8f7a'];
+const ADD_COLORS = ['#1e88e5', '#d71920', '#7b3fa0', '#00897b', '#e87500', '#2e9e4f', '#c2185b', '#607080', '#0f8a8a', '#b45309', '#5b6bb5', '#8a94a3'];
+// 旧版低饱和配色 → 新版新闻图表色（用于无缝迁移浏览器里已保存的作品）
+const LEGACY_COLOR_MAP = {
+  '#4f8fb0': '#1e88e5', '#9c4a3c': '#d71920', '#9c3a34': '#d71920', '#c9a14a': '#00897b',
+  '#5f9b7a': '#2e9e4f', '#8a6bb8': '#7b3fa0', '#c0763f': '#e87500', '#b65d7e': '#c2185b',
+  '#6c8fa3': '#607080', '#b58a3e': '#e87500', '#7f8c99': '#8a94a3', '#a85d8d': '#7b3fa0',
+  '#6b8f7a': '#0f8a8a', '#c0564a': '#d71920', '#8a5aa6': '#c2185b', '#8b9299': '#8a94a3',
+  '#7d8f9e': '#8a94a3'
+};
+function upgradeLegacyColors(node) {
+  if (Array.isArray(node)) { node.forEach(upgradeLegacyColors); return; }
+  if (!node || typeof node !== 'object') return;
+  if (typeof node.color === 'string') {
+    const mapped = LEGACY_COLOR_MAP[node.color.toLowerCase()];
+    if (mapped) node.color = mapped;
+  }
+  Object.keys(node).forEach(k => { if (k !== 'color') upgradeLegacyColors(node[k]); });
+}
 const MAX_NAME_LEN = 48;
 const MAX_SHORT_LEN = 8;
 const MAX_TAG_LEN = 48;
@@ -902,7 +919,7 @@ const pad2 = (n) => String(n).padStart(2, '0');
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-function sanitizeColor(c, fallback = '#c9a14a') {
+function sanitizeColor(c, fallback = '#1e88e5') {
   return typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c) ? c.toLowerCase() : fallback;
 }
 function hexToRgb(hex) {
@@ -1273,12 +1290,12 @@ const DEFAULT_ZH = {
     thresholdValue: 103,
     options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true, showSpeaker: true, showMpVotes: true },
     parties: [
-      { id: 'p-cps', name: '索德兰共产党', short: 'CPS', color: '#8a6bb8', seats: 15, coalition: false, stance: 'support', supportRatio: 100 },
-      { id: 'p-bwp', name: '布鲁德工人党', short: 'BWP', color: '#c0763f', seats: 22, coalition: false, stance: 'support', supportRatio: 80 },
-      { id: 'p-pfjp', name: '自由公正党', short: 'PFJP', color: '#4f8fb0', seats: 38, coalition: true, stance: 'support', supportRatio: 100 },
-      { id: 'p-usp', name: '联合索德兰党', short: 'USP', color: '#c9a14a', seats: 72, coalition: true, stance: 'support', supportRatio: 90 },
-      { id: 'p-nfp', name: '民族阵线', short: 'NFP', color: '#9c3a34', seats: 45, coalition: false, stance: 'oppose', supportRatio: 5 },
-      { id: 'p-ind', name: '独立人士', short: 'IND', color: '#7f8c99', seats: 13, coalition: false, stance: 'neutral', supportRatio: 45 }
+      { id: 'p-cps', name: '索德兰共产党', short: 'CPS', color: '#7b3fa0', seats: 15, coalition: false, stance: 'support', supportRatio: 100 },
+      { id: 'p-bwp', name: '布鲁德工人党', short: 'BWP', color: '#e87500', seats: 22, coalition: false, stance: 'support', supportRatio: 80 },
+      { id: 'p-pfjp', name: '自由公正党', short: 'PFJP', color: '#1e88e5', seats: 38, coalition: true, stance: 'support', supportRatio: 100 },
+      { id: 'p-usp', name: '联合索德兰党', short: 'USP', color: '#00897b', seats: 72, coalition: true, stance: 'support', supportRatio: 90 },
+      { id: 'p-nfp', name: '民族阵线', short: 'NFP', color: '#d71920', seats: 45, coalition: false, stance: 'oppose', supportRatio: 5 },
+      { id: 'p-ind', name: '独立人士', short: 'IND', color: '#8a94a3', seats: 13, coalition: false, stance: 'neutral', supportRatio: 45 }
     ]
   },
   court: {
@@ -1292,9 +1309,9 @@ const DEFAULT_ZH = {
     thresholdValue: 6,
     options: { showChief: true, showAttitude: true, showPercent: true, showSeats: true },
     factions: [
-      { id: 'c-prog', name: '进步派', tag: '民权优先 · 司法能动', color: '#4f8fb0', seats: 3, stance: 'support' },
-      { id: 'c-rule', name: '法治派', tag: '恪守条文 · 制度主义', color: '#c9a14a', seats: 4, stance: 'support' },
-      { id: 'c-cons', name: '保守派', tag: '传统秩序 · 严格解释', color: '#9c4a3c', seats: 4, stance: 'oppose' }
+      { id: 'c-prog', name: '进步派', tag: '民权优先 · 司法能动', color: '#1e88e5', seats: 3, stance: 'support' },
+      { id: 'c-rule', name: '法治派', tag: '恪守条文 · 制度主义', color: '#00897b', seats: 4, stance: 'support' },
+      { id: 'c-cons', name: '保守派', tag: '传统秩序 · 严格解释', color: '#d71920', seats: 4, stance: 'oppose' }
     ]
   },
   presidency: {
@@ -1306,21 +1323,21 @@ const DEFAULT_ZH = {
     president: {
       name: '安顿·雷恩',
       partyId: 'p-usp',
-      color: '#c9a14a',
+      color: '#00897b',
       note: '第四任总统 · 1957 年 12 月就职'
     },
     options: { showParties: true },
     cabinet: [
-      { id: 'm-vp', role: '副总统', name: '彼得·维克特恩', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-econ', role: '经济、商业与能源部长', name: '西蒙·霍尔', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-agri', role: '农业与农村发展部长', name: '古斯·曼格', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-strate', role: '首席战略顾问', name: '卢西安·加拉德', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-int', role: '内政部长', name: '莉利亚斯·格拉夫', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-for', role: '外交与贸易部长', name: '戴维德·维西', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-def', role: '国防与安全部长', name: '约瑟夫·兰塞亚', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-edu', role: '教育、技术与研究部长', name: '西亚拉·瓦尔达', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-health', role: '卫生、社会事务与劳动部长', name: '帕斯卡尔·贝尼沃尔', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-justice', role: '司法与法律部长', name: '尼亚·莫尔格纳', partyId: 'p-usp', color: '#c9a14a' }
+      { id: 'm-vp', role: '副总统', name: '彼得·维克特恩', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-econ', role: '经济、商业与能源部长', name: '西蒙·霍尔', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-agri', role: '农业与农村发展部长', name: '古斯·曼格', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-strate', role: '首席战略顾问', name: '卢西安·加拉德', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-int', role: '内政部长', name: '莉利亚斯·格拉夫', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-for', role: '外交与贸易部长', name: '戴维德·维西', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-def', role: '国防与安全部长', name: '约瑟夫·兰塞亚', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-edu', role: '教育、技术与研究部长', name: '西亚拉·瓦尔达', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-health', role: '卫生、社会事务与劳动部长', name: '帕斯卡尔·贝尼沃尔', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-justice', role: '司法与法律部长', name: '尼亚·莫尔格纳', partyId: 'p-usp', color: '#00897b' }
     ]
   }
 };
@@ -1338,12 +1355,12 @@ const DEFAULT_EN = {
     thresholdValue: 103,
     options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true, showSpeaker: true, showMpVotes: true },
     parties: [
-      { id: 'p-cps', name: 'Communist Party of Sordland', short: 'CPS', color: '#8a6bb8', seats: 15, coalition: false, stance: 'support', supportRatio: 100 },
-      { id: 'p-bwp', name: "Bludish Workers' Party", short: 'BWP', color: '#c0763f', seats: 22, coalition: false, stance: 'support', supportRatio: 80 },
-      { id: 'p-pfjp', name: "People's Freedom and Justice Party", short: 'PFJP', color: '#4f8fb0', seats: 38, coalition: true, stance: 'support', supportRatio: 100 },
-      { id: 'p-usp', name: 'United Sordland Party', short: 'USP', color: '#c9a14a', seats: 72, coalition: true, stance: 'support', supportRatio: 90 },
-      { id: 'p-nfp', name: 'National Front Party', short: 'NFP', color: '#9c3a34', seats: 45, coalition: false, stance: 'oppose', supportRatio: 5 },
-      { id: 'p-ind', name: 'Independent Deputies', short: 'IND', color: '#7f8c99', seats: 13, coalition: false, stance: 'neutral', supportRatio: 45 }
+      { id: 'p-cps', name: 'Communist Party of Sordland', short: 'CPS', color: '#7b3fa0', seats: 15, coalition: false, stance: 'support', supportRatio: 100 },
+      { id: 'p-bwp', name: "Bludish Workers' Party", short: 'BWP', color: '#e87500', seats: 22, coalition: false, stance: 'support', supportRatio: 80 },
+      { id: 'p-pfjp', name: "People's Freedom and Justice Party", short: 'PFJP', color: '#1e88e5', seats: 38, coalition: true, stance: 'support', supportRatio: 100 },
+      { id: 'p-usp', name: 'United Sordland Party', short: 'USP', color: '#00897b', seats: 72, coalition: true, stance: 'support', supportRatio: 90 },
+      { id: 'p-nfp', name: 'National Front Party', short: 'NFP', color: '#d71920', seats: 45, coalition: false, stance: 'oppose', supportRatio: 5 },
+      { id: 'p-ind', name: 'Independent Deputies', short: 'IND', color: '#8a94a3', seats: 13, coalition: false, stance: 'neutral', supportRatio: 45 }
     ]
   },
   court: {
@@ -1357,9 +1374,9 @@ const DEFAULT_EN = {
     thresholdValue: 6,
     options: { showChief: true, showAttitude: true, showPercent: true, showSeats: true },
     factions: [
-      { id: 'c-prog', name: 'Progressive Bloc', tag: 'Civil rights · Judicial activism', color: '#4f8fb0', seats: 3, stance: 'support' },
-      { id: 'c-rule', name: 'Rule-of-Law Bloc', tag: 'Textual fidelity · Institutionalism', color: '#c9a14a', seats: 4, stance: 'support' },
-      { id: 'c-cons', name: 'Conservative Bloc', tag: 'Traditional order · Strict construction', color: '#9c4a3c', seats: 4, stance: 'oppose' }
+      { id: 'c-prog', name: 'Progressive Bloc', tag: 'Civil rights · Judicial activism', color: '#1e88e5', seats: 3, stance: 'support' },
+      { id: 'c-rule', name: 'Rule-of-Law Bloc', tag: 'Textual fidelity · Institutionalism', color: '#00897b', seats: 4, stance: 'support' },
+      { id: 'c-cons', name: 'Conservative Bloc', tag: 'Traditional order · Strict construction', color: '#d71920', seats: 4, stance: 'oppose' }
     ]
   },
   presidency: {
@@ -1371,21 +1388,21 @@ const DEFAULT_EN = {
     president: {
       name: 'Anton Rayne',
       partyId: 'p-usp',
-      color: '#c9a14a',
+      color: '#00897b',
       note: 'Fourth President · Took office December 1957'
     },
     options: { showParties: true },
     cabinet: [
-      { id: 'm-vp', role: 'Vice President', name: 'Petr Vectern', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-econ', role: 'Minister of Economy, Commerce and Energy', name: 'Symon Holl', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-agri', role: 'Minister of Agriculture and Rural Development', name: 'Gus Manger', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-strate', role: 'Chief Strategist', name: 'Lucian Galade', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-int', role: 'Minister of Interior', name: 'Lileas Graf', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-for', role: 'Minister of Foreign Affairs and Trade', name: 'Deivid Wisci', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-def', role: 'Minister of Defence and Security', name: 'Iosef Lancea', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-edu', role: 'Minister of Education, Technology & Research', name: 'Ciara Walda', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-health', role: 'Minister of Health, Social Affairs and Labour', name: 'Paskal Beniwoll', partyId: 'p-usp', color: '#c9a14a' },
-      { id: 'm-justice', role: 'Minister of Justice and Law', name: 'Nia Morgna', partyId: 'p-usp', color: '#c9a14a' }
+      { id: 'm-vp', role: 'Vice President', name: 'Petr Vectern', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-econ', role: 'Minister of Economy, Commerce and Energy', name: 'Symon Holl', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-agri', role: 'Minister of Agriculture and Rural Development', name: 'Gus Manger', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-strate', role: 'Chief Strategist', name: 'Lucian Galade', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-int', role: 'Minister of Interior', name: 'Lileas Graf', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-for', role: 'Minister of Foreign Affairs and Trade', name: 'Deivid Wisci', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-def', role: 'Minister of Defence and Security', name: 'Iosef Lancea', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-edu', role: 'Minister of Education, Technology & Research', name: 'Ciara Walda', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-health', role: 'Minister of Health, Social Affairs and Labour', name: 'Paskal Beniwoll', partyId: 'p-usp', color: '#00897b' },
+      { id: 'm-justice', role: 'Minister of Justice and Law', name: 'Nia Morgna', partyId: 'p-usp', color: '#00897b' }
     ]
   }
 };
@@ -1406,14 +1423,14 @@ const PRESET_DEFS = {
           thresholdMode: 'auto', thresholdValue: 151,
           options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true, showSpeaker: true, showMpVotes: true },
           parties: [
-            { id: 'f-spd', name: '社会民主党', short: 'SPD', color: '#c0564a', seats: 70, coalition: true, stance: 'support', supportRatio: 95 },
-            { id: 'f-lcp', name: '自由公民党', short: 'LCP', color: '#4f8fb0', seats: 56, coalition: true, stance: 'support', supportRatio: 100 },
-            { id: 'f-gpa', name: '绿色联盟', short: 'GPA', color: '#5f9b7a', seats: 28, coalition: true, stance: 'support', supportRatio: 100 },
-            { id: 'f-lf', name: '左翼阵线', short: 'LF', color: '#a85d8d', seats: 18, coalition: false, stance: 'support', supportRatio: 100 },
-            { id: 'f-bup', name: '工商联合党', short: 'BUP', color: '#6c8fa3', seats: 24, coalition: false, stance: 'neutral', supportRatio: 33 },
-            { id: 'f-ca', name: '保守联盟', short: 'CA', color: '#b58a3e', seats: 60, coalition: false, stance: 'oppose', supportRatio: 5 },
-            { id: 'f-nrp', name: '民族复兴党', short: 'NRP', color: '#8a5aa6', seats: 36, coalition: false, stance: 'oppose', supportRatio: 0 },
-            { id: 'f-ind', name: '独立人士', short: 'IND', color: '#8b9299', seats: 8, coalition: false, stance: 'neutral', supportRatio: 50 }
+            { id: 'f-spd', name: '社会民主党', short: 'SPD', color: '#d71920', seats: 70, coalition: true, stance: 'support', supportRatio: 95 },
+            { id: 'f-lcp', name: '自由公民党', short: 'LCP', color: '#1e88e5', seats: 56, coalition: true, stance: 'support', supportRatio: 100 },
+            { id: 'f-gpa', name: '绿色联盟', short: 'GPA', color: '#2e9e4f', seats: 28, coalition: true, stance: 'support', supportRatio: 100 },
+            { id: 'f-lf', name: '左翼阵线', short: 'LF', color: '#7b3fa0', seats: 18, coalition: false, stance: 'support', supportRatio: 100 },
+            { id: 'f-bup', name: '工商联合党', short: 'BUP', color: '#607080', seats: 24, coalition: false, stance: 'neutral', supportRatio: 33 },
+            { id: 'f-ca', name: '保守联盟', short: 'CA', color: '#e87500', seats: 60, coalition: false, stance: 'oppose', supportRatio: 5 },
+            { id: 'f-nrp', name: '民族复兴党', short: 'NRP', color: '#c2185b', seats: 36, coalition: false, stance: 'oppose', supportRatio: 0 },
+            { id: 'f-ind', name: '独立人士', short: 'IND', color: '#8a94a3', seats: 8, coalition: false, stance: 'neutral', supportRatio: 50 }
           ]
         }
       },
@@ -1429,9 +1446,9 @@ const PRESET_DEFS = {
           thresholdMode: 'auto', thresholdValue: 218,
           options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true, showSpeaker: true, showMpVotes: true },
           parties: [
-            { id: 'a-dpp', name: '民主进步党', short: 'DPP', color: '#4f8fb0', seats: 221, coalition: true, stance: 'support', supportRatio: 95 },
-            { id: 'a-ind', name: '独立人士', short: 'IND', color: '#8b9299', seats: 9, coalition: false, stance: 'neutral', supportRatio: 55 },
-            { id: 'a-fcp', name: '自由保守党', short: 'FCP', color: '#9c4a3c', seats: 205, coalition: false, stance: 'oppose', supportRatio: 2 }
+            { id: 'a-dpp', name: '民主进步党', short: 'DPP', color: '#1e88e5', seats: 221, coalition: true, stance: 'support', supportRatio: 95 },
+            { id: 'a-ind', name: '独立人士', short: 'IND', color: '#8a94a3', seats: 9, coalition: false, stance: 'neutral', supportRatio: 55 },
+            { id: 'a-fcp', name: '自由保守党', short: 'FCP', color: '#d71920', seats: 205, coalition: false, stance: 'oppose', supportRatio: 2 }
           ]
         }
       }
@@ -1449,9 +1466,9 @@ const PRESET_DEFS = {
           thresholdMode: 'auto', thresholdValue: 5,
           options: { showChief: true, showAttitude: true, showPercent: true, showSeats: true },
           factions: [
-            { id: 'j-lib', name: '自由派', tag: '权利保障 · 司法审查', color: '#4f8fb0', seats: 3, stance: 'support' },
-            { id: 'j-mid', name: '中间派', tag: '个案权衡 · 摇摆票', color: '#7d8f9e', seats: 1, stance: 'neutral' },
-            { id: 'j-cons', name: '保守派', tag: '原旨解释 · 限权政府', color: '#9c4a3c', seats: 5, stance: 'oppose' }
+            { id: 'j-lib', name: '自由派', tag: '权利保障 · 司法审查', color: '#1e88e5', seats: 3, stance: 'support' },
+            { id: 'j-mid', name: '中间派', tag: '个案权衡 · 摇摆票', color: '#8a94a3', seats: 1, stance: 'neutral' },
+            { id: 'j-cons', name: '保守派', tag: '原旨解释 · 限权政府', color: '#d71920', seats: 5, stance: 'oppose' }
           ]
         }
       },
@@ -1466,10 +1483,10 @@ const PRESET_DEFS = {
           thresholdMode: 'auto', thresholdValue: 8,
           options: { showChief: true, showAttitude: true, showPercent: true, showSeats: true },
           factions: [
-            { id: 'k-prog', name: '进步派', tag: '社会权利 · 能动司法', color: '#4f8fb0', seats: 4, stance: 'support' },
-            { id: 'k-rule', name: '法治派', tag: '程序正义 · 制度约束', color: '#c9a14a', seats: 5, stance: 'neutral' },
-            { id: 'k-cons', name: '保守派', tag: '传统价值 · 严格解释', color: '#9c4a3c', seats: 4, stance: 'oppose' },
-            { id: 'k-reg', name: '地方派', tag: '区域自治 · 联邦平衡', color: '#5f9b7a', seats: 2, stance: 'neutral' }
+            { id: 'k-prog', name: '进步派', tag: '社会权利 · 能动司法', color: '#1e88e5', seats: 4, stance: 'support' },
+            { id: 'k-rule', name: '法治派', tag: '程序正义 · 制度约束', color: '#00897b', seats: 5, stance: 'neutral' },
+            { id: 'k-cons', name: '保守派', tag: '传统价值 · 严格解释', color: '#d71920', seats: 4, stance: 'oppose' },
+            { id: 'k-reg', name: '地方派', tag: '区域自治 · 联邦平衡', color: '#2e9e4f', seats: 2, stance: 'neutral' }
           ]
         }
       }
@@ -1493,14 +1510,14 @@ const PRESET_DEFS = {
           thresholdMode: 'auto', thresholdValue: 151,
           options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true, showSpeaker: true, showMpVotes: true },
           parties: [
-            { id: 'f-spd', name: 'Social Democratic Party', short: 'SPD', color: '#c0564a', seats: 70, coalition: true, stance: 'support', supportRatio: 95 },
-            { id: 'f-lcp', name: "Liberal Citizens' Party", short: 'LCP', color: '#4f8fb0', seats: 56, coalition: true, stance: 'support', supportRatio: 100 },
-            { id: 'f-gpa', name: 'Green Alliance', short: 'GPA', color: '#5f9b7a', seats: 28, coalition: true, stance: 'support', supportRatio: 100 },
-            { id: 'f-lf', name: 'Left Front', short: 'LF', color: '#a85d8d', seats: 18, coalition: false, stance: 'support', supportRatio: 100 },
-            { id: 'f-bup', name: 'Business Union Party', short: 'BUP', color: '#6c8fa3', seats: 24, coalition: false, stance: 'neutral', supportRatio: 33 },
-            { id: 'f-ca', name: 'Conservative Alliance', short: 'CA', color: '#b58a3e', seats: 60, coalition: false, stance: 'oppose', supportRatio: 5 },
-            { id: 'f-nrp', name: 'National Renewal Party', short: 'NRP', color: '#8a5aa6', seats: 36, coalition: false, stance: 'oppose', supportRatio: 0 },
-            { id: 'f-ind', name: 'Independents', short: 'IND', color: '#8b9299', seats: 8, coalition: false, stance: 'neutral', supportRatio: 50 }
+            { id: 'f-spd', name: 'Social Democratic Party', short: 'SPD', color: '#d71920', seats: 70, coalition: true, stance: 'support', supportRatio: 95 },
+            { id: 'f-lcp', name: "Liberal Citizens' Party", short: 'LCP', color: '#1e88e5', seats: 56, coalition: true, stance: 'support', supportRatio: 100 },
+            { id: 'f-gpa', name: 'Green Alliance', short: 'GPA', color: '#2e9e4f', seats: 28, coalition: true, stance: 'support', supportRatio: 100 },
+            { id: 'f-lf', name: 'Left Front', short: 'LF', color: '#7b3fa0', seats: 18, coalition: false, stance: 'support', supportRatio: 100 },
+            { id: 'f-bup', name: 'Business Union Party', short: 'BUP', color: '#607080', seats: 24, coalition: false, stance: 'neutral', supportRatio: 33 },
+            { id: 'f-ca', name: 'Conservative Alliance', short: 'CA', color: '#e87500', seats: 60, coalition: false, stance: 'oppose', supportRatio: 5 },
+            { id: 'f-nrp', name: 'National Renewal Party', short: 'NRP', color: '#c2185b', seats: 36, coalition: false, stance: 'oppose', supportRatio: 0 },
+            { id: 'f-ind', name: 'Independents', short: 'IND', color: '#8a94a3', seats: 8, coalition: false, stance: 'neutral', supportRatio: 50 }
           ]
         }
       },
@@ -1516,9 +1533,9 @@ const PRESET_DEFS = {
           thresholdMode: 'auto', thresholdValue: 218,
           options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true, showSpeaker: true, showMpVotes: true },
           parties: [
-            { id: 'a-dpp', name: 'Democratic Progressive Party', short: 'DPP', color: '#4f8fb0', seats: 221, coalition: true, stance: 'support', supportRatio: 95 },
-            { id: 'a-ind', name: 'Independents', short: 'IND', color: '#8b9299', seats: 9, coalition: false, stance: 'neutral', supportRatio: 55 },
-            { id: 'a-fcp', name: 'Free Conservative Party', short: 'FCP', color: '#9c4a3c', seats: 205, coalition: false, stance: 'oppose', supportRatio: 2 }
+            { id: 'a-dpp', name: 'Democratic Progressive Party', short: 'DPP', color: '#1e88e5', seats: 221, coalition: true, stance: 'support', supportRatio: 95 },
+            { id: 'a-ind', name: 'Independents', short: 'IND', color: '#8a94a3', seats: 9, coalition: false, stance: 'neutral', supportRatio: 55 },
+            { id: 'a-fcp', name: 'Free Conservative Party', short: 'FCP', color: '#d71920', seats: 205, coalition: false, stance: 'oppose', supportRatio: 2 }
           ]
         }
       }
@@ -1536,9 +1553,9 @@ const PRESET_DEFS = {
           thresholdMode: 'auto', thresholdValue: 5,
           options: { showChief: true, showAttitude: true, showPercent: true, showSeats: true },
           factions: [
-            { id: 'j-lib', name: 'Liberal Wing', tag: 'Rights protection · Judicial review', color: '#4f8fb0', seats: 3, stance: 'support' },
-            { id: 'j-mid', name: 'Centrist', tag: 'Case-by-case · Swing vote', color: '#7d8f9e', seats: 1, stance: 'neutral' },
-            { id: 'j-cons', name: 'Conservative Wing', tag: 'Originalism · Limited government', color: '#9c4a3c', seats: 5, stance: 'oppose' }
+            { id: 'j-lib', name: 'Liberal Wing', tag: 'Rights protection · Judicial review', color: '#1e88e5', seats: 3, stance: 'support' },
+            { id: 'j-mid', name: 'Centrist', tag: 'Case-by-case · Swing vote', color: '#8a94a3', seats: 1, stance: 'neutral' },
+            { id: 'j-cons', name: 'Conservative Wing', tag: 'Originalism · Limited government', color: '#d71920', seats: 5, stance: 'oppose' }
           ]
         }
       },
@@ -1553,10 +1570,10 @@ const PRESET_DEFS = {
           thresholdMode: 'auto', thresholdValue: 8,
           options: { showChief: true, showAttitude: true, showPercent: true, showSeats: true },
           factions: [
-            { id: 'k-prog', name: 'Progressive Wing', tag: 'Social rights · Judicial activism', color: '#4f8fb0', seats: 4, stance: 'support' },
-            { id: 'k-rule', name: 'Rule-of-Law Wing', tag: 'Procedural justice · Institutional restraint', color: '#c9a14a', seats: 5, stance: 'neutral' },
-            { id: 'k-cons', name: 'Conservative Wing', tag: 'Traditional values · Strict construction', color: '#9c4a3c', seats: 4, stance: 'oppose' },
-            { id: 'k-reg', name: 'Regionalist Wing', tag: 'Regional autonomy · Federal balance', color: '#5f9b7a', seats: 2, stance: 'neutral' }
+            { id: 'k-prog', name: 'Progressive Wing', tag: 'Social rights · Judicial activism', color: '#1e88e5', seats: 4, stance: 'support' },
+            { id: 'k-rule', name: 'Rule-of-Law Wing', tag: 'Procedural justice · Institutional restraint', color: '#00897b', seats: 5, stance: 'neutral' },
+            { id: 'k-cons', name: 'Conservative Wing', tag: 'Traditional values · Strict construction', color: '#d71920', seats: 4, stance: 'oppose' },
+            { id: 'k-reg', name: 'Regionalist Wing', tag: 'Regional autonomy · Federal balance', color: '#2e9e4f', seats: 2, stance: 'neutral' }
           ]
         }
       }
@@ -1603,10 +1620,10 @@ function partyOptionLabel(p) {
 function resolvePresidentParty(item) {
   const linked = item ? findPartyById(item.partyId) : null;
   if (linked) {
-    return { id: linked.id, name: partyPlainName(linked), full: partyOptionLabel(linked), color: sanitizeColor(linked.color, '#c9a14a') };
+    return { id: linked.id, name: partyPlainName(linked), full: partyOptionLabel(linked), color: sanitizeColor(linked.color, '#1e88e5') };
   }
   const fallback = item && item.party ? String(item.party) : '';
-  return { id: '', name: fallback, full: fallback, color: sanitizeColor(item && item.color, '#c9a14a') };
+  return { id: '', name: fallback, full: fallback, color: sanitizeColor(item && item.color, '#1e88e5') };
 }
 function presPartyOptionsHTML(selectedId) {
   const ps = parliamentParties();
@@ -1914,6 +1931,7 @@ function loadSaved() {
 const saved = loadSaved();
 currentLang = saved && saved.lang === 'en' ? 'en' : 'zh';
 let data = saved ? normalizeData(saved.data) : defaultData();
+upgradeLegacyColors(data);
 const ui = {
   mode: saved && MODES.includes(saved.mode) ? saved.mode : 'parliament',
   theme: saved && saved.theme === 'parchment' ? 'parchment' : 'dark',
@@ -2082,8 +2100,8 @@ function getPalette(theme, mode) {
     gold: '#cc0000', goldHi: '#0c0c0c', goldDim: 'rgba(204,0,0,.28)',
     line: 'rgba(12,12,12,.20)', lineSoft: '#e5e5e5',
     card: '#f7f7f7', cardHi: '#fdecec',
-    good: '#157a46', bad: '#c4161c', neutral: '#9a5b08',
-    frame: '#dcdcdc', ring: '#cc0000', chiefHalo: '#cc0000',
+    good: '#1a8f4c', bad: '#c4161c', neutral: '#b06a00',
+    frame: '#dcdcdc', ring: '#0c0c0c', chiefHalo: '#cc0000',
     starBg: '#cc0000', starInk: '#ffffff',
     medalA: '#4a4a4a', medalB: '#191919', medalC: '#000000',
     bg: ['#ffffff', '#ffffff', '#f6f6f6'],
@@ -2127,7 +2145,7 @@ function drawBackdrop(ctx, pal, variant) {
   if (variant === 'parliament') {
     for (let r = 250; r <= 770; r += 65) { ctx.beginPath(); ctx.arc(800, 790, r, Math.PI, TAU); ctx.stroke(); }
   } else if (variant === 'presidency') {
-    for (let r = 170; r <= 760; r += 70) { ctx.beginPath(); ctx.arc(1330, 386, r, 0, TAU); ctx.stroke(); }
+    // 总统海报保持纯白留白，不加同心圆等装饰纹理
   } else {
     for (let x = 24; x < W; x += 32) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke(); }
   }
@@ -2723,10 +2741,9 @@ function drawParliamentWell(ctx, pal, sec, total, threshold) {
 }
 
 function voteMarkColor(pal, vote) {
-  const dark = pal.mode === 'dark';
-  if (vote === 'support') return dark ? '#35e07f' : '#157a46';
-  if (vote === 'oppose') return dark ? '#ff5b60' : '#b42318';
-  return dark ? '#ffb224' : '#9a5b08';
+  if (vote === 'support') return pal.good;
+  if (vote === 'oppose') return pal.bad;
+  return pal.neutral;
 }
 function voteLabel(vote) {
   return vote === 'support' ? t('voteSupport') : vote === 'oppose' ? t('voteOppose') : t('voteAbstain');
@@ -2745,22 +2762,14 @@ function traceVoteGlyph(ctx, x, y, s, vote) {
   }
 }
 function drawVoteSeatMark(ctx, x, y, r, vote, pal) {
-  const col = voteMarkColor(pal, vote);
+  // 精简版：不再叠加红/绿粗环，只在党派色圆点里放干净的白色 ✓ / ✕ / —
   ctx.save();
-  // 席位内圈：深色垫边 + 高饱和绿/红/琥珀粗环，让表决状态更醒目
-  const rr = r - Math.max(2.2, r * 0.17);
-  const rw = Math.max(1.8, r * 0.22);
-  ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU);
-  ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = rw + Math.max(1.6, r * 0.10); ctx.stroke();
-  ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU);
-  ctx.strokeStyle = col; ctx.lineWidth = rw; ctx.stroke();
-  // 中央符号：✓ / ✕ / —（加大并加粗白色描边）
-  const gs = r * 0.48;
+  const gs = r * 0.52;
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   traceVoteGlyph(ctx, x, y, gs, vote);
-  ctx.strokeStyle = 'rgba(0,0,0,.60)'; ctx.lineWidth = Math.max(2.6, r * 0.25); ctx.stroke();
+  ctx.strokeStyle = 'rgba(12,12,12,.38)'; ctx.lineWidth = Math.max(2.0, r * 0.24); ctx.stroke();
   traceVoteGlyph(ctx, x, y, gs, vote);
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, r * 0.155); ctx.stroke();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.25, r * 0.145); ctx.stroke();
   ctx.restore();
 }
 function drawVoteKey(ctx, pal, rightX, y) {
@@ -2788,7 +2797,6 @@ function drawVoteKey(ctx, pal, rightX, y) {
     const cx = x + iconR, cy = y;
     ctx.beginPath(); ctx.arc(cx, cy, iconR, 0, TAU);
     ctx.fillStyle = col; ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     traceVoteGlyph(ctx, cx, cy, iconR * 0.62, it.vote);
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2; ctx.stroke();
@@ -2800,19 +2808,15 @@ function drawVoteKey(ctx, pal, rightX, y) {
 }
 function drawSeatDot(ctx, x, y, r, color, pal, opts) {
   ctx.save();
-  if (opts.dim) ctx.globalAlpha = 0.22;
-  // 扁平印刷感圆点：轻微顶部提亮 + 细深色描边
-  const g = ctx.createLinearGradient(x, y - r, x, y + r);
-  g.addColorStop(0, mixHex(color, '#ffffff', 0.16)); g.addColorStop(0.55, color); g.addColorStop(1, color);
-  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = g; ctx.fill();
-  ctx.lineWidth = Math.max(0.9, r * 0.085);
-  ctx.strokeStyle = 'rgba(12,12,12,.28)'; ctx.stroke();
+  if (opts.dim) ctx.globalAlpha = 0.20;
+  // 新闻图表式纯色圆点：无渐变、无高光、无粗描边
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = color; ctx.fill();
   // 议员表决标记（支持 / 反对 / 弃权）
   if (opts.showVote && opts.vote) drawVoteSeatMark(ctx, x, y, r, opts.vote, pal);
-  // 执政联盟描边
+  // 执政联盟：细深灰外环，避免和红色/绿色表决色混淆
   if (opts.ring) {
-    ctx.beginPath(); ctx.arc(x, y, r + 3.1, 0, TAU);
-    ctx.strokeStyle = opts.ringColor || pal.ring; ctx.lineWidth = 2.1; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r + 3.0, 0, TAU);
+    ctx.strokeStyle = colorWithAlpha(opts.ringColor || pal.ring, 0.72); ctx.lineWidth = 1.7; ctx.stroke();
   }
   ctx.restore();
 }
@@ -3264,37 +3268,22 @@ function drawPresidencySealWatermark(ctx, cx, cy, r, pal) {
 }
 
 function drawPresidencyMedallion(ctx, cx, cy, r, pal, president) {
-  const color = sanitizeColor(president.color, '#c9a14a');
+  // 简洁实心圆徽：党派色底 + 白色首字母，去掉月桂、星章和金属渐变
+  const color = sanitizeColor(president.color, '#1e88e5');
   const ini = initialsOf(president.name);
   ctx.save();
-  drawLaurelArc(ctx, cx, cy, r + 20, Math.PI * 0.68, Math.PI * 1.32, pal.gold, 9);
-  drawLaurelArc(ctx, cx, cy, r + 20, -Math.PI * 0.32, Math.PI * 0.32, pal.gold, 9);
-  // 金属外环
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fillStyle = pal.medalB; ctx.fill();
-  ctx.restore();
-  const rg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-  rg.addColorStop(0, pal.medalA); rg.addColorStop(0.5, pal.medalB); rg.addColorStop(1, pal.medalC);
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fillStyle = rg; ctx.fill();
-  // 内盘
-  const innerR = r - 5.5;
-  const ig = ctx.createRadialGradient(cx - innerR * 0.35, cy - innerR * 0.4, innerR * 0.1, cx, cy, innerR * 1.05);
-  ig.addColorStop(0, mixHex(color, '#ffffff', 0.22)); ig.addColorStop(0.55, mixHex(color, '#000000', 0.45)); ig.addColorStop(1, mixHex(color, '#000000', 0.72));
-  ctx.beginPath(); ctx.arc(cx, cy, innerR, 0, TAU); ctx.fillStyle = ig; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx, cy, innerR - 5, 0, TAU);
-  ctx.strokeStyle = 'rgba(255,240,205,.42)'; ctx.lineWidth = 1.2; ctx.stroke();
-  drawStar(ctx, cx, cy - innerR * 0.44, 6.4, 2.8, 5, pal.medalA);
-  // 首字母
-  let is = r * 0.60;
-  setFont(ctx, 900, is, FONT_SERIF);
-  while (ctx.measureText(ini).width > innerR * 1.55 && is > 16) { is -= 2; setFont(ctx, 900, is, FONT_SERIF); }
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU);
+  ctx.fillStyle = color; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, r - 4.5, 0, TAU);
+  ctx.strokeStyle = 'rgba(255,255,255,.34)'; ctx.lineWidth = 2; ctx.stroke();
+  let is = r * 0.58;
+  setFont(ctx, 800, is, FONT_SANS);
+  while (ctx.measureText(ini).width > r * 1.34 && is > 16) { is -= 2; setFont(ctx, 800, is, FONT_SANS); }
+  const [pr, pg, pb] = hexToRgb(color);
+  const lum = (0.299 * pr + 0.587 * pg + 0.114 * pb) / 255;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,.38)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1.5;
-  ctx.fillStyle = '#fff4dc';
-  ctx.fillText(ini, cx, cy + innerR * 0.12);
-  ctx.restore();
+  ctx.fillStyle = lum > 0.64 ? '#0c0c0c' : '#ffffff';
+  ctx.fillText(ini, cx, cy + 1.5);
   ctx.restore();
 }
 
@@ -3302,70 +3291,60 @@ function drawCabinetCard(ctx, pal, item, x, y, w, h, idx, showParties) {
   const partyInfo = resolvePresidentParty(item);
   const accent = showParties ? partyInfo.color : pal.gold;
   ctx.save();
-  // 卡片底与阴影
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,.10)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
-  roundRectPath(ctx, x, y, w, h, 10); ctx.fillStyle = pal.card; ctx.fill();
-  ctx.restore();
-  roundRectPath(ctx, x, y, w, h, 10);
-  const cg = ctx.createLinearGradient(0, y, 0, y + h);
-  cg.addColorStop(0, colorWithAlpha(accent, 0.06));
-  cg.addColorStop(0.48, 'rgba(0,0,0,0)');
-  ctx.fillStyle = cg; ctx.fill();
-  ctx.strokeStyle = pal.lineSoft; ctx.lineWidth = 1;
-  roundRectPath(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 10); ctx.stroke();
-  // 顶部党派色饰条
-  ctx.save(); roundRectPath(ctx, x, y, w, h, 10); ctx.clip();
+  // 纯白卡片 + 细灰边框：去掉阴影和渐变叠色，让配色更干净
+  roundRectPath(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 8);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.strokeStyle = '#dcdcdc'; ctx.lineWidth = 1; ctx.stroke();
+  // 顶部党派色条
+  ctx.save(); roundRectPath(ctx, x, y, w, h, 8); ctx.clip();
   ctx.fillStyle = accent; ctx.fillRect(x, y, w, 4);
-  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x, y, w, 1);
   ctx.restore();
 
   // 序号
   ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-  setFont(ctx, 700, 10.5, FONT_SANS); ctx.fillStyle = colorWithAlpha(pal.gold, 0.78);
-  ctx.fillText(pad2(idx + 1), x + w - 16, y + 24);
+  setFont(ctx, 600, 10.5, FONT_SANS); ctx.fillStyle = 'rgba(12,12,12,.38)';
+  ctx.fillText(pad2(idx + 1), x + w - 15, y + 24);
 
-  // 职位
+  // 职位：中性灰，避免每张卡片都出现红字
   const roleText = String(item.role || '').trim() || t('newCabinetRole');
   const roleFit = layoutWrappedTitle(ctx, roleText, Math.max(60, w - 58), 2, 700, FONT_SANS, w < 240 ? 11.6 : 12.8, 9.4);
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = pal.gold;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = pal.muted;
   const roleY = y + 27;
   roleFit.lines.forEach((ln, i) => {
     setFont(ctx, 700, roleFit.size, FONT_SANS);
     ctx.fillText(ln, x + 17, roleY + i * (roleFit.size * 1.28));
   });
 
-  // 身份区（头像 + 姓名）；窄卡片收紧边距，尽量让姓名少换行
+  // 身份区（头像 + 姓名）
   const compact = w < 245 && h < 220;
   const midY = y + h * (h >= 220 ? 0.53 : 0.50);
   const ar = h >= 220 ? 29 : (compact ? 20 : 23.5);
   const sideX = compact ? 14 : 16;
   const ax = x + sideX + ar, ay = midY;
+  // 白底 + 党派色细描边 + 同色首字母（替代原来的浅色填充与双层圆环）
   ctx.beginPath(); ctx.arc(ax, ay, ar, 0, TAU);
-  ctx.fillStyle = colorWithAlpha(accent, pal.mode === 'dark' ? 0.20 : 0.15); ctx.fill();
-  ctx.strokeStyle = colorWithAlpha(accent, 0.90); ctx.lineWidth = 2; ctx.stroke();
-  ctx.beginPath(); ctx.arc(ax, ay, ar - 4, 0, TAU);
-  ctx.strokeStyle = colorWithAlpha(accent, 0.32); ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.stroke();
 
   const ini = initialsOf(item.name);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   let iniSize = ar * 0.78;
   setFont(ctx, 800, iniSize, FONT_SANS);
-  while (ctx.measureText(ini).width > ar * 1.55 && iniSize > 10) { iniSize -= 1; setFont(ctx, 800, iniSize, FONT_SANS); }
-  ctx.fillStyle = pal.ink;
+  while (ctx.measureText(ini).width > ar * 1.45 && iniSize > 10) { iniSize -= 1; setFont(ctx, 800, iniSize, FONT_SANS); }
+  ctx.fillStyle = accent;
   ctx.fillText(ini, ax, ay + 1);
 
   const nameX = ax + ar + (compact ? 8 : 11);
   const nameMaxW = Math.max(50, x + w - sideX - nameX);
   const nameText = String(item.name || '').trim() || t('newCabinetName');
-  const nameMaxSize = h >= 220 ? 23 : (compact ? 16.5 : 21);
-  const nameFit = layoutWrappedTitle(ctx, nameText, nameMaxW, 2, 700, FONT_SERIF, nameMaxSize, 12.5);
+  const nameMaxSize = h >= 220 ? 22 : (compact ? 16.5 : 20);
+  const nameFit = layoutWrappedTitle(ctx, nameText, nameMaxW, 2, 800, FONT_SANS, nameMaxSize, 12);
   const lineH = nameFit.size * 1.16;
   const blockH = nameFit.lines.length * lineH - (lineH - nameFit.size);
   const nameBaseline = ay - blockH / 2 + nameFit.size * 0.82;
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = pal.ink;
   nameFit.lines.forEach((ln, i) => {
-    setFont(ctx, 700, nameFit.size, FONT_SERIF);
+    setFont(ctx, 800, nameFit.size, FONT_SANS);
     ctx.fillText(ln, nameX, nameBaseline + i * lineH);
   });
 
@@ -3386,7 +3365,6 @@ function drawPresidencyPoster(ctx, sec, pal, opts = {}) {
   const total = 1 + cabinet.length;
   const showParties = !sec.options || sec.options.showParties !== false;
   drawBackdrop(ctx, pal, 'presidency');
-  drawPresidencySealWatermark(ctx, 1322, 386, 104, pal);
 
   const term = String(sec.term || '').trim();
   const motto = String(sec.motto || '').trim();
@@ -3423,9 +3401,9 @@ function drawPresidencyPoster(ctx, sec, pal, opts = {}) {
     const tw = Math.min(860, ctx.measureText(partyText).width);
     const pw = tw + 42, ph = 28, py = 420;
     roundRectPath(ctx, hx + 0.5, py + 0.5, pw, ph, 14);
-    ctx.fillStyle = colorWithAlpha(presColor, pal.mode === 'dark' ? 0.16 : 0.12); ctx.fill();
-    ctx.strokeStyle = colorWithAlpha(presColor, 0.55); ctx.lineWidth = 1; ctx.stroke();
-    ctx.beginPath(); ctx.arc(hx + 16, py + ph / 2, 4.3, 0, TAU); ctx.fillStyle = presColor; ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.strokeStyle = colorWithAlpha(presColor, 0.62); ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(hx + 16, py + ph / 2, 4.5, 0, TAU); ctx.fillStyle = presColor; ctx.fill();
     ctx.textBaseline = 'middle'; ctx.fillStyle = pal.ink; setFont(ctx, 600, ps, FONT_SANS);
     ctx.fillText(ellipsize(ctx, partyText, 860), hx + 28, py + ph / 2 + 0.6);
     ctx.textBaseline = 'alphabetic';
@@ -3624,7 +3602,7 @@ function redo() {
 function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 4, data, mode: ui.mode, theme: ui.theme, lang: currentLang })); } catch (e) { /* 忽略隐私模式等存储异常 */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 5, data, mode: ui.mode, theme: ui.theme, lang: currentLang })); } catch (e) { /* 忽略隐私模式等存储异常 */ }
   }, 180);
 }
 function applyTheme() {
@@ -3949,7 +3927,7 @@ function cabinetRowHTML(item, idx, list) {
     + `</div>`;
   const partyInfo = resolvePresidentParty(item);
   const linked = !!partyInfo.id;
-  const swatchColor = linked ? partyInfo.color : sanitizeColor(item.color, '#c9a14a');
+  const swatchColor = linked ? partyInfo.color : sanitizeColor(item.color, '#1e88e5');
   const swatchTitle = linked ? t('partyColorLocked') : t('changeColor');
   const swatch = `<label class="swatch${linked ? ' is-linked' : ''}" title="${esc(swatchTitle)}"><span class="swatch-face" style="background:${swatchColor}"></span><input type="color" data-field="color" value="${swatchColor}" aria-label="${esc(swatchTitle)}" ${linked ? 'disabled' : ''}></label>`;
   const del = `<button type="button" class="icon-btn mini danger" data-action="delete" data-id="${item.id}" aria-label="${esc(t('delete'))}" title="${esc(t('delete'))}"><svg class="ic"><use href="#i-trash"/></svg></button>`;
