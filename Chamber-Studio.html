@@ -1010,7 +1010,7 @@ const I18N = {
     chipCoalitionShortAuto: '执政联盟 <b>{seats}</b> 席 · 未过半 · 还差 <b>{diff}</b> 席',
     chipCoalitionShortCustom: '执政联盟 <b>{seats}</b> 席 · 未达门槛 · 还差 <b>{diff}</b> 席',
     chipNoCoalition: '尚未指定执政联盟',
-    chipChief: '首席 · <b>{faction}</b>（{name}）', chipChiefNoName: '首席 · <b>{faction}</b>', chipNoChief: '尚未设置首席大法官',
+    chipChief: '首席 · {name}（<b>{faction}</b>）', chipChiefNoName: '首席 · <b>{faction}</b>', chipNoChief: '尚未设置首席大法官',
     chipAttitudeBill: '法案总体态度 <b>{verdict}</b> · 支持 {s} · 中立 {n} · 反对 {o}',
     chipAttitudeCase: '案件总体态度 <b>{verdict}</b> · 支持 {s} · 中立 {n} · 反对 {o}',
     chipThresholdOrdinary: '普通法律 · 门槛 <b>{n}</b> 席', chipThresholdConstitutional: '宪法性法律 · 2/3 门槛 <b>{n}</b> 席',
@@ -1029,7 +1029,7 @@ const I18N = {
     summaryCaseAtt: '案件总体态度为<span class="{cls}">{verdict}</span>（{s} 票赞成、{n} 中立、{o} 反对）',
     summaryCourtTotal: '最高法院共有 <b>{total}</b> 位大法官，裁决门槛为 <b>{threshold}</b> 票',
     summaryCourtEmpty: '尚未设置大法官，暂无法计算裁决门槛',
-    summaryChief: '首席大法官为<span class="sum-good">{faction}</span>{name}', summaryChiefName: '（{name}）', summaryChiefNoName: '尚未设置首席大法官',
+    summaryChief: '首席大法官为 <b>{name}</b>（<span class="sum-good">{faction}</span>）', summaryChiefFactionOnly: '首席大法官来自 <span class="sum-good">{faction}</span>', summaryChiefNoName: '尚未设置首席大法官',
     summaryPresCount: '政府共有 <b>{n}</b> 位成员', summaryPresTerm: '任期 <b>{term}</b>',
     summaryPresPresident: '总统为<span class="sum-good">{name}</span>', summaryPresMotto: '执政纲领是“{motto}”',
     ttRatio: '党内支持率 {pct}% · 弃权率 {abstainPct}%：预计赞成 {yes}、弃权 {abstain}、反对 {no}（共 {seats} 席）',
@@ -1169,7 +1169,7 @@ const I18N = {
     chipCoalitionShortAuto: 'Coalition <b>{seats}</b> seats · Short · <b>{diff}</b> to go',
     chipCoalitionShortCustom: 'Coalition <b>{seats}</b> seats · Below threshold · <b>{diff}</b> short',
     chipNoCoalition: 'No governing coalition set',
-    chipChief: 'Chief · <b>{faction}</b> ({name})', chipChiefNoName: 'Chief · <b>{faction}</b>', chipNoChief: 'No Chief Justice set',
+    chipChief: 'Chief · {name} (<b>{faction}</b>)', chipChiefNoName: 'Chief · <b>{faction}</b>', chipNoChief: 'No Chief Justice set',
     chipAttitudeBill: 'Bill attitude <b>{verdict}</b> · {s} for · {n} neutral · {o} against',
     chipAttitudeCase: 'Case attitude <b>{verdict}</b> · {s} for · {n} neutral · {o} against',
     chipThresholdOrdinary: 'Ordinary law · Threshold <b>{n}</b> seats', chipThresholdConstitutional: 'Constitutional law · 2/3 threshold <b>{n}</b> seats',
@@ -1188,7 +1188,7 @@ const I18N = {
     summaryCaseAtt: 'the case’s overall attitude is <span class="{cls}">{verdict}</span> ({s} for, {n} neutral, {o} against)',
     summaryCourtTotal: 'The Supreme Court has <b>{total}</b> justices, with <b>{threshold}</b> votes needed to rule',
     summaryCourtEmpty: 'No justices are set, so the ruling threshold is not yet available',
-    summaryChief: 'the Chief Justice is <span class="sum-good">{faction}</span>{name}', summaryChiefName: ' ({name})', summaryChiefNoName: 'no Chief Justice is set',
+    summaryChief: 'the Chief Justice is <b>{name}</b> (<span class="sum-good">{faction}</span>)', summaryChiefFactionOnly: 'the Chief Justice is from <span class="sum-good">{faction}</span>', summaryChiefNoName: 'no Chief Justice is set',
     summaryPresCount: 'The administration has <b>{n}</b> officials', summaryPresTerm: 'it serves for <b>{term}</b>',
     summaryPresPresident: 'President is <span class="sum-good">{name}</span>', summaryPresMotto: 'it holds the mandate “{motto}”',
     ttRatio: 'MP support {pct}% · abstain {abstainPct}%: {yes} yes · {abstain} abstain · {no} no of {seats}',
@@ -2589,7 +2589,7 @@ function computeParliamentLayout(parties) {
   const seatsArr = parties.map(p => clamp(Math.round(Number(p.seats) || 0), 0, 9999));
   const total = seatsArr.reduce((a, b) => a + b, 0);
   if (total <= 0) return { seats: [], dotR: 0, total: 0 };
-  const cx = 800, baseY = 790, rOut = 560, rIn = 185;
+  const cx = 800, baseY = 790, rOut = 560, rIn = 230;
   let R = Math.round(Math.sqrt(total) * 0.66 + 0.8);
   R = clamp(R, 2, 26);
   const rowsN = Math.min(R, total);
@@ -3858,8 +3858,10 @@ function updateStageBar() {
     const chief = sec.factions.find(f => f.id === chiefId);
     if (sec.options.showChief && chief && chief.seats > 0) {
       const faction = esc(chief.name || t('unnamedFaction'));
-      const namePart = sec.chiefName ? t('summaryChiefName', { name: esc(sec.chiefName) }) : '';
-      parts.push(t('summaryChief', { faction, name: namePart }));
+      const chiefName = String(sec.chiefName || '').trim();
+      parts.push(chiefName
+        ? t('summaryChief', { name: esc(chiefName), faction })
+        : t('summaryChiefFactionOnly', { faction }));
     } else {
       parts.push(t('summaryChiefNoName'));
     }
