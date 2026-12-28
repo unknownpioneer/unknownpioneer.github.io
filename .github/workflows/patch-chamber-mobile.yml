@@ -1,0 +1,38 @@
+name: Patch Chamber Studio mobile layout
+on:
+  push:
+    paths:
+      - '.github/chamber-mobile-fix-trigger'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply mobile CSS fix
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('Chamber-Studio.html')
+          s = p.read_text(encoding='utf-8')
+          old1 = "  .chip { height: 28px; padding: 0 9px; font-size: 12px; }\n  .inspector-head"
+          new1 = "  .chip { height: 28px; padding: 0 9px; font-size: 12px; }\n  .stage-bar { align-items: stretch; }\n  .chips { flex: 1 1 100%; min-width: 0; max-width: 100%; }\n  .chip {\n    display: inline-block; height: auto; min-height: 28px; padding: 5px 10px;\n    white-space: normal; line-height: 1.38; max-width: 100%; overflow-wrap: anywhere;\n  }\n  .chip .chip-dot { display: inline-block; vertical-align: middle; margin-right: 6px; }\n  .chip b { white-space: normal; }\n  .section-head { flex-wrap: wrap; row-gap: 3px; }\n  .section-note { white-space: normal; }\n  .inspector-head"
+          old2 = "@media (max-width: 400px) {\n  .brand { display: none; }\n  .top-actions { width: 100%; justify-content: space-between; }\n  .mode-tab { padding: 0 8px; font-size: 13px; gap: 6px; }\n}"
+          new2 = "@media (max-width: 400px) {\n  .brand { display: none; }\n  .topbar { padding: 9px 10px; gap: 8px; }\n  .top-actions { width: 100%; justify-content: space-between; gap: 3px; }\n  .top-actions .icon-btn { width: 32px; height: 32px; }\n  .top-actions .btn { height: 34px; padding: 0 7px; font-size: 12px; gap: 5px; }\n  .top-actions .btn .ic { width: 15px; height: 15px; }\n  .mode-tabs { padding: 3px; gap: 2px; }\n  .mode-tab { padding: 0 6px; font-size: 12px; gap: 5px; min-width: 0; }\n  .mode-tab .ic { width: 15px; height: 15px; }\n}\n@media (max-width: 345px) {\n  .top-actions { gap: 2px; }\n  .top-actions .icon-btn { width: 30px; height: 32px; }\n  .top-actions .btn { padding: 0 5px; font-size: 11.5px; gap: 4px; }\n  .mode-tab { padding: 0 4px; font-size: 11.5px; }\n  .mode-tab .ic { display: none; }\n}"
+          pairs = [(old1, new1), (old2, new2)]
+          if all(new in s for _, new in pairs):
+              print('Already patched')
+              raise SystemExit(0)
+          for old, new in pairs:
+              if old not in s:
+                  raise SystemExit('Expected snippet not found: ' + old[:80])
+              s = s.replace(old, new, 1)
+          p.write_text(s, encoding='utf-8')
+          PY
+          if git diff --quiet -- Chamber-Studio.html; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Chamber-Studio.html
+          git commit -m "Fix mobile English toolbar, tabs and summary chip overflow"
+          git push
