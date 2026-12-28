@@ -303,6 +303,14 @@ input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-i
 .coal-btn.active { color: var(--gold-2); background: var(--gold-soft); border-color: var(--gold); }
 .stance-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .stance-label { flex: none; font-size: 11.5px; font-weight: 600; color: var(--faint); }
+.ratio-row { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ratio-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; font-size: 11.5px; font-weight: 600; color: var(--faint); }
+.ratio-out { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.ratio-out b { color: var(--text); }
+.ratio-range { width: 100%; height: 18px; margin: 0; cursor: pointer; accent-color: var(--gold); }
+.billtype-seg { display: flex; width: 100%; }
+.billtype-seg button { flex: 1; height: 33px; padding: 0 6px; font-size: 12px; }
+.field .hint { margin-top: 2px; }
 .stance-seg { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; padding: 2px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--input); }
 .stance-seg button { flex: 1; min-width: 0; height: 24px; padding: 0 6px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: color .15s ease, background .15s ease, box-shadow .15s ease; }
 .stance-seg button:hover { color: var(--text); }
@@ -331,6 +339,25 @@ input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-i
 .attitude-counts .dot.neutral { background: var(--faint); }
 .attitude-counts .dot.oppose { background: var(--bad); }
 .attitude-rule { margin: 8px 0 0; font-size: 10.8px; line-height: 1.55; color: var(--faint); }
+.vote-card { margin-top: 10px; padding: 11px 12px 10px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); transition: border-color .18s ease; }
+.vote-card[data-verdict="pass"] { border-color: color-mix(in srgb, var(--good) 38%, transparent); }
+.vote-card[data-verdict="fail"] { border-color: color-mix(in srgb, var(--bad) 38%, transparent); }
+.vote-card[data-verdict="empty"] { border-color: var(--line-2); }
+.vote-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.vote-caption { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.vote-verdict { font-family: var(--font-serif); font-weight: 800; font-size: 16px; letter-spacing: .05em; }
+.vote-card[data-verdict="pass"] .vote-verdict { color: var(--good); }
+.vote-card[data-verdict="fail"] .vote-verdict { color: var(--bad); }
+.vote-card[data-verdict="empty"] .vote-verdict { color: var(--faint); }
+.vote-bar-wrap { position: relative; margin: 10px 0 9px; }
+.vote-bar { display: flex; gap: 2px; height: 8px; border-radius: 999px; overflow: hidden; background: var(--input); }
+.vote-bar span { display: block; height: 100%; }
+.vote-bar .yes { background: var(--gold); }
+.vote-bar .rest { background: var(--faint); opacity: .42; }
+.vote-mark { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 2px; background: var(--text); opacity: .72; transform: translateX(-1px); pointer-events: none; }
+.vote-counts { display: flex; flex-wrap: wrap; gap: 5px 13px; font-size: 11.5px; color: var(--muted); }
+.vote-counts b { margin-left: 2px; color: var(--text); font-variant-numeric: tabular-nums; }
+.vote-detail { margin: 8px 0 0; font-size: 10.8px; line-height: 1.55; color: var(--faint); }
 .add-btn {
   display: flex; align-items: center; justify-content: center; gap: 7px;
   width: 100%; height: 41px; padding: 0 12px; border-radius: 12px;
@@ -487,6 +514,12 @@ input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-i
     <path d="M7.4 11v7.2M12 11v7.2M16.6 11v7.2"/>
     <path d="M5.8 20h2.4M10.8 20h2.4M15.8 20h2.4"/>
   </symbol>
+  <symbol id="i-president" viewBox="0 0 24 24">
+    <path d="M3.4 10.2 12 4.7l8.6 5.5z"/>
+    <path d="M4.8 10.6h14.4M5.6 20.2h12.8"/>
+    <path d="M7.2 12.6v6M12 12.6v6M16.8 12.6v6"/>
+    <path d="m12 6.9.62 1.27 1.4.2-1.01.99.24 1.39L12 10.1l-1.25.65.24-1.39-1.01-.99 1.4-.2z" fill="currentColor" stroke="none"/>
+  </symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4.5 9.5 9 14"/><path d="M4.8 9.5h9.7a5 5 0 0 1 0 10h-5"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 5 4.5 4.5L15 14"/><path d="M19.2 9.5H9.5a5 5 0 0 0 0 10h5"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4.5m0 0L7.2 9.3M12 4.5l4.8 4.8"/><path d="M4.5 15.5V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3.5"/></symbol>
@@ -519,6 +552,7 @@ input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-i
   <nav class="mode-tabs" role="tablist" aria-label="设计模式" data-i18n-aria="tabsAria">
     <button type="button" class="mode-tab active" id="tabParliament" data-mode="parliament" role="tab" aria-selected="true"><svg class="ic"><use href="#i-parliament"/></svg><span data-i18n="tabParliament">议会席位</span></button>
     <button type="button" class="mode-tab" id="tabCourt" data-mode="court" role="tab" aria-selected="false"><svg class="ic"><use href="#i-court"/></svg><span data-i18n="tabCourt">最高法院</span></button>
+    <button type="button" class="mode-tab" id="tabPresidency" data-mode="presidency" role="tab" aria-selected="false"><svg class="ic"><use href="#i-president"/></svg><span data-i18n="tabPresidency">总统与内阁</span></button>
   </nav>
 
   <div class="top-actions">
@@ -601,12 +635,19 @@ const FONT_SANS = '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI",
 const ADD_COLORS = ['#4f8fb0', '#9c4a3c', '#c9a14a', '#5f9b7a', '#8a6bb8', '#c0763f', '#b65d7e', '#6c8fa3', '#b58a3e', '#7f8c99', '#a85d8d', '#6b8f7a'];
 const MAX_NAME_LEN = 48;
 const MAX_SHORT_LEN = 8;
-const MAX_TAG_LEN = 32;
+const MAX_TAG_LEN = 48;
 const MAX_TITLE_LEN = 32;
 const MAX_EYEBROW_LEN = 60;
-const MAX_SUBTITLE_LEN = 48;
+const MAX_SUBTITLE_LEN = 64;
 const MAX_CHIEF_LEN = 24;
 const MAX_MOTION_LEN = 40;
+const MAX_SPEAKER_LEN = 32;
+const MAX_PRESIDENT_LEN = 32;
+const MAX_ROLE_LEN = 48;
+const MAX_TERM_LEN = 24;
+const MAX_MOTTO_LEN = 64;
+const MAX_CABINET = 12;
+const MODES = ['parliament', 'court', 'presidency'];
 let currentLang = 'zh';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -651,9 +692,9 @@ function formatPct(p) {
    ============================================================ */
 const I18N = {
   zh: {
-    pageTitle: '议事厅 · 议会与最高法院席位设计器',
+    pageTitle: '议事厅 · 议会、最高法院与总统内阁设计器',
     brandName: '议事厅',
-    tabParliament: '议会席位', tabCourt: '最高法院', tabsAria: '设计模式',
+    tabParliament: '议会席位', tabCourt: '最高法院', tabPresidency: '总统与内阁', tabsAria: '设计模式',
     undoTitle: '撤销 (Ctrl+Z)', undo: '撤销', redoTitle: '重做 (Ctrl+Shift+Z)', redo: '重做',
     langTitle: '切换为英文界面', langAria: '切换界面语言',
     themeToParchment: '羊皮纸', themeToDark: '暗夜',
@@ -662,7 +703,7 @@ const I18N = {
     exportJson: '导出 JSON', exportJsonTitle: '导出项目 JSON，便于备份或分享',
     exportPng: '导出 PNG', exportPngTitle: '生成高清 PNG 图像',
     stageNote: '1600 × 1000 · 可导出 2× 高清 PNG',
-    posterAria: '议会或最高法院席位分布图预览', previewAria: '实时预览', inspectorAria: '设计面板',
+    posterAria: '议会、最高法院或总统与内阁设计图预览', previewAria: '实时预览', inspectorAria: '设计面板',
     exportTitle: '导出高清图像', exportCloseAria: '关闭导出窗口', exportClose: '关闭',
     exportLoading: '正在绘制高清图像…', exportImgAlt: '即将导出的席位分布图预览',
     exportScaleAria: '导出分辨率', scale1: '1× 标准', scale2: '2× 高清',
@@ -673,7 +714,7 @@ const I18N = {
     titleLabel: '主标题', titlePh: '机构名称', subtitleLabel: '副标题', subtitlePh: '补充说明、年份或届次',
     sectionParties: '政党与席位', sectionFactions: '大法官派系',
     totalCountSeats: '合计 {n} 席', totalCountJustices: '合计 {n} 位',
-    helpParliament: '用 ↑ ↓ 调整政党从左到右的座次；点亮星标把政党加入执政联盟。',
+    helpParliament: '用 ↑ ↓ 调整政党从左到右的座次；点亮星标加入执政联盟。公开立场会标在图例中，党内支持率用于折算该党的拟赞成席位。',
     helpCourt: '用 ↑ ↓ 调整派系从左到右的座次；每位大法官是一枚徽章，徽章数量由席位数决定。',
     emptyParliament: '还没有政党，点击下方按钮开始添加。', emptyCourt: '还没有派系，点击下方按钮开始添加。',
     addParty: '添加政党', addFaction: '添加派系', addHint: '{n} / {max}',
@@ -683,10 +724,24 @@ const I18N = {
     factionNameAria: '派系名称', factionNamePh: '派系名称', factionTagAria: '派系立场标签', factionTagPh: '立场标签，如：恪守条文',
     seatsMeta: '席位', coalitionBtn: '执政联盟', coalitionBtnTitle: '标记为执政联盟成员',
     stanceLabel: '态度', support: '支持', neutral: '中立', oppose: '反对', stanceAria: '对当前法案/案件的态度',
+    stanceLabel: '公开立场', support: '支持', neutral: '中立', oppose: '反对', stanceAria: '该党派或派系对当前法案/案件的公开立场',
+    ratioLabel: '党内议员支持率', ratioAria: '党内议员对该法案的支持比率', ratioOut: '{pct}% · 约 <b>{yes}</b> / {seats} 席赞成',
+    sectionBillVote: '法案与表决', billNote: '法律类型、表决预测与党派立场',
     sectionAttitudeBill: '法案态度', sectionAttitudeCase: '案件态度', attitudeNote: '汇总各党派的公开立场',
     billName: '法案名称', caseName: '案件名称', billPh: '如 选举改革法案', casePh: '如 宪法审查案',
+    billTypeLabel: '法律类型', billTypeOrdinary: '普通法律（过半数）', billTypeConstitutional: '宪法性法律（2/3）',
+    billTypeHintOrdinary: '普通法律：全院过半数，即 {threshold} 席赞成即可通过（共 {total} 席）。',
+    billTypeHintConstitutional: '宪法性法律：全院三分之二以上，即 {threshold} 席赞成即可通过（共 {total} 席）。',
+    billTypeHintEmpty: '添加席位后会自动计算：普通法律需过半数，宪法性法律需三分之二以上。',
+    voteForecast: '表决预测', projectedPass: '预计通过', projectedFail: '预计未通过',
+    voteCountYes: '预计赞成', voteCountRest: '其余', voteCountThreshold: '通过门槛',
+    voteRuleOrdinary: '普通法律：拟赞成票达到全院半数以上（{threshold} 席）即可通过。',
+    voteRuleConstitutional: '宪法性法律：拟赞成票达到全院三分之二以上（{threshold} 席）即可通过。',
+    voteDetailPass: '按各党党内支持率折算：预计赞成 {yes} 席，超出 {diff} 席。',
+    voteDetailFail: '按各党党内支持率折算：预计赞成 {yes} 席，尚差 {diff} 席。',
+    voteDetailEmpty: '添加席位并设置党内支持率后即可预测能否通过。',
     overallAttitude: '总体态度',
-    attitudeRule: '按席位加权汇总：支持多于反对判为支持，反对多于支持判为反对，其余为中立。',
+    attitudeRule: '按党派公开立场以席位数加权：支持多于反对判为支持，反对多于支持判为反对，其余为中立。',
     sectionChief: '首席大法官', chiefNote: '在徽章与铭牌上突出显示', chiefNameLabel: '姓名', chiefNamePh: '如 沈砚秋',
     chiefFactionLabel: '所属派系', chiefFactionNone: '暂无派系', chiefFactionOption: '{name}（{n} 位）',
     sectionThresholdParliament: '表决门槛', sectionThresholdCourt: '裁决门槛',
@@ -695,7 +750,7 @@ const I18N = {
     sectionOptions: '画面选项', optionsNote: '仅影响海报呈现',
     optShowChief: '首席大法官标记', optShowChiefDesc: '显示首席大法官的星标、徽章描边与姓名铭牌',
     optShowCoalition: '高亮执政联盟', optShowCoalitionDesc: '为执政联盟席位描边，并在图例中标记星标',
-    optShowAttitude: '显示态度结论', optShowAttitudeDesc: '在海报上呈现对当前法案或案件的总体态度',
+    optShowAttitude: '显示态度与立场', optShowAttitudeDesc: '在海报上展示总体态度，并在图例中标注各党派 / 派系对法案或案件的立场',
     optShowSeats: '图例显示席位数字', optShowSeatsDesc: '关闭后图例只保留名称、百分比与份额条',
     optShowPercent: '图例显示百分比', optShowPercentDesc: '根据当前总席位自动计算并保留一位小数',
     footerNote: '修改会自动保存在当前浏览器中。需要备份、迁移或分享方案时，请使用顶部的「导出 JSON」。',
@@ -712,23 +767,31 @@ const I18N = {
     chipCoalitionShortCustom: '执政联盟 <b>{seats}</b> 席 · 未达门槛 · 还差 <b>{diff}</b> 席',
     chipNoCoalition: '尚未指定执政联盟',
     chipChief: '首席 · <b>{faction}</b>（{name}）', chipChiefNoName: '首席 · <b>{faction}</b>', chipNoChief: '尚未设置首席大法官',
-    chipAttitudeBill: '法案态度 <b>{verdict}</b> · 支持 {s} · 中立 {n} · 反对 {o}',
-    chipAttitudeCase: '案件态度 <b>{verdict}</b> · 支持 {s} · 中立 {n} · 反对 {o}',
+    chipAttitudeBill: '法案总体态度 <b>{verdict}</b> · 支持 {s} · 中立 {n} · 反对 {o}',
+    chipAttitudeCase: '案件总体态度 <b>{verdict}</b> · 支持 {s} · 中立 {n} · 反对 {o}',
+    chipThresholdOrdinary: '普通法律 · 门槛 <b>{n}</b> 席', chipThresholdConstitutional: '宪法性法律 · 2/3 门槛 <b>{n}</b> 席',
+    chipVotePass: '预计赞成 <b>{yes}</b> 席 · 预计通过 <b>+{diff}</b>', chipVoteFail: '预计赞成 <b>{yes}</b> 席 · 未通过 · 尚差 <b>{diff}</b> 席',
+    chipCoalitionMet: '执政联盟 <b>{seats}</b> 席 · 已达门槛 <b>+{diff}</b>', chipCoalitionShort: '执政联盟 <b>{seats}</b> 席 · 未达门槛 · 还差 <b>{diff}</b> 席',
+    ttRatio: '党内支持率 {pct}%（约 {yes}/{seats} 席赞成）',
     ttCoalitionMember: '★ 执政联盟成员', ttNotCoalition: '非执政联盟成员',
     ttChiefFaction: '★ 首席大法官所属派系', ttFaction: '大法官派系', stancePrefix: '立场：',
     unnamedParty: '未命名政党', unnamedFaction: '未命名派系', seatUnit: '席', justiceUnit: '位',
     toastUndo: '已撤销上一步', toastRedo: '已重做',
     toastCapCourt: '为保证图像清晰，大法官总数上限为 {n} 位', toastCapParl: '议席总数上限为 {n} 席',
     toastRemoved: '已移除「{name}」，可撤销恢复', toastPreset: '已载入预设：{label}',
-    toastImportBadJson: '导入失败：文件不是有效的 JSON', toastImportNoData: '导入失败：没有找到议会或最高法院数据',
+    toastImportBadJson: '导入失败：文件不是有效的 JSON', toastImportNoData: '导入失败：没有找到议会、最高法院或总统与内阁数据',
     toastImportOk: '项目已导入，可继续编辑', toastImportRead: '导入失败：无法读取文件', toastJsonExported: '已导出 JSON 项目文件',
     toastPngDownload: '已开始下载 PNG 图像', toastPngWait: '图像尚未生成，请稍候',
     toastCopied: '图像已复制，可直接粘贴到文档或聊天中', toastCopyUnsupported: '当前环境不支持复制图片，请点击「保存 PNG」',
     exportFail: '生成失败，请重试',
     unnamedTitle: '未命名', totalCaptionParl: 'TOTAL SEATS · 议席总数', totalCaptionCourt: 'JUSTICES · 大法官',
     pillMajority: '过半门槛 {n} 席', pillThreshold: '通过门槛 {n} 席', pillRuling: '裁决门槛 {n} 票',
+    pillOrdinary: '普通法律 · 过半数 {n} 席', pillConstitutional: '宪法性法律 · 2/3 门槛 {n} 席',
     pillAwaitSeats: '等待配置席位', pillAwaitJustices: '等待配置大法官',
     legendEmpty: '暂无数据 · 在右侧添加并配置', coalitionLabel: '执政联盟',
+    motionPrefixParl: '当前法案', motionPrefixCourt: '当前案件', motionUnnamed: '未命名',
+    attitudeShortParl: '法案总体态度', attitudeShortCourt: '案件总体态度',
+    wellYesLabel: '预计赞成票', wellVotePass: '达到门槛 · 预计通过 +{diff}', wellVoteFail: '未达门槛 · 尚差 {diff} 席',
     wellMajorityAuto: '已过半 · 优势 +{diff}', wellMetCustom: '已达门槛 · 优势 +{diff}',
     wellShortAuto: '未过半 · 还差 {diff} 席', wellShortCustom: '未达门槛 · 还差 {diff} 席', wellAllSeats: '全院席位',
     emptyParlTitle: '尚未分配席位', emptyParlSub: '请在右侧为政党设置席位数',
@@ -737,13 +800,34 @@ const I18N = {
     chiefSuffix: '首席', chiefFactionNote: '首席大法官所属派系',
     attitudeOnParl: '对{motion}的态度', attitudeOnCourt: '对{motion}的态度',
     attitudeBillFallback: '法案态度', attitudeCaseFallback: '案件态度',
-    fileBase: '议事厅', fileParliament: '议会席位', fileCourt: '最高法院', fileProject: '项目',
-    newParty: '新政党', newFaction: '新派系', partyNumber: '政党 {n}', factionNumber: '派系 {n}'
+    fileBase: '议事厅', fileParliament: '议会席位', fileCourt: '最高法院', filePresidency: '总统与内阁', fileProject: '项目',
+    newParty: '新政党', newFaction: '新派系', partyNumber: '政党 {n}', factionNumber: '派系 {n}',
+    sectionSpeaker: '议会主席（议长）', speakerNote: 'Assembly Speaker · 在席位与海报上突出显示',
+    speakerNameLabel: '姓名', speakerNamePh: '如 格洛丽亚·托里', speakerPartyLabel: '所属政党', speakerPartyNone: '无党籍 / 独立',
+    speakerLabel: '议长', speakerUnset: '未指定议长',
+    optShowSpeaker: '议长标记', optShowSpeakerDesc: '显示议长姓名牌，并高亮其所属政党的一个席位',
+    chipSpeaker: '议长 <b>{name}</b>{party}', ttSpeaker: '议长 {name}', ttSpeakerParty: '议长所属政党',
+    sectionChamberPres: '政府信息', termLabel: '任期', termPh: '如 1957—1961',
+    mottoLabel: '执政纲领 / 格言', mottoPh: '如 一个新索德兰：重建、改革与团结',
+    totalCaptionCabinet: 'OFFICIALS · 政府成员', pillTerm: '任期 {term}', pillNoTerm: '未填写任期', mottoPrefix: '执政纲领',
+    sectionPresident: '总统', presidentNote: '国家元首与政府首脑',
+    presidentNameLabel: '姓名', presidentNamePh: '如 安顿·雷恩',
+    presidentPartyLabel: '党派 / 党籍', presidentPartyPh: '如 联合索德兰党（USP）',
+    presidentColorLabel: '党派代表色', presidentNoteLabel: '头衔 / 备注', presidentNotePh: '如 第四任总统 · 1957 年就职',
+    presidentTitle: '共和国总统', presidentUnset: '未指定总统',
+    sectionCabinet: '内阁成员', cabinetNote: '总统任命的内阁与高级官员', totalCountCabinet: '合计 {n} 位',
+    helpCabinet: '用 ↑ ↓ 调整内阁卡片顺序；每张卡片显示职位、姓名与党籍，颜色用于顶部饰条和首字母徽章。最多可添加 12 位成员。',
+    emptyCabinet: '还没有内阁成员，点击下方按钮开始添加。', addCabinet: '添加内阁成员', unnamedCabinet: '未命名成员',
+    newCabinetRole: '内阁成员', newCabinetName: '姓名待定',
+    cabinetRolePh: '职位，如 内政部长', cabinetPartyPh: '党籍，如 联合索德兰党（USP）',
+    optShowParties: '显示党派 / 党籍', optShowPartiesDesc: '在总统与内阁卡片上显示党籍和代表色；关闭后使用统一金色饰条',
+    emptyCabinetTitle: '尚未配置内阁', emptyCabinetSub: '在右侧添加总统与内阁成员',
+    chipCabinetCount: '政府成员 <b>{n}</b> 位', chipPresident: '总统 <b>{name}</b>', chipTerm: '任期 <b>{term}</b>', chipMotto: '纲领 <b>{motto}</b>'
   },
   en: {
-    pageTitle: 'Chamber Studio · Parliament & Supreme Court Seat Designer',
+    pageTitle: 'Chamber Studio · Parliament, Supreme Court & Cabinet Designer',
     brandName: 'Chamber',
-    tabParliament: 'Parliament', tabCourt: 'Supreme Court', tabsAria: 'Design mode',
+    tabParliament: 'Parliament', tabCourt: 'Supreme Court', tabPresidency: 'President', tabsAria: 'Design mode',
     undoTitle: 'Undo (Ctrl+Z)', undo: 'Undo', redoTitle: 'Redo (Ctrl+Shift+Z)', redo: 'Redo',
     langTitle: 'Switch to Chinese', langAria: 'Switch interface language',
     themeToParchment: 'Parchment', themeToDark: 'Midnight',
@@ -752,7 +836,7 @@ const I18N = {
     exportJson: 'Export JSON', exportJsonTitle: 'Export project JSON for backup or sharing',
     exportPng: 'Export PNG', exportPngTitle: 'Render a high-resolution PNG',
     stageNote: '1600 × 1000 · 2× HD PNG export',
-    posterAria: 'Parliament or Supreme Court seat distribution preview', previewAria: 'Live preview', inspectorAria: 'Design panel',
+    posterAria: 'Parliament, Supreme Court, or President and Cabinet design preview', previewAria: 'Live preview', inspectorAria: 'Design panel',
     exportTitle: 'Export High-Resolution Image', exportCloseAria: 'Close export dialog', exportClose: 'Close',
     exportLoading: 'Rendering high-resolution image…', exportImgAlt: 'Preview of the seat chart to export',
     exportScaleAria: 'Export resolution', scale1: '1× Standard', scale2: '2× HD',
@@ -763,7 +847,7 @@ const I18N = {
     titleLabel: 'Main title', titlePh: 'Institution name', subtitleLabel: 'Subtitle', subtitlePh: 'Session, year, or tagline',
     sectionParties: 'Parties & Seats', sectionFactions: 'Justice Factions',
     totalCountSeats: 'Total {n} seats', totalCountJustices: 'Total {n} justices',
-    helpParliament: 'Use ↑ ↓ to reorder parties from left to right; tap the star to add a party to the governing coalition.',
+    helpParliament: 'Use ↑ ↓ to reorder parties from left to right; tap the star to add a party to the governing coalition. Public stances appear in the legend; the internal support rate drives each party’s projected yes seats.',
     helpCourt: 'Use ↑ ↓ to reorder factions from left to right; each justice is one badge, set by seat count.',
     emptyParliament: 'No parties yet. Use the button below to add one.', emptyCourt: 'No factions yet. Use the button below to add one.',
     addParty: 'Add party', addFaction: 'Add faction', addHint: '{n} / {max}',
@@ -772,11 +856,24 @@ const I18N = {
     partyShortAria: 'Party abbreviation', partyShortPh: 'Short', partyNameAria: 'Party name', partyNamePh: 'Party name',
     factionNameAria: 'Faction name', factionNamePh: 'Faction name', factionTagAria: 'Faction ideology tag', factionTagPh: 'Ideology tag, e.g. Textualist',
     seatsMeta: 'Seats', coalitionBtn: 'Coalition', coalitionBtnTitle: 'Mark as governing coalition member',
-    stanceLabel: 'Stance', support: 'Support', neutral: 'Neutral', oppose: 'Oppose', stanceAria: 'Stance on the current bill/case',
+    stanceLabel: 'Stance', support: 'Support', neutral: 'Neutral', oppose: 'Oppose', stanceAria: 'Public stance on the current bill/case',
+    ratioLabel: 'MP support within party', ratioAria: 'Share of the party’s MPs supporting the bill', ratioOut: '{pct}% · ≈ <b>{yes}</b> of {seats} yes',
+    sectionBillVote: 'Bill & Vote', billNote: 'Law type, vote forecast, and party stances',
     sectionAttitudeBill: 'Bill Attitude', sectionAttitudeCase: 'Case Attitude', attitudeNote: 'Aggregate public positions',
     billName: 'Bill name', caseName: 'Case name', billPh: 'e.g. Electoral Reform Bill', casePh: 'e.g. Constitutional Review Case',
+    billTypeLabel: 'Law type', billTypeOrdinary: 'Ordinary (Majority)', billTypeConstitutional: 'Constitutional (2/3)',
+    billTypeHintOrdinary: 'Ordinary law: more than half of all seats — {threshold} yes votes to pass (out of {total}).',
+    billTypeHintConstitutional: 'Constitutional law: two-thirds or more of all seats — {threshold} yes votes to pass (out of {total}).',
+    billTypeHintEmpty: 'Once seats are added: ordinary laws need a majority; constitutional laws need two-thirds or more.',
+    voteForecast: 'Vote forecast', projectedPass: 'Expected to pass', projectedFail: 'Expected to fail',
+    voteCountYes: 'Projected yes', voteCountRest: 'Otherwise', voteCountThreshold: 'Threshold',
+    voteRuleOrdinary: 'Ordinary law: passes with more than half of all seats ({threshold} yes votes).',
+    voteRuleConstitutional: 'Constitutional law: passes with at least two-thirds of all seats ({threshold} yes votes).',
+    voteDetailPass: 'Based on each party’s MP support rate: {yes} projected yes votes, {diff} above the threshold.',
+    voteDetailFail: 'Based on each party’s MP support rate: {yes} projected yes votes, {diff} short.',
+    voteDetailEmpty: 'Add seats and set internal support rates to forecast passage.',
     overallAttitude: 'Overall attitude',
-    attitudeRule: 'Weighted by seats: support wins when support seats exceed oppose seats, oppose wins when the reverse, otherwise neutral.',
+    attitudeRule: 'Weighted by seats using each party’s public stance: support wins when support seats exceed oppose seats, oppose wins when the reverse, otherwise neutral.',
     sectionChief: 'Chief Justice', chiefNote: 'Highlighted on badge & nameplate', chiefNameLabel: 'Name', chiefNamePh: 'e.g. Shen Yanqiu',
     chiefFactionLabel: 'Faction', chiefFactionNone: 'No factions yet', chiefFactionOption: '{name} ({n} seats)',
     sectionThresholdParliament: 'Voting Threshold', sectionThresholdCourt: 'Ruling Threshold',
@@ -785,7 +882,7 @@ const I18N = {
     sectionOptions: 'Poster Options', optionsNote: 'Affect the poster only',
     optShowChief: 'Chief Justice marker', optShowChiefDesc: 'Show the Chief’s star badge, halo ring, and nameplate',
     optShowCoalition: 'Highlight governing coalition', optShowCoalitionDesc: 'Outline coalition seats and star them in the legend',
-    optShowAttitude: 'Show attitude verdict', optShowAttitudeDesc: 'Display the overall stance on the current bill or case on the poster',
+    optShowAttitude: 'Show attitudes & stances', optShowAttitudeDesc: 'Show the overall attitude on the poster and each party / faction stance in the legend',
     optShowSeats: 'Show seat counts in legend', optShowSeatsDesc: 'When off, cards keep only the name, percentage, and share bar',
     optShowPercent: 'Show percentages in legend', optShowPercentDesc: 'Auto-calculated from total seats, to one decimal place',
     footerNote: 'Changes are saved automatically in this browser. Use “Export JSON” in the top bar to back up, migrate, or share a project.',
@@ -804,21 +901,29 @@ const I18N = {
     chipChief: 'Chief · <b>{faction}</b> ({name})', chipChiefNoName: 'Chief · <b>{faction}</b>', chipNoChief: 'No Chief Justice set',
     chipAttitudeBill: 'Bill attitude <b>{verdict}</b> · {s} for · {n} neutral · {o} against',
     chipAttitudeCase: 'Case attitude <b>{verdict}</b> · {s} for · {n} neutral · {o} against',
+    chipThresholdOrdinary: 'Ordinary law · Threshold <b>{n}</b> seats', chipThresholdConstitutional: 'Constitutional law · 2/3 threshold <b>{n}</b> seats',
+    chipVotePass: 'Projected yes <b>{yes}</b> · Passes <b>+{diff}</b>', chipVoteFail: 'Projected yes <b>{yes}</b> · Fails · <b>{diff}</b> short',
+    chipCoalitionMet: 'Coalition <b>{seats}</b> seats · Threshold met <b>+{diff}</b>', chipCoalitionShort: 'Coalition <b>{seats}</b> seats · Below threshold · <b>{diff}</b> short',
+    ttRatio: 'MP support {pct}% (≈ {yes}/{seats} yes)',
     ttCoalitionMember: '★ Governing coalition member', ttNotCoalition: 'Not in governing coalition',
     ttChiefFaction: '★ Chief Justice’s faction', ttFaction: 'Justice faction', stancePrefix: 'Stance: ',
     unnamedParty: 'Unnamed party', unnamedFaction: 'Unnamed faction', seatUnit: 'seats', justiceUnit: 'justices',
     toastUndo: 'Undone', toastRedo: 'Redone',
     toastCapCourt: 'Total justices are capped at {n} to keep the chart legible', toastCapParl: 'Total seats are capped at {n}',
     toastRemoved: 'Removed “{name}” — undo to restore', toastPreset: 'Preset loaded: {label}',
-    toastImportBadJson: 'Import failed: file is not valid JSON', toastImportNoData: 'Import failed: no parliament or supreme court data found',
+    toastImportBadJson: 'Import failed: file is not valid JSON', toastImportNoData: 'Import failed: no parliament, supreme court, or cabinet data found',
     toastImportOk: 'Project imported — ready to edit', toastImportRead: 'Import failed: could not read file', toastJsonExported: 'JSON project exported',
     toastPngDownload: 'PNG download started', toastPngWait: 'Image not ready yet — please wait',
     toastCopied: 'Image copied — paste it into any document or chat', toastCopyUnsupported: 'Copying images is not supported here — use “Save PNG”',
     exportFail: 'Render failed. Please retry.',
     unnamedTitle: 'Untitled', totalCaptionParl: 'TOTAL SEATS · PARLIAMENT', totalCaptionCourt: 'JUSTICES · SUPREME COURT',
     pillMajority: 'Majority {n} seats', pillThreshold: 'Threshold {n} seats', pillRuling: 'Ruling threshold {n} votes',
+    pillOrdinary: 'Ordinary law · Majority {n} seats', pillConstitutional: 'Constitutional law · 2/3 threshold {n} seats',
     pillAwaitSeats: 'Awaiting seats', pillAwaitJustices: 'Awaiting justices',
     legendEmpty: 'No data yet · Add and configure on the right', coalitionLabel: 'Governing coalition',
+    motionPrefixParl: 'BILL', motionPrefixCourt: 'CASE', motionUnnamed: 'Untitled',
+    attitudeShortParl: 'Bill attitude', attitudeShortCourt: 'Case attitude',
+    wellYesLabel: 'Projected YES', wellVotePass: 'Threshold met · Passes +{diff}', wellVoteFail: 'Below threshold · {diff} short',
     wellMajorityAuto: 'Majority · +{diff}', wellMetCustom: 'Threshold met · +{diff}',
     wellShortAuto: 'Short · {diff} seats to go', wellShortCustom: 'Below threshold · {diff} short', wellAllSeats: 'All seats',
     emptyParlTitle: 'No seats assigned yet', emptyParlSub: 'Assign seat counts to parties on the right',
@@ -827,8 +932,29 @@ const I18N = {
     chiefSuffix: 'Chief', chiefFactionNote: 'Chief Justice’s faction',
     attitudeOnParl: 'On {motion}', attitudeOnCourt: 'On {motion}',
     attitudeBillFallback: 'Bill attitude', attitudeCaseFallback: 'Case attitude',
-    fileBase: 'chamber', fileParliament: 'parliament', fileCourt: 'supreme-court', fileProject: 'project',
-    newParty: 'New Party', newFaction: 'New Faction', partyNumber: 'Party {n}', factionNumber: 'Faction {n}'
+    fileBase: 'chamber', fileParliament: 'parliament', fileCourt: 'supreme-court', filePresidency: 'president-cabinet', fileProject: 'project',
+    newParty: 'New Party', newFaction: 'New Faction', partyNumber: 'Party {n}', factionNumber: 'Faction {n}',
+    sectionSpeaker: 'Assembly Speaker', speakerNote: 'Highlighted on seat & poster',
+    speakerNameLabel: 'Name', speakerNamePh: 'e.g. Gloria Tory', speakerPartyLabel: 'Party', speakerPartyNone: 'Independent',
+    speakerLabel: 'SPEAKER', speakerUnset: 'Speaker not set',
+    optShowSpeaker: 'Speaker marker', optShowSpeakerDesc: 'Show the Speaker nameplate and highlight one seat of the Speaker’s party',
+    chipSpeaker: 'Speaker <b>{name}</b>{party}', ttSpeaker: 'Speaker {name}', ttSpeakerParty: 'Speaker’s party',
+    sectionChamberPres: 'Administration', termLabel: 'Term', termPh: 'e.g. 1957–1961',
+    mottoLabel: 'Mandate / Motto', mottoPh: 'e.g. A New Sordland: Renewal, Reform and Unity',
+    totalCaptionCabinet: 'OFFICIALS · ADMINISTRATION', pillTerm: 'Term {term}', pillNoTerm: 'Term not set', mottoPrefix: 'MANDATE',
+    sectionPresident: 'President', presidentNote: 'Head of state and government',
+    presidentNameLabel: 'Name', presidentNamePh: 'e.g. Anton Rayne',
+    presidentPartyLabel: 'Party / Affiliation', presidentPartyPh: 'e.g. United Sordland Party (USP)',
+    presidentColorLabel: 'Party color', presidentNoteLabel: 'Title / Note', presidentNotePh: 'e.g. Fourth President · Took office 1957',
+    presidentTitle: 'PRESIDENT OF THE REPUBLIC', presidentUnset: 'President not set',
+    sectionCabinet: 'Cabinet', cabinetNote: 'Ministers and senior officials appointed by the President', totalCountCabinet: 'Total {n} members',
+    helpCabinet: 'Use ↑ ↓ to reorder cabinet cards; each card shows portfolio, name, and party. Color drives the top rule and monogram ring. Up to 12 members.',
+    emptyCabinet: 'No cabinet members yet. Use the button below to add one.', addCabinet: 'Add cabinet member', unnamedCabinet: 'Unnamed member',
+    newCabinetRole: 'Cabinet Member', newCabinetName: 'Name TBD',
+    cabinetRolePh: 'Portfolio, e.g. Minister of Interior', cabinetPartyPh: 'Party, e.g. United Sordland Party (USP)',
+    optShowParties: 'Show party affiliations', optShowPartiesDesc: 'Show party names and colors on the president and cabinet cards; when off, a uniform gold accent is used',
+    emptyCabinetTitle: 'No cabinet configured yet', emptyCabinetSub: 'Add the President and cabinet members on the right',
+    chipCabinetCount: 'Officials <b>{n}</b>', chipPresident: 'President <b>{name}</b>', chipTerm: 'Term <b>{term}</b>', chipMotto: 'Mandate <b>{motto}</b>'
   }
 };
 function t(key, vars) {
@@ -846,16 +972,19 @@ const DEFAULT_ZH = {
     title: '大国民议会',
     subtitle: '共和国最高立法机关 · 第二届会议',
     motionName: '选举改革法案',
+    speakerName: '格洛丽亚·托里',
+    speakerPartyId: 'p-usp',
+    billType: 'ordinary',
     thresholdMode: 'auto',
     thresholdValue: 103,
-    options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true },
+    options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true, showSpeaker: true },
     parties: [
-      { id: 'p-cps', name: '索德兰共产党', short: 'CPS', color: '#8a6bb8', seats: 15, coalition: false, stance: 'support' },
-      { id: 'p-bwp', name: '布鲁德工人党', short: 'BWP', color: '#c0763f', seats: 22, coalition: false, stance: 'support' },
-      { id: 'p-pfjp', name: '自由公正党', short: 'PFJP', color: '#4f8fb0', seats: 38, coalition: true, stance: 'support' },
-      { id: 'p-usp', name: '联合索德兰党', short: 'USP', color: '#c9a14a', seats: 72, coalition: true, stance: 'support' },
-      { id: 'p-nfp', name: '民族阵线', short: 'NFP', color: '#9c3a34', seats: 45, coalition: false, stance: 'oppose' },
-      { id: 'p-ind', name: '独立人士', short: 'IND', color: '#7f8c99', seats: 13, coalition: false, stance: 'neutral' }
+      { id: 'p-cps', name: '索德兰共产党', short: 'CPS', color: '#8a6bb8', seats: 15, coalition: false, stance: 'support', supportRatio: 100 },
+      { id: 'p-bwp', name: '布鲁德工人党', short: 'BWP', color: '#c0763f', seats: 22, coalition: false, stance: 'support', supportRatio: 80 },
+      { id: 'p-pfjp', name: '自由公正党', short: 'PFJP', color: '#4f8fb0', seats: 38, coalition: true, stance: 'support', supportRatio: 100 },
+      { id: 'p-usp', name: '联合索德兰党', short: 'USP', color: '#c9a14a', seats: 72, coalition: true, stance: 'support', supportRatio: 90 },
+      { id: 'p-nfp', name: '民族阵线', short: 'NFP', color: '#9c3a34', seats: 45, coalition: false, stance: 'oppose', supportRatio: 5 },
+      { id: 'p-ind', name: '独立人士', short: 'IND', color: '#7f8c99', seats: 13, coalition: false, stance: 'neutral', supportRatio: 45 }
     ]
   },
   court: {
@@ -873,6 +1002,32 @@ const DEFAULT_ZH = {
       { id: 'c-rule', name: '法治派', tag: '恪守条文 · 制度主义', color: '#c9a14a', seats: 4, stance: 'support' },
       { id: 'c-cons', name: '保守派', tag: '传统秩序 · 严格解释', color: '#9c4a3c', seats: 4, stance: 'oppose' }
     ]
+  },
+  presidency: {
+    eyebrow: 'REPUBLIC OF SORDLAND · 1957',
+    title: '总统与内阁',
+    subtitle: '安顿·雷恩政府 · 马尔恩宫',
+    term: '1957—1961',
+    motto: '一个新索德兰：重建、改革与团结',
+    president: {
+      name: '安顿·雷恩',
+      party: '联合索德兰党（USP）',
+      color: '#c9a14a',
+      note: '第四任总统 · 1957 年 12 月就职'
+    },
+    options: { showParties: true },
+    cabinet: [
+      { id: 'm-vp', role: '副总统', name: '彼得·维克特恩', party: '联合索德兰党', color: '#c9a14a' },
+      { id: 'm-econ', role: '经济、商业与能源部长', name: '西蒙·霍尔', party: '联合索德兰党', color: '#c9a14a' },
+      { id: 'm-agri', role: '农业与农村发展部长', name: '古斯·曼格', party: '联合索德兰党', color: '#c9a14a' },
+      { id: 'm-strate', role: '首席战略顾问', name: '卢西安·加拉德', party: '联合索德兰党', color: '#c9a14a' },
+      { id: 'm-int', role: '内政部长', name: '莉利亚斯·格拉夫', party: '联合索德兰党', color: '#c9a14a' },
+      { id: 'm-for', role: '外交与贸易部长', name: '戴维德·维西', party: '联合索德兰党', color: '#c9a14a' },
+      { id: 'm-def', role: '国防与安全部长', name: '约瑟夫·兰塞亚', party: '联合索德兰党', color: '#c9a14a' },
+      { id: 'm-edu', role: '教育、技术与研究部长', name: '西亚拉·瓦尔达', party: '联合索德兰党', color: '#c9a14a' },
+      { id: 'm-health', role: '卫生、社会事务与劳动部长', name: '帕斯卡尔·贝尼沃尔', party: '联合索德兰党', color: '#c9a14a' },
+      { id: 'm-justice', role: '司法与法律部长', name: '尼亚·莫尔格纳', party: '联合索德兰党', color: '#c9a14a' }
+    ]
   }
 };
 
@@ -882,16 +1037,19 @@ const DEFAULT_EN = {
     title: 'Grand National Assembly',
     subtitle: 'Supreme legislature of the Republic · Second Session',
     motionName: 'Electoral Reform Bill',
+    speakerName: 'Gloria Tory',
+    speakerPartyId: 'p-usp',
+    billType: 'ordinary',
     thresholdMode: 'auto',
     thresholdValue: 103,
-    options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true },
+    options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true, showSpeaker: true },
     parties: [
-      { id: 'p-cps', name: 'Communist Party of Sordland', short: 'CPS', color: '#8a6bb8', seats: 15, coalition: false, stance: 'support' },
-      { id: 'p-bwp', name: "Bludish Workers' Party", short: 'BWP', color: '#c0763f', seats: 22, coalition: false, stance: 'support' },
-      { id: 'p-pfjp', name: "People's Freedom and Justice Party", short: 'PFJP', color: '#4f8fb0', seats: 38, coalition: true, stance: 'support' },
-      { id: 'p-usp', name: 'United Sordland Party', short: 'USP', color: '#c9a14a', seats: 72, coalition: true, stance: 'support' },
-      { id: 'p-nfp', name: 'National Front Party', short: 'NFP', color: '#9c3a34', seats: 45, coalition: false, stance: 'oppose' },
-      { id: 'p-ind', name: 'Independent Deputies', short: 'IND', color: '#7f8c99', seats: 13, coalition: false, stance: 'neutral' }
+      { id: 'p-cps', name: 'Communist Party of Sordland', short: 'CPS', color: '#8a6bb8', seats: 15, coalition: false, stance: 'support', supportRatio: 100 },
+      { id: 'p-bwp', name: "Bludish Workers' Party", short: 'BWP', color: '#c0763f', seats: 22, coalition: false, stance: 'support', supportRatio: 80 },
+      { id: 'p-pfjp', name: "People's Freedom and Justice Party", short: 'PFJP', color: '#4f8fb0', seats: 38, coalition: true, stance: 'support', supportRatio: 100 },
+      { id: 'p-usp', name: 'United Sordland Party', short: 'USP', color: '#c9a14a', seats: 72, coalition: true, stance: 'support', supportRatio: 90 },
+      { id: 'p-nfp', name: 'National Front Party', short: 'NFP', color: '#9c3a34', seats: 45, coalition: false, stance: 'oppose', supportRatio: 5 },
+      { id: 'p-ind', name: 'Independent Deputies', short: 'IND', color: '#7f8c99', seats: 13, coalition: false, stance: 'neutral', supportRatio: 45 }
     ]
   },
   court: {
@@ -909,6 +1067,32 @@ const DEFAULT_EN = {
       { id: 'c-rule', name: 'Rule-of-Law Bloc', tag: 'Textual fidelity · Institutionalism', color: '#c9a14a', seats: 4, stance: 'support' },
       { id: 'c-cons', name: 'Conservative Bloc', tag: 'Traditional order · Strict construction', color: '#9c4a3c', seats: 4, stance: 'oppose' }
     ]
+  },
+  presidency: {
+    eyebrow: 'REPUBLIC OF SORDLAND · 1957',
+    title: 'President & Cabinet',
+    subtitle: 'The Rayne Administration · Maroon Palace',
+    term: '1957–1961',
+    motto: 'A New Sordland: Renewal, Reform and Unity',
+    president: {
+      name: 'Anton Rayne',
+      party: 'United Sordland Party (USP)',
+      color: '#c9a14a',
+      note: 'Fourth President · Took office December 1957'
+    },
+    options: { showParties: true },
+    cabinet: [
+      { id: 'm-vp', role: 'Vice President', name: 'Petr Vectern', party: 'United Sordland Party', color: '#c9a14a' },
+      { id: 'm-econ', role: 'Minister of Economy, Commerce and Energy', name: 'Symon Holl', party: 'United Sordland Party', color: '#c9a14a' },
+      { id: 'm-agri', role: 'Minister of Agriculture and Rural Development', name: 'Gus Manger', party: 'United Sordland Party', color: '#c9a14a' },
+      { id: 'm-strate', role: 'Chief Strategist', name: 'Lucian Galade', party: 'United Sordland Party', color: '#c9a14a' },
+      { id: 'm-int', role: 'Minister of Interior', name: 'Lileas Graf', party: 'United Sordland Party', color: '#c9a14a' },
+      { id: 'm-for', role: 'Minister of Foreign Affairs and Trade', name: 'Deivid Wisci', party: 'United Sordland Party', color: '#c9a14a' },
+      { id: 'm-def', role: 'Minister of Defence and Security', name: 'Iosef Lancea', party: 'United Sordland Party', color: '#c9a14a' },
+      { id: 'm-edu', role: 'Minister of Education, Technology & Research', name: 'Ciara Walda', party: 'United Sordland Party', color: '#c9a14a' },
+      { id: 'm-health', role: 'Minister of Health, Social Affairs and Labour', name: 'Paskal Beniwoll', party: 'United Sordland Party', color: '#c9a14a' },
+      { id: 'm-justice', role: 'Minister of Justice and Law', name: 'Nia Morgna', party: 'United Sordland Party', color: '#c9a14a' }
+    ]
   }
 };
 
@@ -923,17 +1107,19 @@ const PRESET_DEFS = {
           title: '联邦众议院',
           subtitle: '联合政府谈判 · 300 个议席',
           motionName: '财政预算修正案',
+          speakerName: '玛尔塔·维恩', speakerPartyId: 'f-spd',
+          billType: 'ordinary',
           thresholdMode: 'auto', thresholdValue: 151,
-          options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true },
+          options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true, showSpeaker: true },
           parties: [
-            { id: 'f-spd', name: '社会民主党', short: 'SPD', color: '#c0564a', seats: 70, coalition: true, stance: 'support' },
-            { id: 'f-lcp', name: '自由公民党', short: 'LCP', color: '#4f8fb0', seats: 56, coalition: true, stance: 'support' },
-            { id: 'f-gpa', name: '绿色联盟', short: 'GPA', color: '#5f9b7a', seats: 28, coalition: true, stance: 'support' },
-            { id: 'f-lf', name: '左翼阵线', short: 'LF', color: '#a85d8d', seats: 18, coalition: false, stance: 'support' },
-            { id: 'f-bup', name: '工商联合党', short: 'BUP', color: '#6c8fa3', seats: 24, coalition: false, stance: 'neutral' },
-            { id: 'f-ca', name: '保守联盟', short: 'CA', color: '#b58a3e', seats: 60, coalition: false, stance: 'oppose' },
-            { id: 'f-nrp', name: '民族复兴党', short: 'NRP', color: '#8a5aa6', seats: 36, coalition: false, stance: 'oppose' },
-            { id: 'f-ind', name: '独立人士', short: 'IND', color: '#8b9299', seats: 8, coalition: false, stance: 'neutral' }
+            { id: 'f-spd', name: '社会民主党', short: 'SPD', color: '#c0564a', seats: 70, coalition: true, stance: 'support', supportRatio: 95 },
+            { id: 'f-lcp', name: '自由公民党', short: 'LCP', color: '#4f8fb0', seats: 56, coalition: true, stance: 'support', supportRatio: 100 },
+            { id: 'f-gpa', name: '绿色联盟', short: 'GPA', color: '#5f9b7a', seats: 28, coalition: true, stance: 'support', supportRatio: 100 },
+            { id: 'f-lf', name: '左翼阵线', short: 'LF', color: '#a85d8d', seats: 18, coalition: false, stance: 'support', supportRatio: 100 },
+            { id: 'f-bup', name: '工商联合党', short: 'BUP', color: '#6c8fa3', seats: 24, coalition: false, stance: 'neutral', supportRatio: 33 },
+            { id: 'f-ca', name: '保守联盟', short: 'CA', color: '#b58a3e', seats: 60, coalition: false, stance: 'oppose', supportRatio: 5 },
+            { id: 'f-nrp', name: '民族复兴党', short: 'NRP', color: '#8a5aa6', seats: 36, coalition: false, stance: 'oppose', supportRatio: 0 },
+            { id: 'f-ind', name: '独立人士', short: 'IND', color: '#8b9299', seats: 8, coalition: false, stance: 'neutral', supportRatio: 50 }
           ]
         }
       },
@@ -944,12 +1130,14 @@ const PRESET_DEFS = {
           title: '国民议会',
           subtitle: '两党对决 · 435 个选区',
           motionName: '选区重划法案',
+          speakerName: '林嘉言', speakerPartyId: 'a-dpp',
+          billType: 'ordinary',
           thresholdMode: 'auto', thresholdValue: 218,
-          options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true },
+          options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true, showSpeaker: true },
           parties: [
-            { id: 'a-dpp', name: '民主进步党', short: 'DPP', color: '#4f8fb0', seats: 221, coalition: true, stance: 'support' },
-            { id: 'a-ind', name: '独立人士', short: 'IND', color: '#8b9299', seats: 9, coalition: false, stance: 'neutral' },
-            { id: 'a-fcp', name: '自由保守党', short: 'FCP', color: '#9c4a3c', seats: 205, coalition: false, stance: 'oppose' }
+            { id: 'a-dpp', name: '民主进步党', short: 'DPP', color: '#4f8fb0', seats: 221, coalition: true, stance: 'support', supportRatio: 95 },
+            { id: 'a-ind', name: '独立人士', short: 'IND', color: '#8b9299', seats: 9, coalition: false, stance: 'neutral', supportRatio: 55 },
+            { id: 'a-fcp', name: '自由保守党', short: 'FCP', color: '#9c4a3c', seats: 205, coalition: false, stance: 'oppose', supportRatio: 2 }
           ]
         }
       }
@@ -991,6 +1179,9 @@ const PRESET_DEFS = {
           ]
         }
       }
+    ],
+    presidency: [
+      { id: 'sordland', label: '索德兰 · 雷恩总统与内阁', data: DEFAULT_ZH.presidency }
     ]
   },
   en: {
@@ -1003,17 +1194,19 @@ const PRESET_DEFS = {
           title: 'Federal House of Representatives',
           subtitle: 'Coalition negotiations · 300 seats',
           motionName: 'Budget Amendment Bill',
+          speakerName: 'Marta Vey', speakerPartyId: 'f-spd',
+          billType: 'ordinary',
           thresholdMode: 'auto', thresholdValue: 151,
-          options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true },
+          options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true, showSpeaker: true },
           parties: [
-            { id: 'f-spd', name: 'Social Democratic Party', short: 'SPD', color: '#c0564a', seats: 70, coalition: true, stance: 'support' },
-            { id: 'f-lcp', name: "Liberal Citizens' Party", short: 'LCP', color: '#4f8fb0', seats: 56, coalition: true, stance: 'support' },
-            { id: 'f-gpa', name: 'Green Alliance', short: 'GPA', color: '#5f9b7a', seats: 28, coalition: true, stance: 'support' },
-            { id: 'f-lf', name: 'Left Front', short: 'LF', color: '#a85d8d', seats: 18, coalition: false, stance: 'support' },
-            { id: 'f-bup', name: 'Business Union Party', short: 'BUP', color: '#6c8fa3', seats: 24, coalition: false, stance: 'neutral' },
-            { id: 'f-ca', name: 'Conservative Alliance', short: 'CA', color: '#b58a3e', seats: 60, coalition: false, stance: 'oppose' },
-            { id: 'f-nrp', name: 'National Renewal Party', short: 'NRP', color: '#8a5aa6', seats: 36, coalition: false, stance: 'oppose' },
-            { id: 'f-ind', name: 'Independents', short: 'IND', color: '#8b9299', seats: 8, coalition: false, stance: 'neutral' }
+            { id: 'f-spd', name: 'Social Democratic Party', short: 'SPD', color: '#c0564a', seats: 70, coalition: true, stance: 'support', supportRatio: 95 },
+            { id: 'f-lcp', name: "Liberal Citizens' Party", short: 'LCP', color: '#4f8fb0', seats: 56, coalition: true, stance: 'support', supportRatio: 100 },
+            { id: 'f-gpa', name: 'Green Alliance', short: 'GPA', color: '#5f9b7a', seats: 28, coalition: true, stance: 'support', supportRatio: 100 },
+            { id: 'f-lf', name: 'Left Front', short: 'LF', color: '#a85d8d', seats: 18, coalition: false, stance: 'support', supportRatio: 100 },
+            { id: 'f-bup', name: 'Business Union Party', short: 'BUP', color: '#6c8fa3', seats: 24, coalition: false, stance: 'neutral', supportRatio: 33 },
+            { id: 'f-ca', name: 'Conservative Alliance', short: 'CA', color: '#b58a3e', seats: 60, coalition: false, stance: 'oppose', supportRatio: 5 },
+            { id: 'f-nrp', name: 'National Renewal Party', short: 'NRP', color: '#8a5aa6', seats: 36, coalition: false, stance: 'oppose', supportRatio: 0 },
+            { id: 'f-ind', name: 'Independents', short: 'IND', color: '#8b9299', seats: 8, coalition: false, stance: 'neutral', supportRatio: 50 }
           ]
         }
       },
@@ -1024,12 +1217,14 @@ const PRESET_DEFS = {
           title: 'National Assembly',
           subtitle: 'Two-bloc contest · 435 constituencies',
           motionName: 'Redistricting Bill',
+          speakerName: 'Lin Jiayan', speakerPartyId: 'a-dpp',
+          billType: 'ordinary',
           thresholdMode: 'auto', thresholdValue: 218,
-          options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true },
+          options: { showCoalition: true, showAttitude: true, showPercent: true, showSeats: true, showSpeaker: true },
           parties: [
-            { id: 'a-dpp', name: 'Democratic Progressive Party', short: 'DPP', color: '#4f8fb0', seats: 221, coalition: true, stance: 'support' },
-            { id: 'a-ind', name: 'Independents', short: 'IND', color: '#8b9299', seats: 9, coalition: false, stance: 'neutral' },
-            { id: 'a-fcp', name: 'Free Conservative Party', short: 'FCP', color: '#9c4a3c', seats: 205, coalition: false, stance: 'oppose' }
+            { id: 'a-dpp', name: 'Democratic Progressive Party', short: 'DPP', color: '#4f8fb0', seats: 221, coalition: true, stance: 'support', supportRatio: 95 },
+            { id: 'a-ind', name: 'Independents', short: 'IND', color: '#8b9299', seats: 9, coalition: false, stance: 'neutral', supportRatio: 55 },
+            { id: 'a-fcp', name: 'Free Conservative Party', short: 'FCP', color: '#9c4a3c', seats: 205, coalition: false, stance: 'oppose', supportRatio: 2 }
           ]
         }
       }
@@ -1071,6 +1266,9 @@ const PRESET_DEFS = {
           ]
         }
       }
+    ],
+    presidency: [
+      { id: 'sordland', label: 'Sordland · The Rayne Administration', data: DEFAULT_EN.presidency }
     ]
   }
 };
@@ -1080,15 +1278,29 @@ function defaultSection(mode, lang = currentLang) {
   return pack[mode];
 }
 function defaultData() {
-  return { parliament: clone(defaultSection('parliament')), court: clone(defaultSection('court')) };
+  return { parliament: clone(defaultSection('parliament')), court: clone(defaultSection('court')), presidency: clone(defaultSection('presidency')) };
 }
 function presetsFor(mode, lang = currentLang) {
   return (PRESET_DEFS[lang === 'en' ? 'en' : 'zh'][mode] || []);
 }
-function getList(sec, mode = ui.mode) { return mode === 'court' ? sec.factions : sec.parties; }
-function getThreshold(sec, total) {
-  if (sec.thresholdMode === 'custom') return clamp(Math.round(Number(sec.thresholdValue) || 0), 0, 2000);
-  return total > 0 ? Math.floor(total / 2) + 1 : 0;
+function getList(sec, mode = ui.mode) {
+  if (mode === 'court') return sec.factions || [];
+  if (mode === 'presidency') return sec.cabinet || [];
+  return sec.parties || [];
+}
+function effectiveSpeakerPartyId(sec) {
+  const ps = (sec && sec.parties) || [];
+  if (sec && sec.speakerPartyId && ps.some(p => p.id === sec.speakerPartyId)) return sec.speakerPartyId;
+  return '';
+}
+function getThreshold(sec, total, mode = Array.isArray(sec.factions) ? 'court' : 'parliament') {
+  if (mode === 'court') {
+    if (sec.thresholdMode === 'custom') return clamp(Math.round(Number(sec.thresholdValue) || 0), 0, 2000);
+    return total > 0 ? Math.floor(total / 2) + 1 : 0;
+  }
+  if (total <= 0) return 0;
+  if (sec.billType === 'constitutional') return Math.ceil(total * 2 / 3);
+  return Math.floor(total / 2) + 1;
 }
 function effectiveChiefId(sec) {
   const fs = sec.factions || [];
@@ -1099,6 +1311,35 @@ function effectiveChiefId(sec) {
 }
 function normalizeStance(v) {
   return v === 'support' || v === 'oppose' ? v : 'neutral';
+}
+const STANCE_RATIO = { support: 100, neutral: 50, oppose: 0 };
+function defaultRatioForStance(stance) { return STANCE_RATIO[normalizeStance(stance)]; }
+function normalizeRatio(v, stance) {
+  if (v === null || v === undefined || v === '') return defaultRatioForStance(stance);
+  const n = Number(v);
+  if (!isFinite(n)) return defaultRatioForStance(stance);
+  return clamp(Math.round(n), 0, 100);
+}
+function itemSupportRatio(item) {
+  return normalizeRatio(item && item.supportRatio, item && item.stance);
+}
+function partyYesSeats(item) {
+  const seats = Number(item && item.seats) || 0;
+  return Math.round(seats * itemSupportRatio(item) / 100);
+}
+function getVoteResult(sec) {
+  const list = Array.isArray(sec.parties) ? sec.parties : [];
+  const total = sumSeats(list);
+  const billType = sec.billType === 'constitutional' ? 'constitutional' : 'ordinary';
+  const threshold = getThreshold(sec, total, 'parliament');
+  let yes = 0;
+  for (const p of list) yes += partyYesSeats(p);
+  yes = Math.min(total, yes);
+  const diff = yes - threshold;
+  return {
+    total, yes, rest: Math.max(0, total - yes), threshold, billType,
+    passed: total > 0 && yes >= threshold, diff
+  };
 }
 function getAttitude(sec, mode = ui.mode) {
   const list = getList(sec, mode) || [];
@@ -1133,22 +1374,73 @@ function deepEqual(a, b) {
 function normalizeSection(raw, mode) {
   const def = defaultSection(mode);
   const isCourt = mode === 'court';
+  const isPres = mode === 'presidency';
+  const str = (v, fb, max) => (typeof v === 'string' ? v.slice(0, max) : fb);
+
+  if (isPres) {
+    const out = {
+      eyebrow: def.eyebrow, title: def.title, subtitle: def.subtitle,
+      term: def.term, motto: def.motto,
+      president: clone(def.president),
+      options: clone(def.options),
+      cabinet: clone(def.cabinet)
+    };
+    if (!raw || typeof raw !== 'object') return out;
+    out.eyebrow = str(raw.eyebrow, def.eyebrow, MAX_EYEBROW_LEN);
+    out.title = str(raw.title, def.title, MAX_TITLE_LEN);
+    out.subtitle = str(raw.subtitle, def.subtitle, MAX_SUBTITLE_LEN);
+    out.term = str(raw.term, def.term, MAX_TERM_LEN);
+    out.motto = str(raw.motto, def.motto, MAX_MOTTO_LEN);
+    if (raw.options && typeof raw.options === 'object') {
+      for (const k of Object.keys(out.options)) if (typeof raw.options[k] === 'boolean') out.options[k] = raw.options[k];
+    }
+    const rp = (raw.president && typeof raw.president === 'object') ? raw.president : {};
+    out.president = {
+      name: str(rp.name, def.president.name, MAX_PRESIDENT_LEN),
+      party: str(rp.party, def.president.party, MAX_SUBTITLE_LEN),
+      color: sanitizeColor(rp.color, def.president.color),
+      note: str(rp.note, def.president.note, MAX_SUBTITLE_LEN)
+    };
+    const src = Array.isArray(raw.cabinet) ? raw.cabinet.slice(0, MAX_CABINET) : clone(def.cabinet);
+    const usedIds = new Set();
+    out.cabinet = src.map((m, i) => {
+      m = (m && typeof m === 'object') ? m : {};
+      let id = typeof m.id === 'string' ? m.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) : '';
+      if (!id || usedIds.has(id)) id = uid('m');
+      usedIds.add(id);
+      const fallbackColor = ADD_COLORS[i % ADD_COLORS.length];
+      return {
+        id,
+        role: str(m.role, t('newCabinetRole'), MAX_ROLE_LEN),
+        name: str(m.name, t('newCabinetName'), MAX_PRESIDENT_LEN),
+        party: str(m.party, '', MAX_SUBTITLE_LEN),
+        color: sanitizeColor(m.color, fallbackColor)
+      };
+    });
+    return out;
+  }
+
   const out = {
     eyebrow: def.eyebrow, title: def.title, subtitle: def.subtitle, motionName: def.motionName,
     thresholdMode: 'auto', thresholdValue: def.thresholdValue,
     options: clone(def.options)
   };
   if (isCourt) { out.chiefName = def.chiefName; out.chiefFactionId = def.chiefFactionId; }
+  else {
+    out.billType = def.billType === 'constitutional' ? 'constitutional' : 'ordinary';
+    out.speakerName = def.speakerName || '';
+    out.speakerPartyId = def.speakerPartyId || '';
+  }
   if (!raw || typeof raw !== 'object') {
     if (isCourt) { out.factions = clone(def.factions); out.chiefFactionId = effectiveChiefId(out); }
-    else out.parties = clone(def.parties);
+    else { out.parties = clone(def.parties); out.speakerPartyId = effectiveSpeakerPartyId(out); }
     return out;
   }
-  const str = (v, fb, max) => (typeof v === 'string' ? v.slice(0, max) : fb);
   out.eyebrow = str(raw.eyebrow, def.eyebrow, MAX_EYEBROW_LEN);
   out.title = str(raw.title, def.title, MAX_TITLE_LEN);
   out.subtitle = str(raw.subtitle, def.subtitle, MAX_SUBTITLE_LEN);
   out.motionName = str(raw.motionName, def.motionName, MAX_MOTION_LEN);
+  if (!isCourt) out.billType = raw.billType === 'constitutional' ? 'constitutional' : 'ordinary';
   out.thresholdMode = raw.thresholdMode === 'custom' ? 'custom' : 'auto';
   out.thresholdValue = clamp(Math.round(Number(raw.thresholdValue) || 0), 0, 2000);
   if (raw.options && typeof raw.options === 'object') {
@@ -1192,7 +1484,8 @@ function normalizeSection(raw, mode) {
       color: sanitizeColor(p.color, fallbackColor),
       seats,
       coalition: !!p.coalition,
-      stance
+      stance,
+      supportRatio: normalizeRatio(p.supportRatio, stance)
     };
   });
   if (isCourt) {
@@ -1202,6 +1495,10 @@ function normalizeSection(raw, mode) {
     out.chiefFactionId = effectiveChiefId(out);
   } else {
     out.parties = list;
+    // 旧版项目没有议长字段时保持留空，不把默认人物写进用户的自定义议会
+    out.speakerName = str(raw.speakerName, '', MAX_SPEAKER_LEN);
+    out.speakerPartyId = typeof raw.speakerPartyId === 'string' ? raw.speakerPartyId : '';
+    out.speakerPartyId = effectiveSpeakerPartyId(out);
   }
   return out;
 }
@@ -1210,6 +1507,7 @@ function normalizeData(raw) {
   if (!raw || typeof raw !== 'object') return out;
   if (raw.parliament && typeof raw.parliament === 'object') out.parliament = normalizeSection(raw.parliament, 'parliament');
   if (raw.court && typeof raw.court === 'object') out.court = normalizeSection(raw.court, 'court');
+  if (raw.presidency && typeof raw.presidency === 'object') out.presidency = normalizeSection(raw.presidency, 'presidency');
   return out;
 }
 
@@ -1229,7 +1527,7 @@ const saved = loadSaved();
 currentLang = saved && saved.lang === 'en' ? 'en' : 'zh';
 let data = saved ? normalizeData(saved.data) : defaultData();
 const ui = {
-  mode: saved && saved.mode === 'court' ? 'court' : 'parliament',
+  mode: saved && MODES.includes(saved.mode) ? saved.mode : 'parliament',
   theme: saved && saved.theme === 'parchment' ? 'parchment' : 'dark',
   lang: currentLang,
   hoverParty: null,
@@ -1414,6 +1712,15 @@ function getPalette(theme, mode) {
       stepA: 'rgba(120,65,40,.12)', stepB: 'rgba(120,65,40,.08)', floorLine: 'rgba(120,65,40,.22)'
     };
   }
+  if (mode === 'presidency') {
+    return dark ? {
+      ...base,
+      bg: ['#07110f', '#0e201c', '#091512'], glowA: 'rgba(214,177,106,.70)', glowB: 'rgba(52,126,108,.58)', texture: 'rgba(243,235,219,.032)', vignette: 'rgba(0,0,0,.42)'
+    } : {
+      ...base,
+      bg: ['#f6f0e2', '#eee4cf', '#e5d8c0'], glowA: 'rgba(255,255,255,.88)', glowB: 'rgba(72,122,108,.35)', texture: 'rgba(70,45,20,.045)', vignette: 'rgba(70,50,20,.13)'
+    };
+  }
   return dark ? {
     ...base,
     bg: ['#0a1119', '#111c29', '#0b141e'], glowA: 'rgba(214,177,106,.80)', glowB: 'rgba(58,118,166,.68)', texture: 'rgba(243,235,219,.032)', vignette: 'rgba(0,0,0,.40)'
@@ -1450,6 +1757,8 @@ function drawBackdrop(ctx, pal, variant) {
   ctx.strokeStyle = pal.texture; ctx.lineWidth = 1;
   if (variant === 'parliament') {
     for (let r = 250; r <= 770; r += 65) { ctx.beginPath(); ctx.arc(800, 790, r, Math.PI, TAU); ctx.stroke(); }
+  } else if (variant === 'presidency') {
+    for (let r = 170; r <= 760; r += 70) { ctx.beginPath(); ctx.arc(1330, 386, r, 0, TAU); ctx.stroke(); }
   } else {
     for (let x = 24; x < W; x += 32) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke(); }
   }
@@ -1510,6 +1819,38 @@ function drawPosterHeader(ctx, pal, info) {
   drawDiamond(ctx, px + 17, py + ph / 2, 3.8, pal.gold);
   ctx.fillStyle = pal.goldHi; setFont(ctx, 600, 17, FONT_SANS);
   drawTracked(ctx, pill, xR - 13, py + 23.5, 1.0, 'right');
+
+  // 法案 / 案件名称横幅：占据眉题下方的整行，单行自适应字号，保证再长的名称也能完整显示
+  const motionText = String(info.motionText || '').trim();
+  if (motionText) {
+    const prefix = String(info.motionPrefix || '').trim();
+    const y = 173, h = 31, padL = 15, padR = 15, gap = 10;
+    const maxW = Math.max(240, px - 24 - xL);
+    setFont(ctx, 700, 12.2, FONT_SANS);
+    const prefixW = prefix ? ctx.measureText(prefix).width : 0;
+    const textMax = Math.max(140, maxW - padL - padR - prefixW - (prefix ? gap : 0));
+    let mSize = 17;
+    setFont(ctx, 600, mSize, FONT_SANS);
+    while (ctx.measureText(motionText).width > textMax && mSize > 11) {
+      mSize -= 0.5; setFont(ctx, 600, mSize, FONT_SANS);
+    }
+    const motionW = ctx.measureText(motionText).width;
+    const totalW = Math.min(maxW, padL + prefixW + (prefix ? gap : 0) + motionW + padR);
+    roundRectPath(ctx, xL + 0.5, y + 0.5, totalW - 1, h - 1, 9);
+    ctx.fillStyle = pal.card; ctx.fill();
+    ctx.strokeStyle = pal.lineSoft; ctx.lineWidth = 1; ctx.stroke();
+    roundRectPath(ctx, xL + 1.5, y + 1.5, 3.2, h - 3, 1.6); ctx.fillStyle = pal.gold; ctx.fill();
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    let bx = xL + padL;
+    if (prefix) {
+      setFont(ctx, 700, 12.2, FONT_SANS); ctx.fillStyle = pal.gold;
+      ctx.fillText(prefix, bx, y + h / 2 + 0.6);
+      bx += prefixW + gap;
+    }
+    setFont(ctx, 600, mSize, FONT_SANS); ctx.fillStyle = pal.ink;
+    ctx.fillText(motionText, bx, y + h / 2 + 0.6);
+    ctx.textBaseline = 'alphabetic';
+  }
   ctx.restore();
 }
 
@@ -1525,8 +1866,33 @@ function drawEmptyMessage(ctx, pal, title, sub, y = 662) {
   ctx.restore();
 }
 
+function stancePillSpec(ctx, key, big) {
+  const label = t(normalizeStance(key));
+  const font = big ? 10.8 : 9.8;
+  setFont(ctx, 700, font, FONT_SANS);
+  const textW = ctx.measureText(label).width;
+  const dotR = big ? 3 : 2.6;
+  const padX = big ? 7 : 5.5;
+  const gap = big ? 4.5 : 3.5;
+  const h = big ? 18 : 15;
+  return { label, font, textW, dotR, padX, gap, h, w: padX * 2 + dotR * 2 + gap + textW };
+}
+function drawStancePill(ctx, pal, spec, key, rx, pillTop) {
+  const col = stanceColor(pal, key);
+  const px = rx - spec.w;
+  roundRectPath(ctx, px + 0.5, pillTop + 0.5, spec.w - 1, spec.h - 1, spec.h / 2);
+  ctx.fillStyle = colorWithAlpha(col, pal.mode === 'dark' ? 0.16 : 0.13); ctx.fill();
+  ctx.strokeStyle = colorWithAlpha(col, 0.58); ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); ctx.arc(px + spec.padX + spec.dotR, pillTop + spec.h / 2, spec.dotR, 0, TAU);
+  ctx.fillStyle = col; ctx.fill();
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  setFont(ctx, 700, spec.font, FONT_SANS); ctx.fillStyle = col;
+  ctx.fillText(spec.label, px + spec.padX + spec.dotR * 2 + spec.gap, pillTop + spec.h / 2 + 0.5);
+  ctx.textBaseline = 'alphabetic';
+}
+
 function drawLegend(ctx, items, pal, opts) {
-  const x = 82, w = W - 164, dividerY = 814, bottom = 952;
+  const x = 82, w = W - 164, dividerY = 802, bottom = 960;
   const total = opts.total || 0, hoverId = opts.hoverId || null;
   ctx.save();
   const lg = ctx.createLinearGradient(x, 0, x + w, 0);
@@ -1541,18 +1907,19 @@ function drawLegend(ctx, items, pal, opts) {
   const n = items.length;
   const rows = n <= 6 ? 1 : 2;
   const cols = Math.ceil(n / rows);
-  const gapX = 12, gapY = 8;
+  const gapX = 12, gapY = 6;
   const big = rows === 1;
-  const cardH = big ? 76 : 58;
+  const cardH = big ? 88 : 72;
   const totalH = rows * cardH + (rows - 1) * gapY;
   const startY = bottom - totalH;
   const unit = opts.unit || t('seatUnit');
+  const showStance = !!opts.showStance;
   const titleMax = big ? 21 : 16.5;
   const titleMin = big ? 12.5 : 10.5;
   const maxTitleLines = big ? 3 : 2;
-  const numSize = big ? 27 : 22;
+  const numSize = big ? 27 : 21;
   const unitSize = big ? 12.5 : 11;
-  const pctSize = big ? 12.5 : 11;
+  const pctSize = big ? 12.5 : 10.8;
   const padL = 22, padR = 12;
 
   // 根据名称长度动态分配卡片宽度：长名称的卡片更宽，短名称收紧，避免被截断
@@ -1563,12 +1930,14 @@ function drawLegend(ctx, items, pal, opts) {
     const unitW = ctx.measureText(unit).width;
     setFont(ctx, 600, pctSize, FONT_SANS);
     const pctW = ctx.measureText(it.pct).width;
-    const reserve = opts.showSeats ? Math.max(numW + unitW + 8, pctW) + 10 : (opts.showPercent ? pctW + 8 : 0);
+    const baseReserve = opts.showSeats ? Math.max(numW + unitW + 8, pctW) + 10 : (opts.showPercent ? pctW + 8 : 0);
+    const pill = (showStance && it.stance) ? stancePillSpec(ctx, it.stance, big) : null;
+    const reserve = Math.max(baseReserve, pill ? pill.w + 2 : 0);
     setFont(ctx, 700, titleMax, FONT_SANS);
     const titleW = ctx.measureText(it.title).width;
     const minTitle = big ? 88 : 54;
     const wantTitle = clamp(titleW + 2, minTitle, 360);
-    return { reserve, wantTitle, minTitle, badgeW: it.badge ? (big ? 16 : 15) : 0 };
+    return { reserve, wantTitle, minTitle, badgeW: it.badge ? (big ? 16 : 15) : 0, pill };
   });
   const colReserve = Array(cols).fill(0), colWantTitle = Array(cols).fill(0), colMinTitle = Array(cols).fill(0), colBadgeW = Array(cols).fill(0);
   for (let i = 0; i < n; i++) {
@@ -1619,8 +1988,9 @@ function drawLegend(ctx, items, pal, opts) {
 
     const rx = cx + cardW - padR;
     const reserve = prep[i].reserve;
+    const pill = prep[i].pill;
     let tx = cx + padL;
-    const titleTop = cy + (big ? 28 : 22);
+    const titleTop = cy + (big ? 29 : 21);
     if (it.badge) {
       drawStar(ctx, tx + 6, titleTop - 6.6, big ? 6.4 : 5.8, big ? 2.9 : 2.6, 5, pal.gold);
       tx += big ? 16 : 15;
@@ -1636,21 +2006,21 @@ function drawLegend(ctx, items, pal, opts) {
     }
     const lineH = tl.size * (big ? 1.08 : 1.05);
     const lineCount = tl.lines.length;
-    const firstBase = cy + (big ? (lineCount === 1 ? 28 : lineCount === 2 ? 23 : 21) : (lineCount === 1 ? 22 : 19));
+    const firstBase = cy + (big ? (lineCount === 1 ? 29 : lineCount === 2 ? 24 : 21) : (lineCount === 1 ? 21 : 19));
     setFont(ctx, 700, tl.size, FONT_SANS); ctx.fillStyle = pal.ink; ctx.textAlign = 'left';
     for (let li = 0; li < lineCount; li++) {
       ctx.fillText(tl.lines[li], tx, firstBase + li * lineH);
     }
     const showSub = !!it.subtitle && (big ? lineCount <= 2 : lineCount === 1);
     if (showSub) {
-      const subBase = cy + (big ? (lineCount === 2 ? 63 : 50) : 44);
+      const subBase = cy + (big ? (lineCount === 2 ? 63 : 50) : 43);
       setFont(ctx, 500, big ? 11.8 : 10.8, FONT_SANS); ctx.fillStyle = pal.muted; ctx.textAlign = 'left';
       ctx.fillText(ellipsize(ctx, it.subtitle, maxTextW), tx, subBase);
     }
 
     if (opts.showSeats) {
-      const numBase = cy + (big ? 37 : 30);
-      const pctBase = cy + (big ? 57 : 45);
+      const numBase = cy + (big ? (pill ? 35 : 37) : (pill ? 28 : 30));
+      const pctBase = cy + (big ? (pill ? 51 : 57) : (pill ? 41 : 45));
       setFont(ctx, 600, unitSize, FONT_SANS); ctx.fillStyle = pal.muted; ctx.textAlign = 'right';
       const uW = ctx.measureText(unit).width;
       ctx.fillText(unit, rx, numBase);
@@ -1661,8 +2031,15 @@ function drawLegend(ctx, items, pal, opts) {
         ctx.fillText(it.pct, rx, pctBase);
       }
     } else if (opts.showPercent) {
+      const pctBase = pill ? cy + (big ? 34 : 27) : cy + cardH / 2 + (big ? 7 : 6);
       setFont(ctx, 700, big ? 22 : 19, FONT_DISPLAY); ctx.fillStyle = pal.goldHi; ctx.textAlign = 'right';
-      ctx.fillText(it.pct, rx, cy + cardH / 2 + (big ? 7 : 6));
+      ctx.fillText(it.pct, rx, pctBase);
+    }
+
+    // 立场胶囊：标注该党派 / 派系对当前法案或案件的公开立场
+    if (pill) {
+      const pillTop = cy + cardH - 11.5 - pill.h;
+      drawStancePill(ctx, pal, pill, it.stance, rx, pillTop);
     }
 
     // 底部份额条
@@ -1693,32 +2070,30 @@ function quoteMotion(name, mode) {
   if (currentLang === 'en') return `“${raw}”`;
   return mode === 'court' ? `「${raw}」` : `《${raw}》`;
 }
-function attitudeLabelText(sec, mode) {
-  const motion = quoteMotion(sec.motionName, mode);
-  if (!motion) return t(mode === 'court' ? 'attitudeCaseFallback' : 'attitudeBillFallback');
-  return t(mode === 'court' ? 'attitudeOnCourt' : 'attitudeOnParl', { motion });
+function motionPrefixText(mode) {
+  return t(mode === 'court' ? 'motionPrefixCourt' : 'motionPrefixParl');
 }
-/* 议会：中心井上方的态度胶囊 */
+function motionDisplayText(sec, mode) {
+  const raw = String(sec && sec.motionName || '').trim();
+  if (!raw) return '';
+  return quoteMotion(raw, mode) || raw;
+}
+function attitudeShortLabel(mode) {
+  return t(mode === 'court' ? 'attitudeShortCourt' : 'attitudeShortParl');
+}
+/* 议会：中心井上方的总体态度胶囊（法案全名已在顶部横幅完整展示） */
 function drawAttitudeCapsuleWell(ctx, pal, sec, att) {
-  const label = attitudeLabelText(sec, 'parliament');
+  const label = attitudeShortLabel('parliament');
   const verdict = t(att.key);
   const col = stanceColor(pal, att.key);
-  const maxW = 266, h = 32, cy = 675;
-  const padX = 13, dotR = 3.8, gapAfterDot = 7, gap = 8;
-  const vFont = 15.5;
+  const maxW = 300, h = 30, cy = 655;
+  const padX = 13, dotR = 3.8, gapAfterDot = 7, gap = 10;
+  const vFont = 15, lFont = 13;
   setFont(ctx, 800, vFont, FONT_SANS);
   const vW = ctx.measureText(verdict).width;
   const fixed = padX * 2 + dotR * 2 + gapAfterDot + gap + vW;
-  let lFont = 12.8, lText = label, lW = 0;
-  for (; lFont >= 9.5; lFont -= 0.4) {
-    setFont(ctx, 600, lFont, FONT_SANS);
-    lW = ctx.measureText(lText).width;
-    if (fixed + lW <= maxW) break;
-  }
-  if (fixed + lW > maxW) {
-    lText = ellipsize(ctx, lText, Math.max(24, maxW - fixed));
-    lW = ctx.measureText(lText).width;
-  }
+  setFont(ctx, 700, lFont, FONT_SANS);
+  const lW = ctx.measureText(label).width;
   const w = Math.min(maxW, fixed + lW);
   const x = 800 - w / 2, y = cy - h / 2;
   ctx.save();
@@ -1728,37 +2103,28 @@ function drawAttitudeCapsuleWell(ctx, pal, sec, att) {
   ctx.strokeStyle = colorWithAlpha(col, 0.62); ctx.lineWidth = 1.1; ctx.stroke();
   ctx.beginPath(); ctx.arc(x + padX + dotR, cy, dotR, 0, TAU); ctx.fillStyle = col; ctx.fill();
   ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-  setFont(ctx, 600, lFont, FONT_SANS); ctx.fillStyle = pal.muted;
-  ctx.fillText(lText, x + padX + dotR * 2 + gapAfterDot, cy + 0.6);
+  setFont(ctx, 700, lFont, FONT_SANS); ctx.fillStyle = pal.muted;
+  ctx.fillText(label, x + padX + dotR * 2 + gapAfterDot, cy + 0.6);
   ctx.textAlign = 'right'; setFont(ctx, 800, vFont, FONT_SANS); ctx.fillStyle = col;
   ctx.fillText(verdict, x + w - padX, cy + 0.6);
   ctx.textBaseline = 'alphabetic';
   ctx.restore();
 }
-/* 最高法院：地面线与图例之间的态度条 */
+/* 最高法院：地面线与图例之间的总体态度条（案件全名已在顶部横幅完整展示） */
 function drawCourtAttitudeStrip(ctx, pal, sec, att) {
-  const label = attitudeLabelText(sec, 'court');
+  const label = attitudeShortLabel('court');
   const verdict = t(att.key);
   const col = stanceColor(pal, att.key);
   const counts = currentLang === 'en'
     ? `${att.support} for · ${att.neutral} neutral · ${att.oppose} against`
     : `支持 ${att.support} · 中立 ${att.neutral} · 反对 ${att.oppose}`;
-  const maxW = 1020, h = 36, cy = 790;
+  const maxW = 1020, h = 34, cy = 779;
   const padX = 20, dotR = 4.2, gapAfterDot = 8, gap = 9, divGap = 13;
-  const vFont = 17, cFont = 12.5;
+  const vFont = 16.5, cFont = 12.5, lFont = 13.5;
   setFont(ctx, 800, vFont, FONT_SANS); const vW = ctx.measureText(verdict).width;
   setFont(ctx, 600, cFont, FONT_SANS); const cW = ctx.measureText(counts).width;
+  setFont(ctx, 700, lFont, FONT_SANS); const lW = ctx.measureText(label).width;
   const fixed = padX * 2 + dotR * 2 + gapAfterDot + gap + vW + divGap * 2 + 1 + cW;
-  let lFont = 14.5, lText = label, lW = 0;
-  for (; lFont >= 10; lFont -= 0.4) {
-    setFont(ctx, 600, lFont, FONT_SANS);
-    lW = ctx.measureText(lText).width;
-    if (fixed + lW <= maxW) break;
-  }
-  if (fixed + lW > maxW) {
-    lText = ellipsize(ctx, lText, Math.max(40, maxW - fixed));
-    lW = ctx.measureText(lText).width;
-  }
   const w = Math.min(maxW, fixed + lW);
   const x = 800 - w / 2, y = cy - h / 2;
   ctx.save();
@@ -1770,8 +2136,8 @@ function drawCourtAttitudeStrip(ctx, pal, sec, att) {
   let curX = x + padX;
   ctx.beginPath(); ctx.arc(curX + dotR, cy, dotR, 0, TAU); ctx.fillStyle = col; ctx.fill();
   curX += dotR * 2 + gapAfterDot;
-  ctx.textAlign = 'left'; setFont(ctx, 600, lFont, FONT_SANS); ctx.fillStyle = pal.muted;
-  ctx.fillText(lText, curX, cy + 0.6);
+  ctx.textAlign = 'left'; setFont(ctx, 700, lFont, FONT_SANS); ctx.fillStyle = pal.muted;
+  ctx.fillText(label, curX, cy + 0.6);
   curX += lW + gap;
   setFont(ctx, 800, vFont, FONT_SANS); ctx.fillStyle = col;
   ctx.fillText(verdict, curX, cy + 0.6);
@@ -1910,50 +2276,53 @@ function drawParliamentWell(ctx, pal, sec, total, threshold) {
   }
   const showAtt = !!sec.options.showAttitude;
   const att = getAttitude(sec, 'parliament');
-  const members = sec.parties.filter(p => p.seats > 0 && p.coalition);
-  const coSeats = sec.parties.reduce((s, p) => s + (p.coalition ? p.seats : 0), 0);
+  const vote = getVoteResult(sec);
   ctx.save();
   if (showAtt) drawAttitudeCapsuleWell(ctx, pal, sec, att);
-  if (members.length > 0) {
-    const yLabel = showAtt ? 707 : 674;
-    const yNum = showAtt ? 763 : 744;
-    const yStatus = showAtt ? 781 : 771;
-    ctx.strokeStyle = pal.line; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(cx - 96, yLabel); ctx.lineTo(cx - 36, yLabel); ctx.moveTo(cx + 36, yLabel); ctx.lineTo(cx + 96, yLabel); ctx.stroke();
-    drawDiamond(ctx, cx - 106, yLabel, 3, pal.gold); drawDiamond(ctx, cx + 106, yLabel, 3, pal.gold);
-    setFont(ctx, 600, 15, FONT_SANS); ctx.fillStyle = pal.muted;
-    drawTracked(ctx, t('coalitionLabel'), cx, yLabel + 5, currentLang === 'en' ? 2.2 : 4, 'center');
 
-    let numSize = showAtt ? 64 : 76;
-    setFont(ctx, 700, numSize, FONT_DISPLAY);
-    while (ctx.measureText(String(coSeats)).width > 256 && numSize > 44) { numSize -= 2; setFont(ctx, 700, numSize, FONT_DISPLAY); }
-    ctx.textAlign = 'center'; ctx.fillStyle = pal.ink;
-    ctx.fillText(String(coSeats), cx, yNum);
-
-    const diff = coSeats - threshold;
-    const ok = coSeats >= threshold;
-    const auto = sec.thresholdMode !== 'custom';
-    const status = ok
-      ? t(auto ? 'wellMajorityAuto' : 'wellMetCustom', { diff: Math.max(0, diff) })
-      : t(auto ? 'wellShortAuto' : 'wellShortCustom', { diff: Math.abs(diff) });
-    let stSize = showAtt ? 16.5 : 18;
-    setFont(ctx, 700, stSize, FONT_SANS);
-    const stMax = showAtt ? 280 : 296;
-    while (measureTracked(ctx, status, 0.3) > stMax && stSize > 11.5) { stSize -= 0.8; setFont(ctx, 700, stSize, FONT_SANS); }
-    ctx.fillStyle = ok ? pal.good : pal.bad;
-    drawTracked(ctx, status, cx, yStatus, 0.3, 'center');
-  } else if (showAtt) {
-    setFont(ctx, 600, 15, FONT_SANS); ctx.fillStyle = pal.muted;
-    drawTracked(ctx, t('wellAllSeats'), cx, 733, 3.5, 'center');
-    setFont(ctx, 700, 48, FONT_DISPLAY); ctx.fillStyle = pal.goldHi; ctx.textAlign = 'center';
-    ctx.fillText(String(total), cx, 780);
-  } else {
-    drawMiniHemicycle(ctx, cx, 663, 27, pal);
-    setFont(ctx, 600, 15, FONT_SANS); ctx.fillStyle = pal.muted;
-    drawTracked(ctx, t('wellAllSeats'), cx, 729, 3.5, 'center');
-    setFont(ctx, 700, 54, FONT_DISPLAY); ctx.fillStyle = pal.goldHi; ctx.textAlign = 'center';
-    ctx.fillText(String(total), cx, 776);
+  const yLabel = showAtt ? 697 : 692;
+  const yNum = showAtt ? 759 : 754;
+  const yStatus = showAtt ? 782 : 778;
+  const label = t('wellYesLabel');
+  const spacing = currentLang === 'en' ? 2.2 : 4.2;
+  let lSize = 14.5;
+  setFont(ctx, 600, lSize, FONT_SANS);
+  while (measureTracked(ctx, label, spacing) > 270 && lSize > 11) {
+    lSize -= 0.5; setFont(ctx, 600, lSize, FONT_SANS);
   }
+  const lw = measureTracked(ctx, label, spacing);
+  ctx.fillStyle = pal.muted;
+  drawTracked(ctx, label, cx, yLabel, spacing, 'center');
+  if (lw < 280) {
+    const gapEdge = lw / 2 + 18;
+    const lineW = clamp((300 - lw) / 2 - 18, 12, 46);
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - gapEdge - lineW, yLabel - 4.5); ctx.lineTo(cx - gapEdge, yLabel - 4.5);
+    ctx.moveTo(cx + gapEdge, yLabel - 4.5); ctx.lineTo(cx + gapEdge + lineW, yLabel - 4.5);
+    ctx.stroke();
+    drawDiamond(ctx, cx - gapEdge - 6, yLabel - 4.5, 2.6, pal.gold);
+    drawDiamond(ctx, cx + gapEdge + 6, yLabel - 4.5, 2.6, pal.gold);
+  }
+
+  let numSize = showAtt ? 64 : 70;
+  setFont(ctx, 700, numSize, FONT_DISPLAY);
+  while (ctx.measureText(String(vote.yes)).width > 250 && numSize > 42) {
+    numSize -= 2; setFont(ctx, 700, numSize, FONT_DISPLAY);
+  }
+  ctx.textAlign = 'center'; ctx.fillStyle = vote.passed ? pal.ink : pal.bad;
+  ctx.fillText(String(vote.yes), cx, yNum);
+
+  const status = vote.passed
+    ? t('wellVotePass', { diff: Math.max(0, vote.diff) })
+    : t('wellVoteFail', { diff: Math.abs(vote.diff) });
+  let stSize = showAtt ? 16.5 : 17.5;
+  setFont(ctx, 700, stSize, FONT_SANS);
+  while (measureTracked(ctx, status, 0.3) > 300 && stSize > 11.5) {
+    stSize -= 0.8; setFont(ctx, 700, stSize, FONT_SANS);
+  }
+  ctx.fillStyle = vote.passed ? pal.good : pal.bad;
+  drawTracked(ctx, status, cx, yStatus, 0.3, 'center');
   ctx.restore();
 }
 
@@ -1979,6 +2348,78 @@ function drawSeatDot(ctx, x, y, r, color, pal, opts) {
   ctx.restore();
 }
 
+function drawGavelMark(ctx, cx, cy, s, color) {
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(-Math.PI / 4);
+  ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineCap = 'round';
+  roundRectPath(ctx, -s * 0.62, -s * 0.30, s * 0.58, s * 0.60, s * 0.11); ctx.fill();
+  ctx.lineWidth = Math.max(1.5, s * 0.19);
+  ctx.beginPath(); ctx.moveTo(s * 0.02, 0); ctx.lineTo(s * 0.74, 0); ctx.stroke();
+  ctx.restore();
+}
+
+function drawSpeakerSeatMark(ctx, x, y, r, pal, dim) {
+  ctx.save();
+  if (dim) ctx.globalAlpha = 0.32;
+  ctx.beginPath(); ctx.arc(x, y, r + 5.2, 0, TAU); ctx.strokeStyle = pal.goldHi; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, r + 8.8, 0, TAU); ctx.strokeStyle = colorWithAlpha(pal.goldHi, 0.42); ctx.lineWidth = 1; ctx.stroke();
+  const by = y - r - 11.8, br = 6.6;
+  ctx.beginPath(); ctx.arc(x, by, br, 0, TAU); ctx.fillStyle = pal.starBg; ctx.fill();
+  ctx.strokeStyle = pal.starInk; ctx.lineWidth = 1; ctx.stroke();
+  drawDiamond(ctx, x, by, 3.3, pal.starInk);
+  ctx.restore();
+}
+
+function drawSpeakerPlaque(ctx, pal, sec) {
+  if (!sec.options || !sec.options.showSpeaker) return;
+  const xR = W - 82;
+  const rawName = String(sec.speakerName || '').trim();
+  const partyId = effectiveSpeakerPartyId(sec);
+  const party = partyId ? (sec.parties || []).find(p => p.id === partyId) : null;
+  const partyText = party ? ((party.short || '').trim() || (party.name || '').trim()) : '';
+  if (!rawName && !partyText) return;
+  const name = rawName || t('speakerUnset');
+  const label = t('speakerLabel');
+  const h = 32, top = 206, padL = 13, padR = 15, iconW = 17, gap = 8;
+  setFont(ctx, 700, 12, FONT_SANS);
+  const labelW = ctx.measureText(label).width;
+  let nameSize = 15.5;
+  setFont(ctx, 700, nameSize, FONT_SANS);
+  while (ctx.measureText(name).width > 310 && nameSize > 11) {
+    nameSize -= 0.5; setFont(ctx, 700, nameSize, FONT_SANS);
+  }
+  const nameW = ctx.measureText(name).width;
+  let partyW = 0;
+  if (partyText) {
+    setFont(ctx, 600, 12.5, FONT_SANS);
+    partyW = 12 + ctx.measureText(partyText).width;
+  }
+  const totalW = padL + iconW + gap + labelW + gap + nameW + (partyText ? 13 + partyW : 0) + padR;
+  const xL = xR - totalW;
+  ctx.save();
+  roundRectPath(ctx, xL + 0.5, top + 0.5, totalW - 1, h - 1, 9);
+  ctx.fillStyle = pal.card; ctx.fill();
+  ctx.strokeStyle = pal.lineSoft; ctx.lineWidth = 1; ctx.stroke();
+  roundRectPath(ctx, xL + 1.5, top + 1.5, 3.2, h - 3, 1.6);
+  ctx.fillStyle = party ? party.color : pal.gold; ctx.fill();
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  let x = xL + padL;
+  drawGavelMark(ctx, x + iconW / 2, top + h / 2, 15, party ? party.color : pal.gold);
+  x += iconW + gap;
+  setFont(ctx, 700, 12, FONT_SANS); ctx.fillStyle = pal.gold;
+  ctx.fillText(label, x, top + h / 2 + 0.6);
+  x += labelW + gap;
+  setFont(ctx, 700, nameSize, FONT_SANS); ctx.fillStyle = rawName ? pal.ink : pal.muted;
+  ctx.fillText(name, x, top + h / 2 + 0.6);
+  x += nameW + 13;
+  if (partyText) {
+    ctx.beginPath(); ctx.arc(x + 3.6, top + h / 2, 3.6, 0, TAU); ctx.fillStyle = party.color; ctx.fill();
+    setFont(ctx, 600, 12.5, FONT_SANS); ctx.fillStyle = pal.muted;
+    ctx.fillText(partyText, x + 12, top + h / 2 + 0.6);
+  }
+  ctx.restore();
+}
+
 function drawParliamentPoster(ctx, sec, pal, opts = {}) {
   const total = sumSeats(sec.parties);
   const threshold = getThreshold(sec, total);
@@ -1987,9 +2428,12 @@ function drawParliamentPoster(ctx, sec, pal, opts = {}) {
     eyebrow: sec.eyebrow, title: sec.title, subtitle: sec.subtitle,
     total, totalCaption: t('totalCaptionParl'),
     pillText: total > 0
-      ? t(sec.thresholdMode === 'custom' ? 'pillThreshold' : 'pillMajority', { n: threshold })
-      : t('pillAwaitSeats')
+      ? t(sec.billType === 'constitutional' ? 'pillConstitutional' : 'pillOrdinary', { n: threshold })
+      : t('pillAwaitSeats'),
+    motionText: motionDisplayText(sec, 'parliament'),
+    motionPrefix: motionPrefixText('parliament')
   });
+  drawSpeakerPlaque(ctx, pal, sec);
   drawRim(ctx, pal);
   drawParliamentWell(ctx, pal, sec, total, threshold);
 
@@ -1997,6 +2441,15 @@ function drawParliamentPoster(ctx, sec, pal, opts = {}) {
   if (total > 0) {
     const layout = computeParliamentLayout(sec.parties);
     const hoverId = opts.forExport ? null : ui.hoverParty;
+    const speakerPartyId = (sec.options && sec.options.showSpeaker) ? effectiveSpeakerPartyId(sec) : '';
+    let speakerSeat = null;
+    if (speakerPartyId) {
+      const candidates = layout.seats.filter(s => s.partyId === speakerPartyId);
+      if (candidates.length) {
+        speakerSeat = candidates.reduce((a, b) =>
+          Math.hypot(b.x - 800, b.y - 700) < Math.hypot(a.x - 800, a.y - 700) ? b : a);
+      }
+    }
     for (const s of layout.seats) {
       const isHover = !!hoverId && s.partyId === hoverId;
       const dim = !!hoverId && !isHover;
@@ -2006,6 +2459,7 @@ function drawParliamentPoster(ctx, sec, pal, opts = {}) {
         ring: !!(sec.options.showCoalition && party && party.coalition),
         ringColor: pal.ring
       });
+      if (s === speakerSeat) drawSpeakerSeatMark(ctx, s.x, s.y, s.r, pal, dim);
     }
     for (const s of layout.seats) hits.push({ type: 'seat', id: s.partyId, x: s.x, y: s.y, r: s.r + 5 });
   }
@@ -2019,11 +2473,13 @@ function drawParliamentPoster(ctx, sec, pal, opts = {}) {
     else if (badge) subtitle = t('coalitionLabel');
     return {
       id: p.id, title: fullName || shortName || t('unnamedParty'), subtitle,
-      color: p.color, count: p.seats, pct: total > 0 ? formatPct(p.seats / total * 100) : '0%', badge
+      color: p.color, count: p.seats, pct: total > 0 ? formatPct(p.seats / total * 100) : '0%', badge,
+      stance: normalizeStance(p.stance)
     };
   });
   const legendHits = drawLegend(ctx, items, pal, {
     showSeats: sec.options.showSeats, showPercent: sec.options.showPercent,
+    showStance: !!sec.options.showAttitude,
     unit: t('seatUnit'), total, hoverId: opts.forExport ? null : ui.hoverParty
   });
   return hits.concat(legendHits);
@@ -2249,7 +2705,9 @@ function drawCourtPoster(ctx, sec, pal, opts = {}) {
   drawPosterHeader(ctx, pal, {
     eyebrow: sec.eyebrow, title: sec.title, subtitle: sec.subtitle,
     total, totalCaption: t('totalCaptionCourt'),
-    pillText: total > 0 ? t('pillRuling', { n: threshold }) : t('pillAwaitJustices')
+    pillText: total > 0 ? t('pillRuling', { n: threshold }) : t('pillAwaitJustices'),
+    motionText: motionDisplayText(sec, 'court'),
+    motionPrefix: motionPrefixText('court')
   });
 
   const hits = [];
@@ -2274,14 +2732,275 @@ function drawCourtPoster(ctx, sec, pal, opts = {}) {
     if (badge) subtitle = tag ? `${tag} · ${t('chiefSuffix')}` : t('chiefFactionNote');
     return {
       id: f.id, title: f.name || t('unnamedFaction'), subtitle,
-      color: f.color, count: f.seats, pct: total > 0 ? formatPct(f.seats / total * 100) : '0%', badge
+      color: f.color, count: f.seats, pct: total > 0 ? formatPct(f.seats / total * 100) : '0%', badge,
+      stance: normalizeStance(f.stance)
     };
   });
   const legendHits = drawLegend(ctx, items, pal, {
     showSeats: sec.options.showSeats, showPercent: sec.options.showPercent,
+    showStance: !!sec.options.showAttitude,
     unit: t('justiceUnit'), total, hoverId: opts.forExport ? null : ui.hoverParty
   });
   return hits.concat(legendHits);
+}
+
+/* ============================================================
+   8.5 总统与内阁海报
+   ============================================================ */
+function initialsOf(name) {
+  const s = String(name || '').trim();
+  if (!s) return '★';
+  if (/[\u2e80-\u9fff]/.test(s)) {
+    const clean = s.replace(/[·•.\s]/g, '');
+    return clean.slice(0, 2) || '★';
+  }
+  const parts = s.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  return s.slice(0, 2).toUpperCase();
+}
+
+function drawLaurelArc(ctx, cx, cy, r, a0, a1, color, n) {
+  ctx.save();
+  ctx.strokeStyle = colorWithAlpha(color, 0.58); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1); ctx.stroke();
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (a1 - a0) * (i + 0.5) / n;
+    const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(a + Math.PI / 2);
+    ctx.beginPath(); ctx.ellipse(0, 0, 3.0, 7.2, 0, 0, TAU);
+    ctx.fillStyle = colorWithAlpha(color, 0.55); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawPresidencySealWatermark(ctx, cx, cy, r, pal) {
+  ctx.save();
+  ctx.strokeStyle = colorWithAlpha(pal.gold, 0.11); ctx.lineWidth = 1.6;
+  [1, 0.82, 0.62].forEach(f => { ctx.beginPath(); ctx.arc(cx, cy, r * f, 0, TAU); ctx.stroke(); });
+  ctx.setLineDash([2, 7]); ctx.beginPath(); ctx.arc(cx, cy, r * 0.92, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  drawStar(ctx, cx, cy, r * 0.33, r * 0.135, 5, colorWithAlpha(pal.gold, 0.12));
+  drawLaurelArc(ctx, cx, cy, r * 0.72, Math.PI * 0.66, Math.PI * 1.34, colorWithAlpha(pal.gold, 0.32), 11);
+  drawLaurelArc(ctx, cx, cy, r * 0.72, -Math.PI * 0.34, Math.PI * 0.34, colorWithAlpha(pal.gold, 0.32), 11);
+  ctx.restore();
+}
+
+function drawPresidencyMedallion(ctx, cx, cy, r, pal, president) {
+  const color = sanitizeColor(president.color, '#c9a14a');
+  const ini = initialsOf(president.name);
+  ctx.save();
+  drawLaurelArc(ctx, cx, cy, r + 20, Math.PI * 0.68, Math.PI * 1.32, pal.gold, 9);
+  drawLaurelArc(ctx, cx, cy, r + 20, -Math.PI * 0.32, Math.PI * 0.32, pal.gold, 9);
+  // 金属外环
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fillStyle = pal.medalB; ctx.fill();
+  ctx.restore();
+  const rg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  rg.addColorStop(0, pal.medalA); rg.addColorStop(0.5, pal.medalB); rg.addColorStop(1, pal.medalC);
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fillStyle = rg; ctx.fill();
+  // 内盘
+  const innerR = r - 5.5;
+  const ig = ctx.createRadialGradient(cx - innerR * 0.35, cy - innerR * 0.4, innerR * 0.1, cx, cy, innerR * 1.05);
+  ig.addColorStop(0, mixHex(color, '#ffffff', 0.22)); ig.addColorStop(0.55, mixHex(color, '#000000', 0.45)); ig.addColorStop(1, mixHex(color, '#000000', 0.72));
+  ctx.beginPath(); ctx.arc(cx, cy, innerR, 0, TAU); ctx.fillStyle = ig; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, innerR - 5, 0, TAU);
+  ctx.strokeStyle = 'rgba(255,240,205,.42)'; ctx.lineWidth = 1.2; ctx.stroke();
+  drawStar(ctx, cx, cy - innerR * 0.44, 6.4, 2.8, 5, pal.medalA);
+  // 首字母
+  let is = r * 0.60;
+  setFont(ctx, 900, is, FONT_SERIF);
+  while (ctx.measureText(ini).width > innerR * 1.55 && is > 16) { is -= 2; setFont(ctx, 900, is, FONT_SERIF); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.38)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1.5;
+  ctx.fillStyle = '#fff4dc';
+  ctx.fillText(ini, cx, cy + innerR * 0.12);
+  ctx.restore();
+  ctx.restore();
+}
+
+function drawCabinetCard(ctx, pal, item, x, y, w, h, idx, showParties) {
+  const accent = showParties ? sanitizeColor(item.color, pal.gold) : pal.gold;
+  ctx.save();
+  // 卡片底与阴影
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.30)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+  roundRectPath(ctx, x, y, w, h, 13); ctx.fillStyle = pal.card; ctx.fill();
+  ctx.restore();
+  roundRectPath(ctx, x, y, w, h, 13);
+  const cg = ctx.createLinearGradient(0, y, 0, y + h);
+  cg.addColorStop(0, colorWithAlpha(accent, pal.mode === 'dark' ? 0.09 : 0.07));
+  cg.addColorStop(0.48, 'rgba(0,0,0,0)');
+  ctx.fillStyle = cg; ctx.fill();
+  ctx.strokeStyle = pal.lineSoft; ctx.lineWidth = 1;
+  roundRectPath(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 13); ctx.stroke();
+  // 顶部党派色饰条
+  ctx.save(); roundRectPath(ctx, x, y, w, h, 13); ctx.clip();
+  ctx.fillStyle = accent; ctx.fillRect(x, y, w, 4);
+  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x, y, w, 1);
+  ctx.restore();
+
+  // 序号
+  ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+  setFont(ctx, 700, 10.5, FONT_SANS); ctx.fillStyle = colorWithAlpha(pal.gold, 0.78);
+  ctx.fillText(pad2(idx + 1), x + w - 16, y + 24);
+
+  // 职位
+  const roleText = String(item.role || '').trim() || t('newCabinetRole');
+  const roleFit = layoutWrappedTitle(ctx, roleText, Math.max(60, w - 58), 2, 700, FONT_SANS, w < 240 ? 11.6 : 12.8, 9.4);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = pal.gold;
+  const roleY = y + 27;
+  roleFit.lines.forEach((ln, i) => {
+    setFont(ctx, 700, roleFit.size, FONT_SANS);
+    ctx.fillText(ln, x + 17, roleY + i * (roleFit.size * 1.28));
+  });
+
+  // 身份区（头像 + 姓名）；窄卡片收紧边距，尽量让姓名少换行
+  const compact = w < 245 && h < 220;
+  const midY = y + h * (h >= 220 ? 0.53 : 0.50);
+  const ar = h >= 220 ? 29 : (compact ? 20 : 23.5);
+  const sideX = compact ? 14 : 16;
+  const ax = x + sideX + ar, ay = midY;
+  ctx.beginPath(); ctx.arc(ax, ay, ar, 0, TAU);
+  ctx.fillStyle = colorWithAlpha(accent, pal.mode === 'dark' ? 0.20 : 0.15); ctx.fill();
+  ctx.strokeStyle = colorWithAlpha(accent, 0.90); ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(ax, ay, ar - 4, 0, TAU);
+  ctx.strokeStyle = colorWithAlpha(accent, 0.32); ctx.lineWidth = 1; ctx.stroke();
+
+  const ini = initialsOf(item.name);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let iniSize = ar * 0.78;
+  setFont(ctx, 800, iniSize, FONT_SANS);
+  while (ctx.measureText(ini).width > ar * 1.55 && iniSize > 10) { iniSize -= 1; setFont(ctx, 800, iniSize, FONT_SANS); }
+  ctx.fillStyle = pal.ink;
+  ctx.fillText(ini, ax, ay + 1);
+
+  const nameX = ax + ar + (compact ? 8 : 11);
+  const nameMaxW = Math.max(50, x + w - sideX - nameX);
+  const nameText = String(item.name || '').trim() || t('newCabinetName');
+  const nameMaxSize = h >= 220 ? 23 : (compact ? 16.5 : 21);
+  const nameFit = layoutWrappedTitle(ctx, nameText, nameMaxW, 2, 700, FONT_SERIF, nameMaxSize, 12.5);
+  const lineH = nameFit.size * 1.16;
+  const blockH = nameFit.lines.length * lineH - (lineH - nameFit.size);
+  const nameBaseline = ay - blockH / 2 + nameFit.size * 0.82;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = pal.ink;
+  nameFit.lines.forEach((ln, i) => {
+    setFont(ctx, 700, nameFit.size, FONT_SERIF);
+    ctx.fillText(ln, nameX, nameBaseline + i * lineH);
+  });
+
+  // 党籍
+  const partyText = String(item.party || '').trim();
+  if (showParties && partyText) {
+    const py = y + h - 21;
+    ctx.beginPath(); ctx.arc(x + 20.6, py - 4.2, 3.4, 0, TAU); ctx.fillStyle = accent; ctx.fill();
+    setFont(ctx, 600, 12, FONT_SANS); ctx.fillStyle = pal.muted;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(ellipsize(ctx, partyText, w - 48), x + 30, py);
+  }
+  ctx.restore();
+}
+
+function drawPresidencyPoster(ctx, sec, pal, opts = {}) {
+  const cabinet = Array.isArray(sec.cabinet) ? sec.cabinet : [];
+  const total = 1 + cabinet.length;
+  const showParties = !sec.options || sec.options.showParties !== false;
+  drawBackdrop(ctx, pal, 'presidency');
+  drawPresidencySealWatermark(ctx, 1322, 386, 104, pal);
+
+  const term = String(sec.term || '').trim();
+  const motto = String(sec.motto || '').trim();
+  drawPosterHeader(ctx, pal, {
+    eyebrow: sec.eyebrow || '', title: sec.title || '', subtitle: sec.subtitle || '',
+    total, totalCaption: t('totalCaptionCabinet'),
+    pillText: term ? t('pillTerm', { term }) : t('pillNoTerm'),
+    motionText: motto, motionPrefix: motto ? t('mottoPrefix') : ''
+  });
+
+  // 总统主视觉
+  const pres = sec.president || {};
+  const presColor = sanitizeColor(pres.color, '#c9a14a');
+  const presNameRaw = String(pres.name || '').trim();
+  drawPresidencyMedallion(ctx, 176, 386, 72, pal, { name: presNameRaw, color: presColor });
+  const hx = 294;
+  ctx.save();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  drawDiamond(ctx, hx + 4, 312, 3.8, pal.gold);
+  setFont(ctx, 600, 14.5, FONT_SANS); ctx.fillStyle = pal.gold;
+  drawTracked(ctx, t('presidentTitle'), hx + 16, 317, 2.6, 'left');
+  const presName = presNameRaw || t('presidentUnset');
+  fitSize(ctx, presName, { weight: 900, family: FONT_SERIF, maxSize: 58, minSize: 30, maxWidth: 1208 });
+  ctx.fillStyle = presNameRaw ? pal.ink : pal.muted;
+  ctx.fillText(presName, hx, 392);
+
+  let underY = 442;
+  const partyText = String(pres.party || '').trim();
+  if (showParties && partyText) {
+    let ps = 15;
+    setFont(ctx, 600, ps, FONT_SANS);
+    while (ctx.measureText(partyText).width > 860 && ps > 11) { ps -= 0.5; setFont(ctx, 600, ps, FONT_SANS); }
+    const tw = Math.min(860, ctx.measureText(partyText).width);
+    const pw = tw + 42, ph = 28, py = 420;
+    roundRectPath(ctx, hx + 0.5, py + 0.5, pw, ph, 14);
+    ctx.fillStyle = colorWithAlpha(presColor, pal.mode === 'dark' ? 0.16 : 0.12); ctx.fill();
+    ctx.strokeStyle = colorWithAlpha(presColor, 0.55); ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); ctx.arc(hx + 16, py + ph / 2, 4.3, 0, TAU); ctx.fillStyle = presColor; ctx.fill();
+    ctx.textBaseline = 'middle'; ctx.fillStyle = pal.ink; setFont(ctx, 600, ps, FONT_SANS);
+    ctx.fillText(ellipsize(ctx, partyText, 860), hx + 28, py + ph / 2 + 0.6);
+    ctx.textBaseline = 'alphabetic';
+    underY = 476;
+  }
+  const presNote = String(pres.note || '').trim();
+  if (presNote) {
+    setFont(ctx, 500, 14, FONT_SANS); ctx.fillStyle = pal.muted;
+    ctx.fillText(ellipsize(ctx, presNote, 1080), hx, underY);
+  }
+  ctx.restore();
+
+  // 分隔线与“内阁成员”小标题
+  const divY = 512;
+  const hlg = ctx.createLinearGradient(82, 0, 1518, 0);
+  hlg.addColorStop(0, pal.lineSoft); hlg.addColorStop(0.5, pal.line); hlg.addColorStop(1, pal.lineSoft);
+  ctx.fillStyle = hlg; ctx.fillRect(82, divY, 1436, 1);
+  const cabLabel = t('sectionCabinet');
+  ctx.save();
+  setFont(ctx, 700, 14.5, FONT_SANS);
+  const cabLabelW = measureTracked(ctx, cabLabel, 2.8);
+  drawDiamond(ctx, 87, 533, 4, pal.gold);
+  ctx.fillStyle = pal.gold; ctx.textBaseline = 'alphabetic';
+  drawTracked(ctx, cabLabel, 100, 538, 2.8, 'left');
+  const lineStart = 100 + cabLabelW + 18;
+  const clg = ctx.createLinearGradient(lineStart, 0, 1518, 0);
+  clg.addColorStop(0, pal.line); clg.addColorStop(1, pal.lineSoft);
+  ctx.fillStyle = clg; ctx.fillRect(lineStart, 533, 1518 - lineStart, 1);
+  ctx.restore();
+
+  if (!cabinet.length) {
+    drawEmptyMessage(ctx, pal, t('emptyCabinetTitle'), t('emptyCabinetSub'), 742);
+    return [];
+  }
+
+  // 内阁卡片网格：1–4 人单行大卡；5–12 人两行网格
+  const n = cabinet.length;
+  const cols = n <= 4 ? n : Math.ceil(n / 2);
+  const rows = n <= 4 ? 1 : 2;
+  const gapX = 16, gapY = 16;
+  const areaW = 1436, areaTop = 566, areaBottom = 952;
+  let cardW = (areaW - gapX * (cols - 1)) / cols;
+  if (cols <= 2) cardW = Math.min(cardW, 480);
+  const cardH = rows === 1 ? 246 : 184;
+  const totalH = rows * cardH + (rows - 1) * gapY;
+  const gridW = cols * cardW + (cols - 1) * gapX;
+  const startX = 800 - gridW / 2;
+  const startY = areaTop + Math.round((areaBottom - areaTop - totalH) / 2);
+  cabinet.forEach((m, i) => {
+    const r = Math.floor(i / cols), c = i % cols;
+    const x = startX + c * (cardW + gapX), y = startY + r * (cardH + gapY);
+    drawCabinetCard(ctx, pal, m, x, y, cardW, cardH, i, showParties);
+  });
+  return [];
 }
 
 /* ============================================================
@@ -2295,7 +3014,9 @@ function drawScene(ctx, mode, theme, opts = {}) {
   try {
     hits = mode === 'court'
       ? drawCourtPoster(ctx, data.court, pal, opts)
-      : drawParliamentPoster(ctx, data.parliament, pal, opts);
+      : mode === 'presidency'
+        ? drawPresidencyPoster(ctx, data.presidency, pal, opts)
+        : drawParliamentPoster(ctx, data.parliament, pal, opts);
   } finally {
     ctx.restore();
   }
@@ -2319,6 +3040,7 @@ function toast(msg, type = 'info') {
 function hideTooltip() { tooltipEl.classList.add('hidden'); }
 function itemInfo(id) {
   const sec = data[ui.mode], isCourt = ui.mode === 'court', list = getList(sec, ui.mode);
+  if (ui.mode === 'presidency') return null;
   const item = list.find(x => x.id === id);
   if (!item) return null;
   const total = sumSeats(list);
@@ -2329,6 +3051,13 @@ function itemInfo(id) {
     note = chief ? t('ttChiefFaction') : t('ttFaction');
   } else {
     note = item.coalition ? t('ttCoalitionMember') : t('ttNotCoalition');
+    if (sec.options.showSpeaker) {
+      const spId = effectiveSpeakerPartyId(sec);
+      if (spId && id === spId) {
+        const spName = String(sec.speakerName || '').trim() || t('speakerUnset');
+        note += ' · ' + t('ttSpeaker', { name: spName });
+      }
+    }
   }
   return { item, total, pct, note, isCourt };
 }
@@ -2337,9 +3066,11 @@ function showTooltipFor(id, px, py, wrapW) {
   if (!info) { hideTooltip(); return; }
   const { item, pct, note, isCourt } = info;
   const unit = isCourt ? t('justiceUnit') : t('seatUnit');
+  const stanceTxt = `${t('stancePrefix')}${t(normalizeStance(item.stance))}`;
+  const ratioTxt = isCourt ? '' : t('ttRatio', { pct: itemSupportRatio(item), yes: partyYesSeats(item), seats: item.seats });
   tooltipEl.innerHTML = `<div class="tt-title"><span class="tt-dot" style="background:${item.color}"></span>${esc(item.name || (isCourt ? t('unnamedFaction') : t('unnamedParty')))}</div>`
     + `<div class="tt-meta">${(!isCourt && item.short) ? esc(item.short) + ' · ' : ''}${item.seats} ${unit} · ${pct}${isCourt && item.tag ? ' · ' + esc(item.tag) : ''}</div>`
-    + `<div class="tt-note">${esc(note)} · ${esc(t('stancePrefix'))}${esc(t(normalizeStance(item.stance)))}</div>`;
+    + `<div class="tt-note">${esc(note)} · ${esc(stanceTxt)}${ratioTxt ? ' · ' + esc(ratioTxt) : ''}</div>`;
   tooltipEl.classList.remove('hidden');
   const below = py < 118;
   tooltipEl.classList.toggle('below', below);
@@ -2411,7 +3142,7 @@ function redo() {
 function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, data, mode: ui.mode, theme: ui.theme, lang: currentLang })); } catch (e) { /* 忽略隐私模式等存储异常 */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 4, data, mode: ui.mode, theme: ui.theme, lang: currentLang })); } catch (e) { /* 忽略隐私模式等存储异常 */ }
   }, 180);
 }
 function applyTheme() {
@@ -2445,14 +3176,14 @@ function switchLang() {
   const oldLang = currentLang;
   const target = oldLang === 'zh' ? 'en' : 'zh';
   const swap = {};
-  for (const m of ['parliament', 'court']) {
+  for (const m of MODES) {
     const oldPresets = presetsFor(m, oldLang);
     const idx = oldPresets.findIndex(p => deepEqual(data[m], p.data));
     swap[m] = idx;
   }
   currentLang = target;
   ui.lang = target;
-  for (const m of ['parliament', 'court']) {
+  for (const m of MODES) {
     const idx = swap[m];
     if (idx >= 0) {
       const nextList = presetsFor(m, target);
@@ -2476,11 +3207,18 @@ function updateModeTabs() {
 /* ============================================================
    12. 舞台摘要
    ============================================================ */
+function billTypeHintText(sec, total) {
+  if (total <= 0) return t('billTypeHintEmpty');
+  const type = sec.billType === 'constitutional' ? 'constitutional' : 'ordinary';
+  return t(type === 'constitutional' ? 'billTypeHintConstitutional' : 'billTypeHintOrdinary', {
+    threshold: getThreshold(sec, total, 'parliament'), total
+  });
+}
 function thresholdHintText(sec, total, mode) {
   const isCourt = mode === 'court';
   if (sec.thresholdMode === 'custom') {
     return t('hintCustom', {
-      n: getThreshold(sec, total),
+      n: getThreshold(sec, total, mode),
       unit: t(isCourt ? 'unitVote' : 'unitParl'),
       total,
       totalLabel: t(isCourt ? 'totalCourtLabel' : 'totalParlLabel')
@@ -2514,25 +3252,88 @@ function syncAttitudeCard() {
   box.dataset.attitude = att.total > 0 ? att.key : 'neutral';
   box.innerHTML = attitudeCardInner(sec, mode);
 }
+function voteCardInner(sec) {
+  const v = getVoteResult(sec);
+  const has = v.total > 0;
+  const passed = has && v.passed;
+  const verdict = has ? t(passed ? 'projectedPass' : 'projectedFail') : '—';
+  const yesPct = has ? clamp(v.yes / v.total * 100, 0, 100) : 0;
+  const restPct = has ? Math.max(0, 100 - yesPct) : 0;
+  const thPct = has ? clamp(v.threshold / v.total * 100, 0, 100) : 0;
+  const bars = has
+    ? (v.yes > 0 ? `<span class="yes" style="flex:${v.yes} 1 0"></span>` : '')
+      + (v.rest > 0 ? `<span class="rest" style="flex:${v.rest} 1 0"></span>` : '')
+    : '';
+  const rule = has ? t(v.billType === 'constitutional' ? 'voteRuleConstitutional' : 'voteRuleOrdinary', { threshold: v.threshold }) : '';
+  const detail = !has ? t('voteDetailEmpty') : t(passed ? 'voteDetailPass' : 'voteDetailFail', { yes: v.yes, diff: Math.abs(v.diff) });
+  return `<div class="vote-top"><span class="vote-caption">${t('voteForecast')}</span><span class="vote-verdict">${verdict}</span></div>`
+    + `<div class="vote-bar-wrap"><div class="vote-bar" role="img" aria-label="${esc(`${t('voteCountYes')} ${has ? v.yes : '—'} · ${t('voteCountThreshold')} ${has ? v.threshold : '—'}`)}">${bars}</div>`
+    + `${has ? `<span class="vote-mark" style="left:${thPct.toFixed(2)}%" title="${esc(t('voteCountThreshold'))}"></span>` : ''}</div>`
+    + `<div class="vote-counts">`
+    + `<span>${t('voteCountYes')}<b>${has ? v.yes : '—'}</b></span>`
+    + `<span>${t('voteCountRest')}<b>${has ? v.rest : '—'}</b></span>`
+    + `<span>${t('voteCountThreshold')}<b>${has ? v.threshold : '—'}</b></span>`
+    + `</div>`
+    + `<p class="vote-detail">${rule ? rule + ' ' : ''}${detail}</p>`;
+}
+function syncVoteCard() {
+  const box = $('#voteCard');
+  if (!box) return;
+  const sec = data[ui.mode];
+  const v = getVoteResult(sec);
+  box.dataset.verdict = v.total > 0 ? (v.passed ? 'pass' : 'fail') : 'empty';
+  box.dataset.yesPct = String(v.total > 0 ? Math.round(v.yes / v.total * 100) : 0);
+  box.dataset.restPct = String(v.total > 0 ? Math.round(v.rest / v.total * 100) : 0);
+  box.dataset.thresholdPct = String(v.total > 0 ? Math.round(v.threshold / v.total * 100) : 0);
+  box.innerHTML = voteCardInner(sec);
+}
+function ratioOutHTML(item) {
+  return t('ratioOut', { pct: itemSupportRatio(item), yes: partyYesSeats(item), seats: Number(item.seats) || 0 });
+}
 function updateStageBar() {
-  const mode = ui.mode, isCourt = mode === 'court', sec = data[mode], list = getList(sec, mode);
-  const total = sumSeats(list);
-  const threshold = getThreshold(sec, total);
+  const mode = ui.mode, isCourt = mode === 'court', isPres = mode === 'presidency', sec = data[mode], list = getList(sec, mode);
   const chips = [];
   const chip = (text, cls = '', dot = false) => `<span class="chip ${cls}">${dot ? '<span class="chip-dot"></span>' : ''}${text}</span>`;
 
+  if (isPres) {
+    const cabinet = sec.cabinet || [];
+    chips.push(chip(t('chipCabinetCount', { n: 1 + cabinet.length })));
+    if (sec.term) chips.push(chip(t('chipTerm', { term: esc(sec.term) })));
+    const presName = String(sec.president && sec.president.name || '').trim() || t('presidentUnset');
+    chips.push(chip(t('chipPresident', { name: esc(presName) }), 'good', true));
+    if (sec.motto) chips.push(chip(t('chipMotto', { motto: esc(sec.motto) })));
+    $('#stageSummary').innerHTML = chips.join('');
+    return;
+  }
+
+  const total = sumSeats(list);
+  const threshold = getThreshold(sec, total, mode);
+
   if (!isCourt) {
     chips.push(chip(t('chipTotalSeats', { n: total })));
-    chips.push(chip(t(sec.thresholdMode === 'custom' ? 'chipPassage' : 'chipMajority', { n: total > 0 ? threshold : '—' })));
+    if (total > 0) {
+      const vote = getVoteResult(sec);
+      chips.push(chip(t(vote.billType === 'constitutional' ? 'chipThresholdConstitutional' : 'chipThresholdOrdinary', { n: threshold })));
+      chips.push(chip(t(vote.passed ? 'chipVotePass' : 'chipVoteFail', { yes: vote.yes, diff: Math.abs(vote.diff) }), vote.passed ? 'good' : 'bad', true));
+    } else {
+      chips.push(chip(t('pillAwaitSeats')));
+    }
     const hasCoal = sec.parties.some(p => p.coalition && p.seats > 0);
     const coSeats = sec.parties.reduce((s, p) => s + (p.coalition ? p.seats : 0), 0);
     if (hasCoal) {
-      const ok = coSeats >= threshold, diff = coSeats - threshold;
-      const auto = sec.thresholdMode !== 'custom';
-      const key = auto ? (ok ? 'chipCoalitionOkAuto' : 'chipCoalitionShortAuto') : (ok ? 'chipCoalitionOkCustom' : 'chipCoalitionShortCustom');
-      chips.push(chip(t(key, { seats: coSeats, diff: ok ? Math.max(0, diff) : Math.abs(diff) }), ok ? 'good' : 'bad', true));
+      const ok = total > 0 && coSeats >= threshold, diff = coSeats - threshold;
+      chips.push(chip(t(ok ? 'chipCoalitionMet' : 'chipCoalitionShort', { seats: coSeats, diff: ok ? Math.max(0, diff) : Math.abs(diff) }), ok ? 'good' : 'bad', true));
     } else {
       chips.push(chip(t('chipNoCoalition')));
+    }
+    if (sec.options && sec.options.showSpeaker) {
+      const spId = effectiveSpeakerPartyId(sec);
+      const spParty = spId ? sec.parties.find(p => p.id === spId) : null;
+      const spNameRaw = String(sec.speakerName || '').trim();
+      if (spNameRaw || spParty) {
+        const spPartyText = spParty ? ` · ${esc((spParty.short || '').trim() || spParty.name || '')}` : '';
+        chips.push(chip(t('chipSpeaker', { name: esc(spNameRaw || t('speakerUnset')), party: spPartyText })));
+      }
     }
   } else {
     chips.push(chip(t('chipTotalJustices', { n: total })));
@@ -2567,8 +3368,15 @@ function syncDerivedUI() {
   });
   const totalEl = $('#seatTotal');
   if (totalEl) totalEl.textContent = String(total);
+  const billHint = $('#billTypeHint');
+  if (billHint) billHint.textContent = billTypeHintText(sec, total);
   const hint = $('#thresholdHint');
   if (hint) hint.textContent = thresholdHintText(sec, total, mode);
+  $$('#inspector [data-ratio-out]').forEach(el => {
+    const it = list.find(x => x.id === el.dataset.ratioOut);
+    if (it) el.innerHTML = ratioOutHTML(it);
+  });
+  syncVoteCard();
   syncAttitudeCard();
   updateStageBar();
   updateUndoRedo();
@@ -2583,6 +3391,11 @@ function stanceHTML(item) {
   return `<div class="stance-row"><span class="stance-label">${t('stanceLabel')}</span><div class="stance-seg" role="group" aria-label="${esc(t('stanceAria'))}">`
     + opts.map(([k, label]) => `<button type="button" data-action="set-stance" data-stance="${k}" data-id="${item.id}" class="${cur === k ? 'active' : ''}" aria-pressed="${cur === k ? 'true' : 'false'}">${label}</button>`).join('')
     + `</div></div>`;
+}
+function ratioRowHTML(item) {
+  const ratio = itemSupportRatio(item);
+  return `<div class="ratio-row"><div class="ratio-head"><span>${t('ratioLabel')}</span><span class="ratio-out" data-ratio-out="${item.id}">${ratioOutHTML(item)}</span></div>`
+    + `<input class="ratio-range" data-field="supportRatio" data-id="${item.id}" type="range" min="0" max="100" step="1" value="${ratio}" aria-label="${esc(t('ratioAria'))}"></div>`;
 }
 
 function partyRowHTML(item, idx, list, mode) {
@@ -2613,22 +3426,143 @@ function partyRowHTML(item, idx, list, mode) {
     + `<div class="row-meta"><span class="meta-label">${t('seatsMeta')}</span>${stepper}<span class="share" data-share="${item.id}">${pct}</span>`
     + `<span class="flex-spacer"></span>`
     + `<button type="button" class="coal-btn ${item.coalition ? 'active' : ''}" data-action="toggle-coalition" data-id="${item.id}" aria-pressed="${item.coalition ? 'true' : 'false'}" title="${esc(t('coalitionBtnTitle'))}"><svg class="ic"><use href="#i-star"/></svg><span>${t('coalitionBtn')}</span></button></div>`
-    + `${stanceHTML(item)}</div>`;
+    + `${stanceHTML(item)}${ratioRowHTML(item)}</div>`;
 }
 
 function toggleHTML(option, title, desc, checked = false) {
   return `<label class="toggle"><span class="toggle-text"><span class="toggle-title">${title}</span><span class="toggle-desc">${desc}</span></span><input type="checkbox" data-option="${option}" ${checked ? 'checked' : ''}><span class="track"></span></label>`;
 }
 
+function cabinetRowHTML(item, idx, list) {
+  const upDisabled = idx === 0 ? 'disabled' : '';
+  const downDisabled = idx === list.length - 1 ? 'disabled' : '';
+  const reorder = `<div class="reorder">`
+    + `<button type="button" class="mini-btn" data-action="move-up" data-id="${item.id}" ${upDisabled} aria-label="${esc(t('moveUp'))}" title="${esc(t('moveUp'))}"><svg class="ic"><use href="#i-up"/></svg></button>`
+    + `<button type="button" class="mini-btn" data-action="move-down" data-id="${item.id}" ${downDisabled} aria-label="${esc(t('moveDown'))}" title="${esc(t('moveDown'))}"><svg class="ic"><use href="#i-down"/></svg></button>`
+    + `</div>`;
+  const swatch = `<label class="swatch" title="${esc(t('changeColor'))}"><span class="swatch-face" style="background:${item.color}"></span><input type="color" data-field="color" value="${item.color}" aria-label="${esc(t('changeColor'))}"></label>`;
+  const del = `<button type="button" class="icon-btn mini danger" data-action="delete" data-id="${item.id}" aria-label="${esc(t('delete'))}" title="${esc(t('delete'))}"><svg class="ic"><use href="#i-trash"/></svg></button>`;
+  return `<div class="party-row" data-row-id="${item.id}">`
+    + `<div class="row-main">${reorder}${swatch}`
+    + `<input class="input name-input" data-field="name" type="text" maxlength="${MAX_PRESIDENT_LEN}" value="${esc(item.name)}" placeholder="${esc(t('newCabinetName'))}" aria-label="${esc(t('presidentNameLabel'))}">${del}</div>`
+    + `<div class="row-meta"><input class="input tag-input" data-field="role" type="text" maxlength="${MAX_ROLE_LEN}" value="${esc(item.role || '')}" placeholder="${esc(t('cabinetRolePh'))}" aria-label="${esc(t('cabinetRolePh'))}"></div>`
+    + `<div class="row-meta"><input class="input tag-input" data-field="party" type="text" maxlength="${MAX_SUBTITLE_LEN}" value="${esc(item.party || '')}" placeholder="${esc(t('cabinetPartyPh'))}" aria-label="${esc(t('cabinetPartyPh'))}"></div>`
+    + `</div>`;
+}
+
+function buildPresidencyInspectorHTML() {
+  const sec = data.presidency;
+  const list = sec.cabinet || [];
+  const presets = presetsFor('presidency');
+  const presetOptions = presets.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join('');
+  const pres = sec.president || {};
+  const presColor = sanitizeColor(pres.color, '#c9a14a');
+  const countText = t('totalCountCabinet', { n: `<span id="cabinetTotal">${list.length}</span>` });
+  return `<div class="inspector-head">
+    <div>
+      <div class="inspector-eyebrow">EDITOR</div>
+      <h2 class="inspector-title">${t('designPanel')}</h2>
+    </div>
+    <label class="preset-wrap">
+      <span class="sr-only">${t('loadPresetAria')}</span>
+      <select id="presetSelect" class="select preset-select" aria-label="${esc(t('loadPresetAria'))}">
+        <option value="">${t('loadPreset')}</option>${presetOptions}
+      </select>
+    </label>
+  </div>
+  <div class="inspector-body" id="inspectorBody">
+
+    <section class="section">
+      <div class="section-head"><h3 class="section-title">${t('sectionChamberPres')}</h3><span class="section-note">${t('sectionChamberNote')}</span></div>
+      <div class="field">
+        <label for="f-eyebrow">${t('eyebrowLabel')}</label>
+        <input id="f-eyebrow" class="input" data-field="eyebrow" type="text" maxlength="${MAX_EYEBROW_LEN}" value="${esc(sec.eyebrow)}" placeholder="${esc(t('eyebrowPh'))}">
+      </div>
+      <div class="field">
+        <label for="f-title">${t('titleLabel')}</label>
+        <input id="f-title" class="input" data-field="title" type="text" maxlength="${MAX_TITLE_LEN}" value="${esc(sec.title)}" placeholder="${esc(t('titlePh'))}">
+      </div>
+      <div class="field">
+        <label for="f-subtitle">${t('subtitleLabel')}</label>
+        <input id="f-subtitle" class="input" data-field="subtitle" type="text" maxlength="${MAX_SUBTITLE_LEN}" value="${esc(sec.subtitle)}" placeholder="${esc(t('subtitlePh'))}">
+      </div>
+      <div class="field-grid two">
+        <div class="field">
+          <label for="f-term">${t('termLabel')}</label>
+          <input id="f-term" class="input" data-field="term" type="text" maxlength="${MAX_TERM_LEN}" value="${esc(sec.term || '')}" placeholder="${esc(t('termPh'))}">
+        </div>
+        <div class="field">
+          <label for="f-motto">${t('mottoLabel')}</label>
+          <input id="f-motto" class="input" data-field="motto" type="text" maxlength="${MAX_MOTTO_LEN}" value="${esc(sec.motto || '')}" placeholder="${esc(t('mottoPh'))}">
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h3 class="section-title">${t('sectionPresident')}</h3><span class="section-note">${t('presidentNote')}</span></div>
+      <div class="field-grid two">
+        <div class="field">
+          <label for="f-pres-name">${t('presidentNameLabel')}</label>
+          <input id="f-pres-name" class="input" data-field="presidentName" type="text" maxlength="${MAX_PRESIDENT_LEN}" value="${esc(pres.name || '')}" placeholder="${esc(t('presidentNamePh'))}">
+        </div>
+        <div class="field">
+          <label for="f-pres-party">${t('presidentPartyLabel')}</label>
+          <input id="f-pres-party" class="input" data-field="presidentParty" type="text" maxlength="${MAX_SUBTITLE_LEN}" value="${esc(pres.party || '')}" placeholder="${esc(t('presidentPartyPh'))}">
+        </div>
+      </div>
+      <div class="field-grid two">
+        <div class="field">
+          <label for="f-pres-note">${t('presidentNoteLabel')}</label>
+          <input id="f-pres-note" class="input" data-field="presidentNote" type="text" maxlength="${MAX_SUBTITLE_LEN}" value="${esc(pres.note || '')}" placeholder="${esc(t('presidentNotePh'))}">
+        </div>
+        <div class="field">
+          <label>${t('presidentColorLabel')}</label>
+          <label class="swatch" title="${esc(t('presidentColorLabel'))}"><span class="swatch-face" id="presidentSwatchFace" style="background:${presColor}"></span><input type="color" data-field="presidentColor" value="${presColor}" aria-label="${esc(t('presidentColorLabel'))}"></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h3 class="section-title">${t('sectionCabinet')}</h3>
+        <span class="count-pill">${countText}</span>
+      </div>
+      <p class="section-help">${t('helpCabinet')}</p>
+      <div class="party-list" id="partyList">
+        ${list.map((it, i) => cabinetRowHTML(it, i, list)).join('')}
+        ${list.length === 0 ? `<div class="empty-list">${t('emptyCabinet')}</div>` : ''}
+      </div>
+      <button type="button" class="add-btn" data-action="add" ${list.length >= MAX_CABINET ? 'disabled' : ''}>
+        <svg class="ic"><use href="#i-plus"/></svg><span>${t('addCabinet')}</span><span class="add-hint">${t('addHint', { n: list.length, max: MAX_CABINET })}</span>
+      </button>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h3 class="section-title">${t('sectionOptions')}</h3><span class="section-note">${t('optionsNote')}</span></div>
+      <div class="toggle-list">
+        ${toggleHTML('showParties', t('optShowParties'), t('optShowPartiesDesc'), !!sec.options.showParties)}
+      </div>
+    </section>
+
+    <div class="inspector-foot">
+      <span class="foot-dot" aria-hidden="true"></span>
+      <span>${t('footerNote')}</span>
+    </div>
+  </div>`;
+}
+
 function buildInspectorHTML() {
+  if (ui.mode === 'presidency') return buildPresidencyInspectorHTML();
   const mode = ui.mode, isCourt = mode === 'court', sec = data[mode];
   const list = getList(sec, mode);
   const total = sumSeats(list);
-  const threshold = getThreshold(sec, total);
+  const threshold = getThreshold(sec, total, mode);
   const att = getAttitude(sec, mode);
+  const vote = isCourt ? null : getVoteResult(sec);
   const presets = presetsFor(mode);
   const presetOptions = presets.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join('');
   const chiefId = isCourt ? effectiveChiefId(sec) : '';
+  const speakerId = isCourt ? '' : effectiveSpeakerPartyId(sec);
   const seatTotalHTML = `<span id="seatTotal">${total}</span>`;
   const countText = isCourt ? t('totalCountJustices', { n: seatTotalHTML }) : t('totalCountSeats', { n: seatTotalHTML });
 
@@ -2662,6 +3596,23 @@ function buildInspectorHTML() {
       </div>
     </section>
 
+    ${isCourt ? '' : `<section class="section">
+      <div class="section-head"><h3 class="section-title">${t('sectionSpeaker')}</h3><span class="section-note">${t('speakerNote')}</span></div>
+      <div class="field-grid two">
+        <div class="field">
+          <label for="f-speaker">${t('speakerNameLabel')}</label>
+          <input id="f-speaker" class="input" data-field="speakerName" type="text" maxlength="${MAX_SPEAKER_LEN}" value="${esc(sec.speakerName || '')}" placeholder="${esc(t('speakerNamePh'))}">
+        </div>
+        <div class="field">
+          <label for="f-speakerParty">${t('speakerPartyLabel')}</label>
+          <select id="f-speakerParty" class="select" data-field="speakerPartyId" ${list.length === 0 ? 'disabled' : ''}>
+            <option value="" ${!speakerId ? 'selected' : ''}>${t('speakerPartyNone')}</option>
+            ${list.map(p => `<option value="${p.id}" ${p.id === speakerId ? 'selected' : ''}>${esc(p.name || t('unnamedParty'))}${p.short ? ` (${esc(p.short)})` : ''}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    </section>`}
+
     <section class="section">
       <div class="section-head">
         <h3 class="section-title">${t(isCourt ? 'sectionFactions' : 'sectionParties')}</h3>
@@ -2678,11 +3629,20 @@ function buildInspectorHTML() {
     </section>
 
     <section class="section">
-      <div class="section-head"><h3 class="section-title">${t(isCourt ? 'sectionAttitudeCase' : 'sectionAttitudeBill')}</h3><span class="section-note">${t('attitudeNote')}</span></div>
+      <div class="section-head"><h3 class="section-title">${t(isCourt ? 'sectionAttitudeCase' : 'sectionBillVote')}</h3><span class="section-note">${t(isCourt ? 'attitudeNote' : 'billNote')}</span></div>
       <div class="field">
         <label for="f-motion">${t(isCourt ? 'caseName' : 'billName')}</label>
         <input id="f-motion" class="input" data-field="motionName" type="text" maxlength="${MAX_MOTION_LEN}" value="${esc(sec.motionName)}" placeholder="${esc(t(isCourt ? 'casePh' : 'billPh'))}">
       </div>
+      ${isCourt ? '' : `<div class="field">
+        <label>${t('billTypeLabel')}</label>
+        <div class="seg billtype-seg" role="group" aria-label="${esc(t('billTypeLabel'))}">
+          <button type="button" data-action="bill-type" data-value="ordinary" class="${sec.billType === 'constitutional' ? '' : 'active'}" aria-pressed="${sec.billType === 'constitutional' ? 'false' : 'true'}">${t('billTypeOrdinary')}</button>
+          <button type="button" data-action="bill-type" data-value="constitutional" class="${sec.billType === 'constitutional' ? 'active' : ''}" aria-pressed="${sec.billType === 'constitutional' ? 'true' : 'false'}">${t('billTypeConstitutional')}</button>
+        </div>
+        <p class="hint" id="billTypeHint">${billTypeHintText(sec, total)}</p>
+      </div>
+      <div class="vote-card" id="voteCard" data-verdict="${vote.total > 0 ? (vote.passed ? 'pass' : 'fail') : 'empty'}">${voteCardInner(sec)}</div>`}
       <div class="attitude-card" id="attitudeCard" data-attitude="${att.total > 0 ? att.key : 'neutral'}">${attitudeCardInner(sec, mode)}</div>
     </section>`;
 
@@ -2704,30 +3664,33 @@ function buildInspectorHTML() {
     </section>`;
   }
 
-  html += `<section class="section">
-    <div class="section-head">
-      <h3 class="section-title">${t(isCourt ? 'sectionThresholdCourt' : 'sectionThresholdParliament')}</h3>
-      <div class="seg" role="group" aria-label="${esc(t(isCourt ? 'sectionThresholdCourt' : 'sectionThresholdParliament'))}">
-        <button type="button" data-action="threshold-mode" data-value="auto" class="${sec.thresholdMode === 'auto' ? 'active' : ''}">${t('thresholdAuto')}</button>
-        <button type="button" data-action="threshold-mode" data-value="custom" class="${sec.thresholdMode === 'custom' ? 'active' : ''}">${t('thresholdCustom')}</button>
+  if (isCourt) {
+    html += `<section class="section">
+      <div class="section-head">
+        <h3 class="section-title">${t('sectionThresholdCourt')}</h3>
+        <div class="seg" role="group" aria-label="${esc(t('sectionThresholdCourt'))}">
+          <button type="button" data-action="threshold-mode" data-value="auto" class="${sec.thresholdMode === 'auto' ? 'active' : ''}">${t('thresholdAuto')}</button>
+          <button type="button" data-action="threshold-mode" data-value="custom" class="${sec.thresholdMode === 'custom' ? 'active' : ''}">${t('thresholdCustom')}</button>
+        </div>
       </div>
-    </div>
-    ${sec.thresholdMode === 'custom' ? `<div class="threshold-row">
-      <div class="field">
-        <label for="f-threshold">${t(isCourt ? 'thresholdInputCourt' : 'thresholdInputParl')}</label>
-        <input id="f-threshold" class="input" data-field="thresholdValue" type="number" inputmode="numeric" min="1" max="2000" value="${threshold}">
-      </div>
-      <div class="threshold-preview">${t('thresholdPreview')}</div>
-    </div>` : ''}
-    <p class="hint" id="thresholdHint">${thresholdHintText(sec, total, mode)}</p>
-  </section>
+      ${sec.thresholdMode === 'custom' ? `<div class="threshold-row">
+        <div class="field">
+          <label for="f-threshold">${t('thresholdInputCourt')}</label>
+          <input id="f-threshold" class="input" data-field="thresholdValue" type="number" inputmode="numeric" min="1" max="2000" value="${threshold}">
+        </div>
+        <div class="threshold-preview">${t('thresholdPreview')}</div>
+      </div>` : ''}
+      <p class="hint" id="thresholdHint">${thresholdHintText(sec, total, mode)}</p>
+    </section>`;
+  }
 
-  <section class="section">
+  html += `<section class="section">
     <div class="section-head"><h3 class="section-title">${t('sectionOptions')}</h3><span class="section-note">${t('optionsNote')}</span></div>
     <div class="toggle-list">
       ${isCourt
         ? toggleHTML('showChief', t('optShowChief'), t('optShowChiefDesc'), !!sec.options.showChief)
         : toggleHTML('showCoalition', t('optShowCoalition'), t('optShowCoalitionDesc'), !!sec.options.showCoalition)}
+      ${isCourt ? '' : toggleHTML('showSpeaker', t('optShowSpeaker'), t('optShowSpeakerDesc'), !!sec.options.showSpeaker)}
       ${toggleHTML('showAttitude', t('optShowAttitude'), t('optShowAttitudeDesc'), !!sec.options.showAttitude)}
       ${toggleHTML('showSeats', t('optShowSeats'), t('optShowSeatsDesc'), !!sec.options.showSeats)}
       ${toggleHTML('showPercent', t('optShowPercent'), t('optShowPercentDesc'), !!sec.options.showPercent)}
@@ -2826,12 +3789,22 @@ inspectorEl.addEventListener('click', (e) => {
   const mode = ui.mode, sec = data[mode], list = getList(sec, mode);
 
   if (action === 'add') {
-    if (list.length >= MAX_PARTIES) return;
+    const maxList = mode === 'presidency' ? MAX_CABINET : MAX_PARTIES;
+    if (list.length >= maxList) return;
     recordHistory();
+    if (mode === 'presidency') {
+      const id = uid('m');
+      const color = nextColor(list);
+      list.push({ id, role: t('newCabinetRole'), name: t('newCabinetName'), party: '', color });
+      ui.focus = { id, field: 'name' };
+      renderInspector();
+      save();
+      return;
+    }
     const id = uid(mode === 'court' ? 'f' : 'p');
     const color = nextColor(list);
     if (mode === 'court') list.push({ id, name: t('newFaction'), tag: '', color, seats: 0, stance: 'neutral' });
-    else list.push({ id, name: t('newParty'), short: 'P' + (list.length + 1), color, seats: 0, coalition: false, stance: 'neutral' });
+    else list.push({ id, name: t('newParty'), short: 'P' + (list.length + 1), color, seats: 0, coalition: false, stance: 'neutral', supportRatio: 50 });
     ui.focus = { id, field: 'name' };
     renderInspector();
     save();
@@ -2844,10 +3817,12 @@ inspectorEl.addEventListener('click', (e) => {
     recordHistory();
     const removed = list.splice(idx, 1)[0];
     if (mode === 'court' && sec.chiefFactionId === id) sec.chiefFactionId = effectiveChiefId(sec);
+    if (mode === 'parliament' && sec.speakerPartyId === id) sec.speakerPartyId = '';
     if (ui.hoverParty === id) ui.hoverParty = null;
     renderInspector();
     save();
-    toast(t('toastRemoved', { name: (removed && removed.name) || t(mode === 'court' ? 'unnamedFaction' : 'unnamedParty') }));
+    const fallbackName = mode === 'presidency' ? t('unnamedCabinet') : t(mode === 'court' ? 'unnamedFaction' : 'unnamedParty');
+    toast(t('toastRemoved', { name: (removed && removed.name) || fallbackName }));
     return;
   }
   if (action === 'move-up' || action === 'move-down') {
@@ -2863,6 +3838,7 @@ inspectorEl.addEventListener('click', (e) => {
     return;
   }
   if (action === 'toggle-coalition') {
+    if (mode !== 'parliament') return;
     const id = btn.dataset.id;
     const item = list.find(x => x.id === id);
     if (!item) return;
@@ -2875,6 +3851,7 @@ inspectorEl.addEventListener('click', (e) => {
     return;
   }
   if (action === 'set-stance') {
+    if (mode === 'presidency') return;
     const id = btn.dataset.id;
     const st = normalizeStance(btn.dataset.stance);
     const item = list.find(x => x.id === id);
@@ -2887,12 +3864,40 @@ inspectorEl.addEventListener('click', (e) => {
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    if (mode !== 'court') {
+      // 切换公开立场时，党内支持率回到该立场的默认值；之后可用滑杆自由微调
+      item.supportRatio = defaultRatioForStance(st);
+      const row = btn.closest('.party-row');
+      if (row) {
+        const slider = row.querySelector('[data-field="supportRatio"]');
+        if (slider) slider.value = String(item.supportRatio);
+        const out = row.querySelector('[data-ratio-out]');
+        if (out) out.innerHTML = ratioOutHTML(item);
+      }
+    }
+    syncDerivedUI();
+    draw();
+    save();
+    return;
+  }
+  if (action === 'bill-type') {
+    const value = btn.dataset.value === 'constitutional' ? 'constitutional' : 'ordinary';
+    if (mode !== 'parliament' || sec.billType === value) return;
+    recordHistory();
+    sec.billType = value;
+    const seg = btn.closest('.billtype-seg');
+    if (seg) $$('button[data-action="bill-type"]', seg).forEach(b => {
+      const on = b.dataset.value === value;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     syncDerivedUI();
     draw();
     save();
     return;
   }
   if (action === 'seat-dec' || action === 'seat-inc') {
+    if (mode === 'presidency') return;
     const id = btn.dataset.id;
     const item = list.find(x => x.id === id);
     if (!item) return;
@@ -2929,11 +3934,30 @@ inspectorEl.addEventListener('input', (e) => {
   if (!field) return;
   const mode = ui.mode, sec = data[mode];
 
-  if (field === 'eyebrow' || field === 'title' || field === 'subtitle' || field === 'chiefName' || field === 'motionName') {
+  if (field === 'speakerName') {
+    if (mode !== 'parliament') return;
+    recordHistory('field:speakerName');
+    sec.speakerName = el.value;
+    syncDerivedUI();
+    draw();
+    save();
+    return;
+  }
+  if (field === 'eyebrow' || field === 'title' || field === 'subtitle' || field === 'chiefName' || field === 'motionName' || field === 'term' || field === 'motto') {
+    if ((field === 'term' || field === 'motto') && mode !== 'presidency') return;
     recordHistory('field:' + field);
     sec[field] = el.value;
     draw();
-    if (field === 'chiefName' || field === 'motionName') syncDerivedUI();
+    if (field === 'chiefName' || field === 'motionName' || field === 'term' || field === 'motto') syncDerivedUI();
+    save();
+    return;
+  }
+  if (mode === 'presidency' && (field === 'presidentName' || field === 'presidentParty' || field === 'presidentNote')) {
+    recordHistory('field:' + field);
+    const key = field === 'presidentName' ? 'name' : field === 'presidentParty' ? 'party' : 'note';
+    sec.president[key] = el.value;
+    draw();
+    syncDerivedUI();
     save();
     return;
   }
@@ -2957,6 +3981,23 @@ inspectorEl.addEventListener('input', (e) => {
   const item = list.find(x => x.id === id);
   if (!item) return;
 
+  if (mode === 'presidency') {
+    if (field === 'name') {
+      recordHistory('name:' + id);
+      item.name = el.value;
+      draw(); save();
+    } else if (field === 'role') {
+      recordHistory('role:' + id);
+      item.role = el.value;
+      draw(); save();
+    } else if (field === 'party') {
+      recordHistory('party:' + id);
+      item.party = el.value;
+      draw(); save();
+    }
+    return;
+  }
+
   if (field === 'name') {
     recordHistory('name:' + id);
     item.name = el.value;
@@ -2975,6 +4016,15 @@ inspectorEl.addEventListener('input', (e) => {
     setSeats(item, el.value, mode, true);
     const v = String(item.seats);
     if (el.value !== v) el.value = v;
+    syncDerivedUI();
+    draw(); save();
+  } else if (field === 'supportRatio' && mode === 'parliament') {
+    const v = Math.round(Number(el.value));
+    if (!isFinite(v)) return;
+    recordHistory('ratio:' + id);
+    item.supportRatio = clamp(v, 0, 100);
+    const out = row.querySelector('[data-ratio-out]');
+    if (out) out.innerHTML = ratioOutHTML(item);
     syncDerivedUI();
     draw(); save();
   }
@@ -3012,6 +4062,26 @@ inspectorEl.addEventListener('change', (e) => {
     sec.chiefFactionId = el.value;
     sec.chiefFactionId = effectiveChiefId(sec);
     syncDerivedUI();
+    draw();
+    save();
+    return;
+  }
+  if (field === 'speakerPartyId') {
+    if (mode !== 'parliament') return;
+    recordHistory('speakerParty');
+    sec.speakerPartyId = el.value;
+    if (!sec.parties.some(p => p.id === sec.speakerPartyId)) sec.speakerPartyId = '';
+    syncDerivedUI();
+    draw();
+    save();
+    return;
+  }
+  if (field === 'presidentColor') {
+    if (mode !== 'presidency') return;
+    recordHistory('presidentColor');
+    sec.president.color = sanitizeColor(el.value, sec.president.color);
+    const face = $('#presidentSwatchFace');
+    if (face) face.style.background = sec.president.color;
     draw();
     save();
     return;
@@ -3100,14 +4170,14 @@ importFile.addEventListener('change', () => {
     let obj;
     try { obj = JSON.parse(String(reader.result)); } catch (err) { toast(t('toastImportBadJson'), 'error'); return; }
     const payload = (obj && typeof obj === 'object' && obj.data && typeof obj.data === 'object') ? obj.data : obj;
-    if (!payload || typeof payload !== 'object' || (!payload.parliament && !payload.court)) {
+    if (!payload || typeof payload !== 'object' || (!payload.parliament && !payload.court && !payload.presidency)) {
       toast(t('toastImportNoData'), 'error');
       return;
     }
     recordHistory();
     data = normalizeData(payload);
     ui.hoverParty = null; ui.focus = null;
-    if (obj && (obj.mode === 'court' || obj.mode === 'parliament')) ui.mode = obj.mode;
+    if (obj && MODES.includes(obj.mode)) ui.mode = obj.mode;
     if (obj && (obj.theme === 'parchment' || obj.theme === 'dark')) { ui.theme = obj.theme; applyTheme(); }
     if (obj && (obj.lang === 'zh' || obj.lang === 'en') && obj.lang !== currentLang) {
       currentLang = obj.lang; ui.lang = currentLang; applyLang();
@@ -3134,7 +4204,7 @@ function timestamp() {
   return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}`;
 }
 $('#exportJsonBtn').addEventListener('click', () => {
-  const payload = { app: 'chamber-studio', version: 2, exportedAt: new Date().toISOString(), mode: ui.mode, theme: ui.theme, lang: currentLang, data };
+  const payload = { app: 'chamber-studio', version: 4, exportedAt: new Date().toISOString(), mode: ui.mode, theme: ui.theme, lang: currentLang, data };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
   downloadBlob(blob, `${t('fileBase')}-${t('fileProject')}-${timestamp()}.json`);
   toast(t('toastJsonExported'));
@@ -3147,10 +4217,11 @@ function safeFilePart(s) {
   return String(s || '').replace(/[\\/:*?"<>|\r\n]/g, '').replace(/\s+/g, ' ').trim().slice(0, 36);
 }
 function exportFilename() {
-  const isCourt = ui.mode === 'court';
-  const sec = data[ui.mode];
+  const mode = ui.mode;
+  const sec = data[mode];
   const title = safeFilePart(sec.title) || t('unnamedTitle');
-  return `${t('fileBase')}-${isCourt ? t('fileCourt') : t('fileParliament')}-${title}-${exportState.scale}x.png`;
+  const kind = mode === 'court' ? t('fileCourt') : mode === 'presidency' ? t('filePresidency') : t('fileParliament');
+  return `${t('fileBase')}-${kind}-${title}-${exportState.scale}x.png`;
 }
 function setExportScaleButtons() {
   $$('#exportModal [data-export-scale]').forEach(b => b.classList.toggle('active', Number(b.dataset.exportScale) === exportState.scale));
@@ -3300,6 +4371,9 @@ boot();
 window.__chamber = {
   get state() { return { data, mode: ui.mode, theme: ui.theme, lang: currentLang, undo: undoStack.length, redo: redoStack.length, hits: ui.hits }; },
   attitude: (mode = ui.mode) => getAttitude(data[mode], mode),
+  vote: () => getVoteResult(data.parliament),
+  threshold: (mode = ui.mode) => getThreshold(data[mode], sumSeats(getList(data[mode], mode)), mode),
+  preset: (mode, lang, id) => { const p = presetsFor(mode, lang).find(x => x.id === id); return p ? p.data : null; },
   palette: (theme, mode) => getPalette(theme, mode),
   draw
 };
