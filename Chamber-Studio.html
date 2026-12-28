@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <title>议事厅 · 议会与最高法院席位设计器</title>
 <link rel="preconnect" href="https://miaoda.feishu.cn">
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Cinzel:wght@500;600;700&family=Noto+Serif+SC:wght@500;600;700;900&family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Cinzel:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Serif+SC:wght@500;600;700;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap">
 <style>
 /* ============================================================
    议事厅 · CHAMBER STUDIO
@@ -591,6 +591,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline-color: #cc
   content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
   height: 3px; background: #cc0000; pointer-events: none;
 }
+#themeBtn { display: none !important; }
 .brand-mark { background: #cc0000; color: #ffffff; border-radius: 8px; box-shadow: none; }
 .brand-name { font-family: var(--font-sans); font-weight: 900; letter-spacing: -.01em; color: #0c0c0c; }
 .brand-sub { font-family: var(--font-sans); font-weight: 700; letter-spacing: .18em; color: #767676; }
@@ -868,9 +869,9 @@ const MAX_PARTIES = 12;
 const MAX_PARL_SEATS = 1200;
 const MAX_COURT_SEATS = 50;
 const STORAGE_KEY = 'chamber-studio-v1';
-const FONT_DISPLAY = '"Cinzel", "Times New Roman", Georgia, serif';
-const FONT_SERIF = '"Noto Serif SC", "Songti SC", "STSong", "SimSun", serif';
-const FONT_SANS = '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif';
+const FONT_DISPLAY = '"Noto Sans", "Helvetica Neue", Helvetica, Arial, "Noto Sans SC", sans-serif';
+const FONT_SERIF = '"Noto Sans", "Helvetica Neue", Helvetica, Arial, "Noto Sans SC", sans-serif';
+const FONT_SANS = '"Noto Sans", "Helvetica Neue", Helvetica, Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
 const ADD_COLORS = ['#4f8fb0', '#9c4a3c', '#c9a14a', '#5f9b7a', '#8a6bb8', '#c0763f', '#b65d7e', '#6c8fa3', '#b58a3e', '#7f8c99', '#a85d8d', '#6b8f7a'];
 const MAX_NAME_LEN = 48;
 const MAX_SHORT_LEN = 8;
@@ -1984,7 +1985,7 @@ function ellipsize(ctx, text, maxWidth) {
   return s + '…';
 }
 /* 将文本按宽度换行：中日韩字符可逐字断行，拉丁文优先按单词断行；超出 maxLines 时末行加省略号 */
-function wrapText(ctx, text, maxWidth, maxLines) {
+function wrapText(ctx, text, maxWidth, maxLines, keepWords) {
   text = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
   if (!text) return { lines: [''], complete: true };
   if (maxWidth <= 0) return { lines: ['…'], complete: false };
@@ -1995,7 +1996,11 @@ function wrapText(ctx, text, maxWidth, maxLines) {
     if (/^\s+$/.test(part)) { tokens.push(' '); continue; }
     if (part.length > 1 && !cjkRe.test(part)) {
       // 拉丁单词：如果整词比行宽还长，拆成单字符 token，交给逐字断行
-      if (ctx.measureText(part).width > maxWidth) { for (const ch of part) tokens.push(ch); continue; }
+      if (ctx.measureText(part).width > maxWidth) {
+        // 图例标题优先整体缩小字号，实在放不下再退回逐字断行
+        if (keepWords) return { lines: [''], complete: false };
+        for (const ch of part) tokens.push(ch); continue;
+      }
     }
     tokens.push(part);
   }
@@ -2037,13 +2042,17 @@ function wrapText(ctx, text, maxWidth, maxLines) {
   }
   return { lines: limited, complete };
 }
-function layoutWrappedTitle(ctx, text, maxWidth, maxLines, weight, family, maxSize, minSize) {
+function layoutWrappedTitle(ctx, text, maxWidth, maxLines, weight, family, maxSize, minSize, keepWords) {
   let best = null;
   for (let size = maxSize; size >= minSize - 0.01; size -= 0.5) {
     setFont(ctx, weight, size, family);
-    const r = wrapText(ctx, text, maxWidth, maxLines);
+    const r = wrapText(ctx, text, maxWidth, maxLines, keepWords);
     best = { size, ...r };
     if (r.complete) break;
+  }
+  // 优先保单词完整；所有字号都放不下时再允许长单词逐字断行
+  if (keepWords && best && !best.complete) {
+    return layoutWrappedTitle(ctx, text, maxWidth, maxLines, weight, family, maxSize, minSize, false);
   }
   return best;
 }
@@ -2066,54 +2075,41 @@ function drawStar(ctx, cx, cy, outer, inner, points, color) {
    5. 调色板
    ============================================================ */
 function getPalette(theme, mode) {
-  const dark = theme !== 'parchment';
-  const base = dark ? {
-    mode: 'dark', ink: '#f3ebdb', muted: '#9aa7b8', gold: '#d6b16a', goldHi: '#f2d89a', goldDim: 'rgba(214,177,106,.34)',
-    line: 'rgba(214,177,106,.25)', lineSoft: 'rgba(255,255,255,.085)', card: 'rgba(255,255,255,.042)', cardHi: 'rgba(214,177,106,.11)',
-    good: '#8bc9a8', bad: '#e7857a', frame: 'rgba(214,177,106,.34)', ring: 'rgba(255,234,186,.95)', chiefHalo: 'rgba(255,226,164,.9)',
-    starBg: '#edc77e', starInk: '#2a170a', medalA: '#f9e4b4', medalB: '#d4a95f', medalC: '#8d652b'
-  } : {
-    mode: 'light', ink: '#2b241a', muted: '#6c5f4d', gold: '#98682a', goldHi: '#7e531c', goldDim: 'rgba(152,104,42,.36)',
-    line: 'rgba(110,75,35,.30)', lineSoft: 'rgba(70,45,20,.11)', card: 'rgba(255,252,245,.74)', cardHi: 'rgba(152,104,42,.12)',
-    good: '#2f7258', bad: '#a83f34', frame: 'rgba(120,80,35,.42)', ring: 'rgba(52,34,14,.88)', chiefHalo: 'rgba(94,56,18,.85)',
-    starBg: '#ecc47a', starInk: '#2c1709', medalA: '#f2d69a', medalB: '#c5944a', medalC: '#7c541f'
+  // 新闻编辑部浅色视觉：白底、近黑正文、高饱和红作强调色
+  const base = {
+    mode: 'light',
+    ink: '#0c0c0c', muted: '#5c5c5c',
+    gold: '#cc0000', goldHi: '#0c0c0c', goldDim: 'rgba(204,0,0,.28)',
+    line: 'rgba(12,12,12,.20)', lineSoft: '#e5e5e5',
+    card: '#f7f7f7', cardHi: '#fdecec',
+    good: '#157a46', bad: '#c4161c', neutral: '#9a5b08',
+    frame: '#dcdcdc', ring: '#cc0000', chiefHalo: '#cc0000',
+    starBg: '#cc0000', starInk: '#ffffff',
+    medalA: '#4a4a4a', medalB: '#191919', medalC: '#000000',
+    bg: ['#ffffff', '#ffffff', '#f6f6f6'],
+    glowA: 'rgba(255,255,255,0)', glowB: 'rgba(255,255,255,0)',
+    texture: 'rgba(12,12,12,.035)', vignette: 'rgba(0,0,0,0)'
   };
   if (mode === 'court') {
-    return dark ? {
+    return {
       ...base,
-      bg: ['#140a0d', '#251317', '#170c10'], glowA: 'rgba(172,62,52,.42)', glowB: 'rgba(217,180,112,.09)', texture: 'rgba(245,234,215,.035)', vignette: 'rgba(0,0,0,.50)',
-      ink: '#f6ecdc', muted: '#c2ad9f', gold: '#d9b470', goldHi: '#f6dda6', goldDim: 'rgba(217,180,112,.35)',
-      line: 'rgba(217,180,112,.28)', lineSoft: 'rgba(255,255,255,.085)', card: 'rgba(255,255,255,.048)', cardHi: 'rgba(217,180,112,.12)',
-      good: '#8fd1ad', bad: '#ee8f82', frame: 'rgba(217,180,112,.36)',
-      column: 'rgba(217,180,112,.30)', columnSoft: 'rgba(217,180,112,.10)', watermark: 'rgba(217,180,112,.09)',
-      benchTop: '#55282a', benchBot: '#2a1114', plaqueBg: 'rgba(18,8,10,.58)', plaqueInk: '#f6dda6', plaqueLine: 'rgba(217,180,112,.6)',
-      stepA: 'rgba(255,255,255,.055)', stepB: 'rgba(255,255,255,.035)', floorLine: 'rgba(217,180,112,.22)'
-    } : {
-      ...base,
-      bg: ['#f4ead8', '#ecdfc8', '#e3d2b8'], glowA: 'rgba(143,45,38,.32)', glowB: 'rgba(255,255,255,.42)', texture: 'rgba(80,45,25,.04)', vignette: 'rgba(75,45,20,.15)',
-      ink: '#2c1d18', muted: '#765f54', gold: '#9c6b2b', goldHi: '#7f541c', goldDim: 'rgba(156,107,43,.36)',
-      line: 'rgba(120,65,40,.27)', lineSoft: 'rgba(80,45,25,.11)', card: 'rgba(255,251,243,.76)', cardHi: 'rgba(143,45,38,.09)',
-      good: '#2e6e54', bad: '#a33b30', frame: 'rgba(120,65,40,.42)',
-      column: 'rgba(120,65,40,.30)', columnSoft: 'rgba(120,65,40,.10)', watermark: 'rgba(120,65,40,.10)',
-      benchTop: '#7d4331', benchBot: '#4d221b', plaqueBg: 'rgba(42,17,13,.82)', plaqueInk: '#f6dda6', plaqueLine: 'rgba(246,221,166,.55)',
-      stepA: 'rgba(120,65,40,.12)', stepB: 'rgba(120,65,40,.08)', floorLine: 'rgba(120,65,40,.22)'
+      bg: ['#ffffff', '#fbfbfb', '#f4f4f4'],
+      column: '#c7c7c7', columnSoft: '#e8e8e8', watermark: 'rgba(204,0,0,.06)',
+      benchTop: '#242424', benchBot: '#0c0c0c',
+      plaqueBg: '#ffffff', plaqueInk: '#0c0c0c', plaqueLine: '#cc0000',
+      stepA: '#f0f0f0', stepB: '#e6e6e6', floorLine: 'rgba(12,12,12,.22)'
     };
   }
   if (mode === 'presidency') {
-    return dark ? {
+    return {
       ...base,
-      bg: ['#07110f', '#0e201c', '#091512'], glowA: 'rgba(214,177,106,.70)', glowB: 'rgba(52,126,108,.58)', texture: 'rgba(243,235,219,.032)', vignette: 'rgba(0,0,0,.42)'
-    } : {
-      ...base,
-      bg: ['#f6f0e2', '#eee4cf', '#e5d8c0'], glowA: 'rgba(255,255,255,.88)', glowB: 'rgba(72,122,108,.35)', texture: 'rgba(70,45,20,.045)', vignette: 'rgba(70,50,20,.13)'
+      bg: ['#ffffff', '#fcfcfc', '#f5f5f5'],
+      medalA: '#ff8a8a', medalB: '#cc0000', medalC: '#7a0000'
     };
   }
-  return dark ? {
+  return {
     ...base,
-    bg: ['#0a1119', '#111c29', '#0b141e'], glowA: 'rgba(214,177,106,.80)', glowB: 'rgba(58,118,166,.68)', texture: 'rgba(243,235,219,.032)', vignette: 'rgba(0,0,0,.40)'
-  } : {
-    ...base,
-    bg: ['#f6efe1', '#eee4d1', '#e6d8c0'], glowA: 'rgba(255,255,255,.88)', glowB: 'rgba(170,115,55,.48)', texture: 'rgba(70,45,20,.045)', vignette: 'rgba(85,55,20,.13)'
+    bg: ['#ffffff', '#fcfcfc', '#f5f5f5']
   };
 }
 
@@ -2121,24 +2117,10 @@ function getPalette(theme, mode) {
    6. 通用海报模块：背景、边框、页眉、图例、空状态
    ============================================================ */
 function drawBackdrop(ctx, pal, variant) {
-  const g = ctx.createLinearGradient(0, 0, W, H);
+  // 白底新闻版面：顶部通栏红线 + 细边框 + 极淡的版面纹理
+  const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, pal.bg[0]); g.addColorStop(0.55, pal.bg[1]); g.addColorStop(1, pal.bg[2]);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-
-  const glow = (cx, cy, r, color) => {
-    let alpha = 0.95;
-    if (typeof color === 'string') {
-      const m = color.match(/rgba\(([^)]+)\)/);
-      if (m) { const p = m[1].split(',').map(Number); if (p.length >= 4 && isFinite(p[3])) alpha = p[3]; }
-    }
-    const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    rg.addColorStop(0, colorWithAlpha(color, Math.min(1, alpha)));
-    rg.addColorStop(0.55, colorWithAlpha(color, Math.min(1, alpha) * 0.42));
-    rg.addColorStop(1, colorWithAlpha(color, 0));
-    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
-  };
-  glow(220, 20, 780, pal.glowA);
-  glow(1470, 880, 860, pal.glowB);
 
   ctx.save();
   ctx.strokeStyle = pal.texture; ctx.lineWidth = 1;
@@ -2151,20 +2133,12 @@ function drawBackdrop(ctx, pal, variant) {
   }
   ctx.restore();
 
-  const vg = ctx.createRadialGradient(800, 490, 260, 800, 500, 1000);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, pal.vignette);
-  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
-
-  // 外框与四角装饰
+  // 顶部通栏红线（新闻网站标识性分隔线）
+  ctx.fillStyle = pal.gold; ctx.fillRect(0, 0, W, 9);
+  // 简洁外框
   ctx.save();
-  ctx.strokeStyle = colorWithAlpha(pal.mode === 'dark' ? '#ffffff' : '#5a3618', pal.mode === 'dark' ? 0.055 : 0.10);
-  ctx.lineWidth = 1; roundRectPath(ctx, 21.5, 21.5, W - 43, H - 43, 20); ctx.stroke();
-  ctx.strokeStyle = pal.frame; ctx.lineWidth = 1.7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const O = 34, L = 23;
-  [[O, O, 1, 1], [W - O, O, -1, 1], [O, H - O, 1, -1], [W - O, H - O, -1, -1]].forEach(([x, y, sx, sy]) => {
-    ctx.beginPath(); ctx.moveTo(x + sx * L, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * L); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x + sx * 11, y + sy * 11, 1.9, 0, TAU); ctx.fillStyle = pal.gold; ctx.fill();
-  });
+  roundRectPath(ctx, 20.5, 20.5, W - 41, H - 41, 8);
+  ctx.strokeStyle = pal.lineSoft; ctx.lineWidth = 1; ctx.stroke();
   ctx.restore();
 }
 
@@ -2173,14 +2147,15 @@ function drawPosterHeader(ctx, pal, info) {
   ctx.save();
   ctx.textBaseline = 'alphabetic';
 
-  // 眉题
+  // 眉题：灰色大写小字 + 红色标记
   drawDiamond(ctx, xL + 5, 52, 4.5, pal.gold);
-  fitSize(ctx, info.eyebrow || '', { weight: 600, family: FONT_SANS, maxSize: 16.5, minSize: 12, maxWidth: 835, spacing: 3 });
-  ctx.fillStyle = pal.gold;
+  fitSize(ctx, info.eyebrow || '', { weight: 700, family: FONT_SANS, maxSize: 16.5, minSize: 12, maxWidth: 835, spacing: 3 });
+  ctx.fillStyle = pal.muted;
   drawTracked(ctx, info.eyebrow || '', xL + 20, 57, 3, 'left');
 
-  // 主标题
-  fitSize(ctx, info.title || t('unnamedTitle'), { weight: 900, family: FONT_SERIF, maxSize: 62, minSize: 34, maxWidth: 840 });
+  // 主标题：粗黑无衬线标题 + 左侧红色竖条
+  ctx.fillStyle = pal.gold; ctx.fillRect(58, 72, 6, 60);
+  fitSize(ctx, info.title || t('unnamedTitle'), { weight: 900, family: FONT_SANS, maxSize: 62, minSize: 34, maxWidth: 824 });
   ctx.fillStyle = pal.ink; ctx.textAlign = 'left';
   ctx.fillText(info.title || t('unnamedTitle'), xL - 2, 124);
 
@@ -2190,7 +2165,7 @@ function drawPosterHeader(ctx, pal, info) {
 
   // 右上角总数
   ctx.textAlign = 'right';
-  setFont(ctx, 700, 88, FONT_DISPLAY); ctx.fillStyle = pal.goldHi;
+  setFont(ctx, 800, 88, FONT_DISPLAY); ctx.fillStyle = pal.ink;
   ctx.fillText(String(info.total), xR, 112);
   setFont(ctx, 600, 12.5, FONT_SANS); ctx.fillStyle = pal.muted;
   drawTracked(ctx, info.totalCaption, xR, 138, 2.1, 'right');
@@ -2201,10 +2176,10 @@ function drawPosterHeader(ctx, pal, info) {
   const tw = measureTracked(ctx, pill, 1.0);
   const pw = tw + 49, ph = 36, px = xR - pw, py = 151;
   roundRectPath(ctx, px + 0.5, py + 0.5, pw - 1, ph - 1, ph / 2);
-  ctx.fillStyle = pal.cardHi; ctx.fill();
+  ctx.fillStyle = pal.card; ctx.fill();
   ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.stroke();
   drawDiamond(ctx, px + 17, py + ph / 2, 3.8, pal.gold);
-  ctx.fillStyle = pal.goldHi; setFont(ctx, 600, 17, FONT_SANS);
+  ctx.fillStyle = pal.ink; setFont(ctx, 700, 17, FONT_SANS);
   drawTracked(ctx, pill, xR - 13, py + 23.5, 1.0, 'right');
 
   // 法案 / 案件名称横幅：占据眉题下方的整行，单行自适应字号，保证再长的名称也能完整显示
@@ -2367,7 +2342,7 @@ function drawLegend(ctx, items, pal, opts) {
     rects.push({ x: cx, y: cy, w: cardW, h: cardH, id: it.id });
     const isHover = hoverId === it.id;
 
-    roundRectPath(ctx, cx + 0.5, cy + 0.5, cardW - 1, cardH - 1, 11);
+    roundRectPath(ctx, cx + 0.5, cy + 0.5, cardW - 1, cardH - 1, 8);
     ctx.fillStyle = pal.card; ctx.fill();
     ctx.lineWidth = isHover ? 1.7 : 1; ctx.strokeStyle = isHover ? pal.gold : pal.lineSoft; ctx.stroke();
 
@@ -2383,11 +2358,11 @@ function drawLegend(ctx, items, pal, opts) {
       tx += big ? 16 : 15;
     }
     const maxTextW = Math.max(24, rx - reserve - tx);
-    const tl = layoutWrappedTitle(ctx, it.title, maxTextW, maxTitleLines, 700, FONT_SANS, titleMax, titleMin);
+    const tl = layoutWrappedTitle(ctx, it.title, maxTextW, maxTitleLines, 700, FONT_SANS, titleMax, titleMin, true);
     {
       // 三行标题时把字号压在 16.5 以内，保证不碰到底部份额条
       if (big && tl.lines.length >= 3 && tl.size > 16.5) {
-        const t2 = layoutWrappedTitle(ctx, it.title, maxTextW, maxTitleLines, 700, FONT_SANS, 16.5, titleMin);
+        const t2 = layoutWrappedTitle(ctx, it.title, maxTextW, maxTitleLines, 700, FONT_SANS, 16.5, titleMin, true);
         Object.assign(tl, t2);
       }
     }
@@ -2448,7 +2423,7 @@ function drawLegend(ctx, items, pal, opts) {
 function stanceColor(pal, key) {
   if (key === 'support') return pal.good;
   if (key === 'oppose') return pal.bad;
-  return pal.mode === 'dark' ? pal.goldHi : pal.gold;
+  return pal.neutral || (pal.mode === 'dark' ? pal.goldHi : pal.gold);
 }
 function quoteMotion(name, mode) {
   const raw = String(name == null ? '' : name).trim();
@@ -2485,9 +2460,9 @@ function drawAttitudeCapsuleWell(ctx, pal, sec, att) {
   const x = 800 - w / 2, y = cy - h / 2;
   ctx.save();
   roundRectPath(ctx, x, y, w, h, h / 2);
-  ctx.fillStyle = pal.mode === 'dark' ? 'rgba(10,16,24,.72)' : 'rgba(255,251,243,.86)';
+  ctx.fillStyle = colorWithAlpha(col, 0.09);
   ctx.fill();
-  ctx.strokeStyle = colorWithAlpha(col, 0.62); ctx.lineWidth = 1.1; ctx.stroke();
+  ctx.strokeStyle = colorWithAlpha(col, 0.58); ctx.lineWidth = 1.3; ctx.stroke();
   ctx.beginPath(); ctx.arc(x + padX + dotR, cy, dotR, 0, TAU); ctx.fillStyle = col; ctx.fill();
   ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   setFont(ctx, 700, lFont, FONT_SANS); ctx.fillStyle = pal.muted;
@@ -2516,9 +2491,9 @@ function drawCourtAttitudeStrip(ctx, pal, sec, att) {
   const x = 800 - w / 2, y = cy - h / 2;
   ctx.save();
   roundRectPath(ctx, x, y, w, h, h / 2);
-  ctx.fillStyle = pal.mode === 'dark' ? 'rgba(10,16,24,.62)' : 'rgba(255,251,243,.82)';
+  ctx.fillStyle = colorWithAlpha(col, 0.08);
   ctx.fill();
-  ctx.strokeStyle = colorWithAlpha(col, 0.5); ctx.lineWidth = 1.1; ctx.stroke();
+  ctx.strokeStyle = colorWithAlpha(col, 0.55); ctx.lineWidth = 1.3; ctx.stroke();
   ctx.textBaseline = 'middle';
   let curX = x + padX;
   ctx.beginPath(); ctx.arc(curX + dotR, cy, dotR, 0, TAU); ctx.fillStyle = col; ctx.fill();
@@ -2635,7 +2610,7 @@ function computeParliamentLayout(parties) {
 function drawRim(ctx, pal) {
   const cx = 800, baseY = 790, rOut = 560;
   ctx.save();
-  ctx.strokeStyle = pal.gold; ctx.lineWidth = 1.4; ctx.lineCap = 'butt';
+  ctx.strokeStyle = pal.line; ctx.lineWidth = 1.3; ctx.lineCap = 'butt';
   const tr = rOut + 22;
   for (let i = 0; i <= 44; i++) {
     const a = Math.PI + (i / 44) * Math.PI;
@@ -2826,17 +2801,12 @@ function drawVoteKey(ctx, pal, rightX, y) {
 function drawSeatDot(ctx, x, y, r, color, pal, opts) {
   ctx.save();
   if (opts.dim) ctx.globalAlpha = 0.22;
-  // 轻阴影
-  ctx.beginPath(); ctx.arc(x, y + r * 0.22 + 1.2, r, 0, TAU); ctx.fillStyle = 'rgba(0,0,0,.20)'; ctx.fill();
-  // 球面渐变
-  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * 1.05);
-  g.addColorStop(0, mixHex(color, '#ffffff', 0.40)); g.addColorStop(0.55, color); g.addColorStop(1, mixHex(color, '#000000', 0.30));
+  // 扁平印刷感圆点：轻微顶部提亮 + 细深色描边
+  const g = ctx.createLinearGradient(x, y - r, x, y + r);
+  g.addColorStop(0, mixHex(color, '#ffffff', 0.16)); g.addColorStop(0.55, color); g.addColorStop(1, color);
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = g; ctx.fill();
-  ctx.lineWidth = Math.max(0.8, r * 0.075);
-  ctx.strokeStyle = pal.mode === 'dark' ? 'rgba(255,255,255,.22)' : 'rgba(30,20,10,.22)';
-  ctx.stroke();
-  // 高光
-  ctx.beginPath(); ctx.arc(x - r * 0.30, y - r * 0.34, r * 0.22, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.20)'; ctx.fill();
+  ctx.lineWidth = Math.max(0.9, r * 0.085);
+  ctx.strokeStyle = 'rgba(12,12,12,.28)'; ctx.stroke();
   // 议员表决标记（支持 / 反对 / 弃权）
   if (opts.showVote && opts.vote) drawVoteSeatMark(ctx, x, y, r, opts.vote, pal);
   // 执政联盟描边
@@ -2860,8 +2830,8 @@ function drawGavelMark(ctx, cx, cy, s, color) {
 function drawSpeakerSeatMark(ctx, x, y, r, pal, dim) {
   ctx.save();
   if (dim) ctx.globalAlpha = 0.32;
-  ctx.beginPath(); ctx.arc(x, y, r + 5.2, 0, TAU); ctx.strokeStyle = pal.goldHi; ctx.lineWidth = 2.2; ctx.stroke();
-  ctx.beginPath(); ctx.arc(x, y, r + 8.8, 0, TAU); ctx.strokeStyle = colorWithAlpha(pal.goldHi, 0.42); ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, r + 5.2, 0, TAU); ctx.strokeStyle = pal.gold; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, r + 8.8, 0, TAU); ctx.strokeStyle = colorWithAlpha(pal.gold, 0.42); ctx.lineWidth = 1; ctx.stroke();
   const by = y - r - 11.8, br = 6.6;
   ctx.beginPath(); ctx.arc(x, by, br, 0, TAU); ctx.fillStyle = pal.starBg; ctx.fill();
   ctx.strokeStyle = pal.starInk; ctx.lineWidth = 1; ctx.stroke();
@@ -3062,7 +3032,7 @@ function drawCourtBench(ctx, pal, sec, chiefEnabled) {
   const x = 166, w = 1268, y = 646, h = 70;
   ctx.save();
   // 投影
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.42)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.14)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
   roundRectPath(ctx, x, y, w, h, 10); ctx.fillStyle = pal.benchBot; ctx.fill(); ctx.restore();
   // 木质长凳
   const g = ctx.createLinearGradient(0, y, 0, y + h);
@@ -3166,7 +3136,7 @@ function drawJusticeToken(ctx, t, pal, opts) {
   if (opts.dim) ctx.globalAlpha = 0.22;
   // 投影
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,.50)'; ctx.shadowBlur = Math.max(7, r * 0.45); ctx.shadowOffsetY = Math.max(2.5, r * 0.2);
+  ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = Math.max(4, r * 0.26); ctx.shadowOffsetY = Math.max(1.5, r * 0.10);
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = pal.medalB; ctx.fill();
   ctx.restore();
   // 金属外环
@@ -3301,7 +3271,7 @@ function drawPresidencyMedallion(ctx, cx, cy, r, pal, president) {
   drawLaurelArc(ctx, cx, cy, r + 20, -Math.PI * 0.32, Math.PI * 0.32, pal.gold, 9);
   // 金属外环
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+  ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fillStyle = pal.medalB; ctx.fill();
   ctx.restore();
   const rg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
@@ -3334,18 +3304,18 @@ function drawCabinetCard(ctx, pal, item, x, y, w, h, idx, showParties) {
   ctx.save();
   // 卡片底与阴影
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,.30)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
-  roundRectPath(ctx, x, y, w, h, 13); ctx.fillStyle = pal.card; ctx.fill();
+  ctx.shadowColor = 'rgba(0,0,0,.10)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+  roundRectPath(ctx, x, y, w, h, 10); ctx.fillStyle = pal.card; ctx.fill();
   ctx.restore();
-  roundRectPath(ctx, x, y, w, h, 13);
+  roundRectPath(ctx, x, y, w, h, 10);
   const cg = ctx.createLinearGradient(0, y, 0, y + h);
-  cg.addColorStop(0, colorWithAlpha(accent, pal.mode === 'dark' ? 0.09 : 0.07));
+  cg.addColorStop(0, colorWithAlpha(accent, 0.06));
   cg.addColorStop(0.48, 'rgba(0,0,0,0)');
   ctx.fillStyle = cg; ctx.fill();
   ctx.strokeStyle = pal.lineSoft; ctx.lineWidth = 1;
-  roundRectPath(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 13); ctx.stroke();
+  roundRectPath(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 10); ctx.stroke();
   // 顶部党派色饰条
-  ctx.save(); roundRectPath(ctx, x, y, w, h, 13); ctx.clip();
+  ctx.save(); roundRectPath(ctx, x, y, w, h, 10); ctx.clip();
   ctx.fillStyle = accent; ctx.fillRect(x, y, w, 4);
   ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x, y, w, 1);
   ctx.restore();
@@ -4934,8 +4904,8 @@ function boot() {
   if (document.fonts && document.fonts.load) {
     const loads = [
       '600 24px "Noto Serif SC"', '700 24px "Noto Serif SC"', '900 40px "Noto Serif SC"',
-      '400 16px "Noto Sans SC"', '500 16px "Noto Sans SC"', '600 16px "Noto Sans SC"', '700 16px "Noto Sans SC"',
-      '500 16px "Cinzel"', '600 16px "Cinzel"', '700 16px "Cinzel"'
+      '400 16px "Noto Sans SC"', '500 16px "Noto Sans SC"', '600 16px "Noto Sans SC"', '700 16px "Noto Sans SC"', '800 16px "Noto Sans SC"', '900 16px "Noto Sans SC"',
+      '600 16px "Noto Sans"', '700 16px "Noto Sans"', '800 16px "Noto Sans"', '900 16px "Noto Sans"'
     ];
     Promise.all(loads.map(f => document.fonts.load(f, '议事厅 205 ABC').catch(() => null))).then(() => {
       draw();
