@@ -645,6 +645,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline-color: #cc
 .input::placeholder { color: #8a8a8a; }
 .input:hover, .select:hover { border-color: #9e9e9e; }
 .input:focus, .select:focus { border-color: #cc0000; box-shadow: 0 0 0 3px rgba(204, 0, 0, .12); }
+.textarea { height: auto; min-height: 68px; padding: 9px 12px; line-height: 1.55; resize: vertical; font-family: inherit; }
 .select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235c5c5c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
@@ -917,6 +918,7 @@ const MAX_EYEBROW_LEN = 60;
 const MAX_SUBTITLE_LEN = 64;
 const MAX_CHIEF_LEN = 24;
 const MAX_MOTION_LEN = 40;
+const MAX_DESCRIPTION_LEN = 200;
 const MAX_SPEAKER_LEN = 32;
 const MAX_PRESIDENT_LEN = 32;
 const MAX_ROLE_LEN = 48;
@@ -1010,6 +1012,7 @@ const I18N = {
     sectionBillVote: '法案与表决', billNote: '法律类型、表决预测与党派立场',
     sectionAttitudeBill: '法案态度', sectionAttitudeCase: '案件态度', attitudeNote: '汇总各党派的公开立场',
     billName: '法案名称', caseName: '案件名称', billPh: '如 选举改革法案', casePh: '如 宪法审查案',
+    descriptionLabel: 'Description（简介）', descriptionPh: '简要介绍这个法案或案件；留空则海报不显示', descriptionAria: '法案或案件简介', descriptionBadge: '摘要',
     billTypeLabel: '法律类型', billTypeOrdinary: '普通法律（过半数）', billTypeConstitutional: '宪法性法律（2/3）',
     billTypeHintOrdinary: '普通法律：全院过半数，即 {threshold} 席赞成即可通过（共 {total} 席）。',
     billTypeHintConstitutional: '宪法性法律：全院三分之二以上，即 {threshold} 席赞成即可通过（共 {total} 席）。',
@@ -1172,6 +1175,7 @@ const I18N = {
     sectionBillVote: 'Bill & Vote', billNote: 'Law type, vote forecast, and party stances',
     sectionAttitudeBill: 'Bill Attitude', sectionAttitudeCase: 'Case Attitude', attitudeNote: 'Aggregate public positions',
     billName: 'Bill name', caseName: 'Case name', billPh: 'e.g. Electoral Reform Bill', casePh: 'e.g. Constitutional Review Case',
+    descriptionLabel: 'Description', descriptionPh: 'Briefly describe this bill or case; leave blank to hide the box on the poster', descriptionAria: 'Bill or case description', descriptionBadge: 'SUMMARY',
     billTypeLabel: 'Law type', billTypeOrdinary: 'Ordinary (Majority)', billTypeConstitutional: 'Constitutional (2/3)',
     billTypeHintOrdinary: 'Ordinary law: more than half of all seats — {threshold} yes votes to pass (out of {total}).',
     billTypeHintConstitutional: 'Constitutional law: two-thirds or more of all seats — {threshold} yes votes to pass (out of {total}).',
@@ -1308,6 +1312,7 @@ const DEFAULT_ZH = {
     title: '大国民议会',
     subtitle: '共和国最高立法机关 · 第二届会议',
     motionName: '选举改革法案',
+    description: '',
     speakerName: '格洛丽亚·托里',
     speakerPartyId: 'p-usp',
     billType: 'ordinary',
@@ -1328,6 +1333,7 @@ const DEFAULT_ZH = {
     title: '最高法院',
     subtitle: '大法官会议 · 宪法守护者',
     motionName: '宪法审查案',
+    description: '',
     chiefName: '沈砚秋',
     chiefFactionId: 'c-rule',
     thresholdMode: 'auto',
@@ -1373,6 +1379,7 @@ const DEFAULT_EN = {
     title: 'Grand National Assembly',
     subtitle: 'Supreme legislature of the Republic · Second Session',
     motionName: 'Electoral Reform Bill',
+    description: '',
     speakerName: 'Gloria Tory',
     speakerPartyId: 'p-usp',
     billType: 'ordinary',
@@ -1393,6 +1400,7 @@ const DEFAULT_EN = {
     title: 'Supreme Court',
     subtitle: 'Conference of Justices · Guardians of the Constitution',
     motionName: 'Constitutional Review Case',
+    description: '',
     chiefName: 'Shen Yanqiu',
     chiefFactionId: 'c-rule',
     thresholdMode: 'auto',
@@ -1937,7 +1945,7 @@ function normalizeSection(raw, mode) {
   }
 
   const out = {
-    eyebrow: def.eyebrow, title: def.title, subtitle: def.subtitle, motionName: def.motionName,
+    eyebrow: def.eyebrow, title: def.title, subtitle: def.subtitle, motionName: def.motionName, description: '',
     thresholdMode: 'auto', thresholdValue: def.thresholdValue,
     options: clone(def.options)
   };
@@ -1956,6 +1964,7 @@ function normalizeSection(raw, mode) {
   out.title = str(raw.title, def.title, MAX_TITLE_LEN);
   out.subtitle = str(raw.subtitle, def.subtitle, MAX_SUBTITLE_LEN);
   out.motionName = str(raw.motionName, def.motionName, MAX_MOTION_LEN);
+  out.description = str(raw.description, '', MAX_DESCRIPTION_LEN);
   if (!isCourt) out.billType = raw.billType === 'constitutional' ? 'constitutional' : 'ordinary';
   out.thresholdMode = raw.thresholdMode === 'custom' ? 'custom' : 'auto';
   out.thresholdValue = clamp(Math.round(Number(raw.thresholdValue) || 0), 0, 2000);
@@ -2196,6 +2205,46 @@ function layoutWrappedTitle(ctx, text, maxWidth, maxLines, weight, family, maxSi
     return layoutWrappedTitle(ctx, text, maxWidth, maxLines, weight, family, maxSize, minSize, false);
   }
   return best;
+}
+function descriptionText(sec) {
+  return String(sec && sec.description || '').replace(/\s+/g, ' ').trim();
+}
+function drawDescriptionBox(ctx, pal, text, opt) {
+  text = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!text) return 0;
+  const o = opt || {};
+  const x = Number.isFinite(o.x) ? o.x : 82;
+  const y = Number.isFinite(o.y) ? o.y : 212;
+  const w = Number.isFinite(o.w) ? o.w : 350;
+  const maxLines = o.maxLines || 5;
+  const maxSize = o.maxSize || 13.5;
+  const minSize = o.minSize || 10.5;
+  const label = String(o.label || '');
+  const padX = 15, padTop = 9, padBottom = 10;
+  const labelH = label ? 15 : 0;
+  const innerW = Math.max(80, w - padX * 2 - 4);
+  const wrapped = layoutWrappedTitle(ctx, text, innerW, maxLines, 500, FONT_SANS, maxSize, minSize, true);
+  const lineH = Math.round(wrapped.size * 1.55 * 10) / 10;
+  const h = Math.ceil(padTop + labelH + wrapped.lines.length * lineH + padBottom);
+  ctx.save();
+  roundRectPath(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 9);
+  ctx.fillStyle = pal.card; ctx.fill();
+  ctx.strokeStyle = pal.lineSoft; ctx.lineWidth = 1; ctx.stroke();
+  roundRectPath(ctx, x + 1.5, y + 1.5, 3.2, h - 3, 1.6);
+  ctx.fillStyle = pal.gold; ctx.fill();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  let ty = y + padTop;
+  if (label) {
+    setFont(ctx, 800, 10.5, FONT_SANS); ctx.fillStyle = pal.gold;
+    drawTracked(ctx, label, x + padX + 2, ty + 10, 1.6, 'left');
+    ty += labelH;
+  }
+  setFont(ctx, 500, wrapped.size, FONT_SANS); ctx.fillStyle = pal.ink;
+  wrapped.lines.forEach((line, i) => {
+    ctx.fillText(line, x + padX + 2, ty + wrapped.size + i * lineH);
+  });
+  ctx.restore();
+  return h;
 }
 function drawDiamond(ctx, cx, cy, r, color) {
   ctx.save(); ctx.fillStyle = color; ctx.beginPath();
@@ -3031,6 +3080,13 @@ function drawParliamentPoster(ctx, sec, pal, opts = {}) {
     motionText: motionDisplayText(sec, 'parliament'),
     motionPrefix: motionPrefixText('parliament')
   });
+  const desc = descriptionText(sec);
+  if (desc) {
+    drawDescriptionBox(ctx, pal, desc, {
+      x: 82, y: 212, w: 350, maxLines: 5, maxSize: 13.5, minSize: 10.5,
+      label: t('descriptionBadge')
+    });
+  }
   drawSpeakerPlaque(ctx, pal, sec);
   drawRim(ctx, pal);
   drawParliamentWell(ctx, pal, sec, total, threshold);
@@ -3330,7 +3386,7 @@ function drawCourtChiefLine(ctx, pal, sec, x, y, w) {
 
 function drawCourtGroups(ctx, pal, sec, opts) {
   const { total, chiefId, chiefEnabled, hoverId } = opts;
-  const X = 82, AREA_W = W - 164, AREA_TOP = 226, AREA_BOTTOM = 804;
+  const X = 82, AREA_W = W - 164, AREA_TOP = Number.isFinite(opts.areaTop) ? opts.areaTop : 226, AREA_BOTTOM = 804;
   const showAtt = !sec.options || sec.options.showAttitude !== false;
   const maxCols = total <= 15 ? Math.max(1, total) : 10;
   const cell = total <= 13 ? 60 : (total <= 24 ? 50 : 36);
@@ -3481,6 +3537,12 @@ function drawCourtPoster(ctx, sec, pal, opts = {}) {
     motionText: motionDisplayText(sec, 'court'),
     motionPrefix: motionPrefixText('court')
   });
+  const desc = descriptionText(sec);
+  const descH = desc ? drawDescriptionBox(ctx, pal, desc, {
+    x: 82, y: 214, w: W - 164, maxLines: 2, maxSize: 15, minSize: 11.5,
+    label: t('descriptionBadge')
+  }) : 0;
+  const courtAreaTop = 226 + (descH ? descH + 16 : 0);
 
   const hits = [];
   if (total > 0) {
@@ -3489,6 +3551,7 @@ function drawCourtPoster(ctx, sec, pal, opts = {}) {
     const chiefEnabled = !!(sec.options.showChief && chiefId && chiefHasSeats);
     hits.push(...drawCourtGroups(ctx, pal, sec, {
       total,
+      areaTop: courtAreaTop,
       chiefId: chiefEnabled ? chiefId : null,
       chiefEnabled,
       hoverId: opts.forExport ? null : ui.hoverParty
@@ -4454,6 +4517,10 @@ function buildInspectorHTML() {
         <label for="f-motion">${t(isCourt ? 'caseName' : 'billName')}</label>
         <input id="f-motion" class="input" data-field="motionName" type="text" maxlength="${MAX_MOTION_LEN}" value="${esc(sec.motionName)}" placeholder="${esc(t(isCourt ? 'casePh' : 'billPh'))}">
       </div>
+      <div class="field">
+        <label for="f-description">${t('descriptionLabel')}</label>
+        <textarea id="f-description" class="input textarea" data-field="description" rows="3" maxlength="${MAX_DESCRIPTION_LEN}" placeholder="${esc(t('descriptionPh'))}" aria-label="${esc(t('descriptionAria'))}">${esc(sec.description || '')}</textarea>
+      </div>
       ${isCourt ? '' : `<div class="field">
         <label>${t('billTypeLabel')}</label>
         <div class="seg billtype-seg" role="group" aria-label="${esc(t('billTypeLabel'))}">
@@ -4796,8 +4863,9 @@ inspectorEl.addEventListener('input', (e) => {
     save();
     return;
   }
-  if (field === 'eyebrow' || field === 'title' || field === 'subtitle' || field === 'chiefName' || field === 'motionName' || field === 'term' || field === 'motto') {
+  if (field === 'eyebrow' || field === 'title' || field === 'subtitle' || field === 'chiefName' || field === 'motionName' || field === 'description' || field === 'term' || field === 'motto') {
     if ((field === 'term' || field === 'motto') && mode !== 'presidency') return;
+    if (field === 'description' && mode === 'presidency') return;
     recordHistory('field:' + field);
     sec[field] = el.value;
     draw();
