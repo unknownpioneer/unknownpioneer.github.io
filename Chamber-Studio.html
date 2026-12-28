@@ -291,6 +291,10 @@ input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-i
 .share { flex: none; min-width: 42px; text-align: right; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .flex-spacer { flex: 1; min-width: 0; }
 .tag-input { flex: 1; min-width: 0; height: 30px !important; padding: 0 9px !important; border-radius: 9px !important; font-size: 12px !important; }
+.tag-select { flex: 1; min-width: 0; height: 30px !important; padding: 0 27px 0 9px !important; border-radius: 9px !important; font-size: 12px !important; background-position: right 8px center !important; }
+.swatch.is-linked { cursor: default; }
+.swatch.is-linked input { cursor: default; }
+.swatch.is-linked:hover .swatch-face { transform: none; }
 .coal-btn {
   display: inline-flex; align-items: center; gap: 5px; flex: none;
   height: 30px; padding: 0 9px; border-radius: 9px;
@@ -835,11 +839,15 @@ const I18N = {
     totalCaptionCabinet: 'OFFICIALS · 政府成员', pillTerm: '任期 {term}', pillNoTerm: '未填写任期', mottoPrefix: '执政纲领',
     sectionPresident: '总统', presidentNote: '国家元首与政府首脑',
     presidentNameLabel: '姓名', presidentNamePh: '如 安顿·雷恩',
-    presidentPartyLabel: '党派 / 党籍', presidentPartyPh: '如 联合索德兰党（USP）',
+    presidentPartyLabel: '所属政党', presidentPartyPh: '如 联合索德兰党（USP）',
+    cabinetPartyLabel: '所属政党',
+    partyNone: '无党籍 / 未关联',
+    partySourceHint: '选项来自 Parliament 中已有的政党；选择后会自动使用该政党的颜色。',
+    partyColorLocked: '颜色跟随所属政党（可在 Parliament 中修改）',
     presidentColorLabel: '党派代表色', presidentNoteLabel: '头衔 / 备注', presidentNotePh: '如 第四任总统 · 1957 年就职',
     presidentTitle: '共和国总统', presidentUnset: '未指定总统',
     sectionCabinet: '内阁成员', cabinetNote: '总统任命的内阁与高级官员', totalCountCabinet: '合计 {n} 位',
-    helpCabinet: '用 ↑ ↓ 调整内阁卡片顺序；每张卡片显示职位、姓名与党籍，颜色用于顶部饰条和首字母徽章。最多可添加 12 位成员。',
+    helpCabinet: '用 ↑ ↓ 调整内阁卡片顺序；每张卡片显示职位、姓名与党籍。党籍从 Parliament 已有政党中选择，颜色自动跟随。最多可添加 12 位成员。',
     emptyCabinet: '还没有内阁成员，点击下方按钮开始添加。', addCabinet: '添加内阁成员', unnamedCabinet: '未命名成员',
     newCabinetRole: '内阁成员', newCabinetName: '姓名待定',
     cabinetRolePh: '职位，如 内政部长', cabinetPartyPh: '党籍，如 联合索德兰党（USP）',
@@ -967,11 +975,15 @@ const I18N = {
     totalCaptionCabinet: 'OFFICIALS · ADMINISTRATION', pillTerm: 'Term {term}', pillNoTerm: 'Term not set', mottoPrefix: 'MANDATE',
     sectionPresident: 'President', presidentNote: 'Head of state and government',
     presidentNameLabel: 'Name', presidentNamePh: 'e.g. Anton Rayne',
-    presidentPartyLabel: 'Party / Affiliation', presidentPartyPh: 'e.g. United Sordland Party (USP)',
+    presidentPartyLabel: 'Party', presidentPartyPh: 'e.g. United Sordland Party (USP)',
+    cabinetPartyLabel: 'Party',
+    partyNone: 'No party / Unaffiliated',
+    partySourceHint: 'Options come from the parties defined in Parliament; selecting one applies its color automatically.',
+    partyColorLocked: 'Color follows the party (edit it in Parliament)',
     presidentColorLabel: 'Party color', presidentNoteLabel: 'Title / Note', presidentNotePh: 'e.g. Fourth President · Took office 1957',
     presidentTitle: 'PRESIDENT OF THE REPUBLIC', presidentUnset: 'President not set',
     sectionCabinet: 'Cabinet', cabinetNote: 'Ministers and senior officials appointed by the President', totalCountCabinet: 'Total {n} members',
-    helpCabinet: 'Use ↑ ↓ to reorder cabinet cards; each card shows portfolio, name, and party. Color drives the top rule and monogram ring. Up to 12 members.',
+    helpCabinet: 'Use ↑ ↓ to reorder cabinet cards; each card shows portfolio, name, and party. Party is chosen from existing Parliament parties and its color follows automatically. Up to 12 members.',
     emptyCabinet: 'No cabinet members yet. Use the button below to add one.', addCabinet: 'Add cabinet member', unnamedCabinet: 'Unnamed member',
     newCabinetRole: 'Cabinet Member', newCabinetName: 'Name TBD',
     cabinetRolePh: 'Portfolio, e.g. Minister of Interior', cabinetPartyPh: 'Party, e.g. United Sordland Party (USP)',
@@ -1034,22 +1046,22 @@ const DEFAULT_ZH = {
     motto: '一个新索德兰：重建、改革与团结',
     president: {
       name: '安顿·雷恩',
-      party: '联合索德兰党（USP）',
+      partyId: 'p-usp',
       color: '#c9a14a',
       note: '第四任总统 · 1957 年 12 月就职'
     },
     options: { showParties: true },
     cabinet: [
-      { id: 'm-vp', role: '副总统', name: '彼得·维克特恩', party: '联合索德兰党', color: '#c9a14a' },
-      { id: 'm-econ', role: '经济、商业与能源部长', name: '西蒙·霍尔', party: '联合索德兰党', color: '#c9a14a' },
-      { id: 'm-agri', role: '农业与农村发展部长', name: '古斯·曼格', party: '联合索德兰党', color: '#c9a14a' },
-      { id: 'm-strate', role: '首席战略顾问', name: '卢西安·加拉德', party: '联合索德兰党', color: '#c9a14a' },
-      { id: 'm-int', role: '内政部长', name: '莉利亚斯·格拉夫', party: '联合索德兰党', color: '#c9a14a' },
-      { id: 'm-for', role: '外交与贸易部长', name: '戴维德·维西', party: '联合索德兰党', color: '#c9a14a' },
-      { id: 'm-def', role: '国防与安全部长', name: '约瑟夫·兰塞亚', party: '联合索德兰党', color: '#c9a14a' },
-      { id: 'm-edu', role: '教育、技术与研究部长', name: '西亚拉·瓦尔达', party: '联合索德兰党', color: '#c9a14a' },
-      { id: 'm-health', role: '卫生、社会事务与劳动部长', name: '帕斯卡尔·贝尼沃尔', party: '联合索德兰党', color: '#c9a14a' },
-      { id: 'm-justice', role: '司法与法律部长', name: '尼亚·莫尔格纳', party: '联合索德兰党', color: '#c9a14a' }
+      { id: 'm-vp', role: '副总统', name: '彼得·维克特恩', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-econ', role: '经济、商业与能源部长', name: '西蒙·霍尔', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-agri', role: '农业与农村发展部长', name: '古斯·曼格', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-strate', role: '首席战略顾问', name: '卢西安·加拉德', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-int', role: '内政部长', name: '莉利亚斯·格拉夫', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-for', role: '外交与贸易部长', name: '戴维德·维西', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-def', role: '国防与安全部长', name: '约瑟夫·兰塞亚', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-edu', role: '教育、技术与研究部长', name: '西亚拉·瓦尔达', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-health', role: '卫生、社会事务与劳动部长', name: '帕斯卡尔·贝尼沃尔', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-justice', role: '司法与法律部长', name: '尼亚·莫尔格纳', partyId: 'p-usp', color: '#c9a14a' }
     ]
   }
 };
@@ -1099,22 +1111,22 @@ const DEFAULT_EN = {
     motto: 'A New Sordland: Renewal, Reform and Unity',
     president: {
       name: 'Anton Rayne',
-      party: 'United Sordland Party (USP)',
+      partyId: 'p-usp',
       color: '#c9a14a',
       note: 'Fourth President · Took office December 1957'
     },
     options: { showParties: true },
     cabinet: [
-      { id: 'm-vp', role: 'Vice President', name: 'Petr Vectern', party: 'United Sordland Party', color: '#c9a14a' },
-      { id: 'm-econ', role: 'Minister of Economy, Commerce and Energy', name: 'Symon Holl', party: 'United Sordland Party', color: '#c9a14a' },
-      { id: 'm-agri', role: 'Minister of Agriculture and Rural Development', name: 'Gus Manger', party: 'United Sordland Party', color: '#c9a14a' },
-      { id: 'm-strate', role: 'Chief Strategist', name: 'Lucian Galade', party: 'United Sordland Party', color: '#c9a14a' },
-      { id: 'm-int', role: 'Minister of Interior', name: 'Lileas Graf', party: 'United Sordland Party', color: '#c9a14a' },
-      { id: 'm-for', role: 'Minister of Foreign Affairs and Trade', name: 'Deivid Wisci', party: 'United Sordland Party', color: '#c9a14a' },
-      { id: 'm-def', role: 'Minister of Defence and Security', name: 'Iosef Lancea', party: 'United Sordland Party', color: '#c9a14a' },
-      { id: 'm-edu', role: 'Minister of Education, Technology & Research', name: 'Ciara Walda', party: 'United Sordland Party', color: '#c9a14a' },
-      { id: 'm-health', role: 'Minister of Health, Social Affairs and Labour', name: 'Paskal Beniwoll', party: 'United Sordland Party', color: '#c9a14a' },
-      { id: 'm-justice', role: 'Minister of Justice and Law', name: 'Nia Morgna', party: 'United Sordland Party', color: '#c9a14a' }
+      { id: 'm-vp', role: 'Vice President', name: 'Petr Vectern', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-econ', role: 'Minister of Economy, Commerce and Energy', name: 'Symon Holl', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-agri', role: 'Minister of Agriculture and Rural Development', name: 'Gus Manger', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-strate', role: 'Chief Strategist', name: 'Lucian Galade', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-int', role: 'Minister of Interior', name: 'Lileas Graf', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-for', role: 'Minister of Foreign Affairs and Trade', name: 'Deivid Wisci', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-def', role: 'Minister of Defence and Security', name: 'Iosef Lancea', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-edu', role: 'Minister of Education, Technology & Research', name: 'Ciara Walda', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-health', role: 'Minister of Health, Social Affairs and Labour', name: 'Paskal Beniwoll', partyId: 'p-usp', color: '#c9a14a' },
+      { id: 'm-justice', role: 'Minister of Justice and Law', name: 'Nia Morgna', partyId: 'p-usp', color: '#c9a14a' }
     ]
   }
 };
@@ -1311,6 +1323,76 @@ function getList(sec, mode = ui.mode) {
   if (mode === 'presidency') return sec.cabinet || [];
   return sec.parties || [];
 }
+function parliamentParties() {
+  return (data && data.parliament && Array.isArray(data.parliament.parties)) ? data.parliament.parties : [];
+}
+function findPartyById(id) {
+  if (!id) return null;
+  return parliamentParties().find(p => p.id === id) || null;
+}
+function partyPlainName(p) {
+  if (!p) return '';
+  return String(p.name || '').trim() || String(p.short || '').trim();
+}
+function partyOptionLabel(p) {
+  if (!p) return '';
+  const name = String(p.name || '').trim();
+  const short = String(p.short || '').trim();
+  if (name && short && name !== short) return currentLang === 'zh' ? `${name}（${short}）` : `${name} (${short})`;
+  return name || short;
+}
+function resolvePresidentParty(item) {
+  const linked = item ? findPartyById(item.partyId) : null;
+  if (linked) {
+    return { id: linked.id, name: partyPlainName(linked), full: partyOptionLabel(linked), color: sanitizeColor(linked.color, '#c9a14a') };
+  }
+  const fallback = item && item.party ? String(item.party) : '';
+  return { id: '', name: fallback, full: fallback, color: sanitizeColor(item && item.color, '#c9a14a') };
+}
+function presPartyOptionsHTML(selectedId) {
+  const ps = parliamentParties();
+  if (selectedId && !ps.some(p => p.id === selectedId)) selectedId = '';
+  const opts = [`<option value="">${esc(t('partyNone'))}</option>`];
+  for (const p of ps) {
+    const label = partyOptionLabel(p) || p.id;
+    opts.push(`<option value="${esc(p.id)}"${p.id === selectedId ? ' selected' : ''}>${esc(label)}</option>`);
+  }
+  return opts.join('');
+}
+function inferPartyId(text, parties) {
+  const s = String(text || '').trim().toLowerCase();
+  if (!s) return '';
+  let best = '', bestScore = 0;
+  for (const p of parties || []) {
+    const name = String(p.name || '').trim().toLowerCase();
+    const short = String(p.short || '').trim().toLowerCase();
+    for (const [k, weight] of [[name, 2], [short, 1]]) {
+      if (!k) continue;
+      let score = 0;
+      if (s === k) score = 10000 + k.length;
+      else if (k.length >= 2 && s.includes(k)) score = k.length * 10 + weight;
+      if (score > bestScore) { bestScore = score; best = p.id; }
+    }
+  }
+  return best;
+}
+function linkPresidencyParties(d) {
+  const parties = (d && d.parliament && Array.isArray(d.parliament.parties)) ? d.parliament.parties : [];
+  const resolve = (obj) => {
+    if (!obj || typeof obj !== 'object') return;
+    let pid = typeof obj.partyId === 'string' ? obj.partyId : '';
+    if (pid && !parties.some(p => p.id === pid)) pid = '';
+    if (!pid && obj._legacyParty) pid = inferPartyId(obj._legacyParty, parties);
+    obj.partyId = pid;
+    delete obj._legacyParty;
+    delete obj.party;
+  };
+  if (d && d.presidency) {
+    resolve(d.presidency.president);
+    (d.presidency.cabinet || []).forEach(resolve);
+  }
+  return d;
+}
 function effectiveSpeakerPartyId(sec) {
   const ps = (sec && sec.parties) || [];
   if (sec && sec.speakerPartyId && ps.some(p => p.id === sec.speakerPartyId)) return sec.speakerPartyId;
@@ -1420,7 +1502,8 @@ function normalizeSection(raw, mode) {
     const rp = (raw.president && typeof raw.president === 'object') ? raw.president : {};
     out.president = {
       name: str(rp.name, def.president.name, MAX_PRESIDENT_LEN),
-      party: str(rp.party, def.president.party, MAX_SUBTITLE_LEN),
+      partyId: typeof rp.partyId === 'string' ? rp.partyId.slice(0, 64) : (typeof rp.party === 'undefined' ? def.president.partyId : ''),
+      _legacyParty: typeof rp.party === 'string' ? rp.party.slice(0, MAX_SUBTITLE_LEN) : '',
       color: sanitizeColor(rp.color, def.president.color),
       note: str(rp.note, def.president.note, MAX_SUBTITLE_LEN)
     };
@@ -1436,7 +1519,8 @@ function normalizeSection(raw, mode) {
         id,
         role: str(m.role, t('newCabinetRole'), MAX_ROLE_LEN),
         name: str(m.name, t('newCabinetName'), MAX_PRESIDENT_LEN),
-        party: str(m.party, '', MAX_SUBTITLE_LEN),
+        partyId: typeof m.partyId === 'string' ? m.partyId.slice(0, 64) : '',
+        _legacyParty: typeof m.party === 'string' ? m.party.slice(0, MAX_SUBTITLE_LEN) : '',
         color: sanitizeColor(m.color, fallbackColor)
       };
     });
@@ -1527,11 +1611,11 @@ function normalizeSection(raw, mode) {
 }
 function normalizeData(raw) {
   const out = defaultData();
-  if (!raw || typeof raw !== 'object') return out;
+  if (!raw || typeof raw !== 'object') return linkPresidencyParties(out);
   if (raw.parliament && typeof raw.parliament === 'object') out.parliament = normalizeSection(raw.parliament, 'parliament');
   if (raw.court && typeof raw.court === 'object') out.court = normalizeSection(raw.court, 'court');
   if (raw.presidency && typeof raw.presidency === 'object') out.presidency = normalizeSection(raw.presidency, 'presidency');
-  return out;
+  return linkPresidencyParties(out);
 }
 
 /* ============================================================
@@ -2845,7 +2929,8 @@ function drawPresidencyMedallion(ctx, cx, cy, r, pal, president) {
 }
 
 function drawCabinetCard(ctx, pal, item, x, y, w, h, idx, showParties) {
-  const accent = showParties ? sanitizeColor(item.color, pal.gold) : pal.gold;
+  const partyInfo = resolvePresidentParty(item);
+  const accent = showParties ? partyInfo.color : pal.gold;
   ctx.save();
   // 卡片底与阴影
   ctx.save();
@@ -2915,7 +3000,7 @@ function drawCabinetCard(ctx, pal, item, x, y, w, h, idx, showParties) {
   });
 
   // 党籍
-  const partyText = String(item.party || '').trim();
+  const partyText = partyInfo.name;
   if (showParties && partyText) {
     const py = y + h - 21;
     ctx.beginPath(); ctx.arc(x + 20.6, py - 4.2, 3.4, 0, TAU); ctx.fillStyle = accent; ctx.fill();
@@ -2944,7 +3029,8 @@ function drawPresidencyPoster(ctx, sec, pal, opts = {}) {
 
   // 总统主视觉
   const pres = sec.president || {};
-  const presColor = sanitizeColor(pres.color, '#c9a14a');
+  const presParty = resolvePresidentParty(pres);
+  const presColor = presParty.color;
   const presNameRaw = String(pres.name || '').trim();
   drawPresidencyMedallion(ctx, 176, 386, 72, pal, { name: presNameRaw, color: presColor });
   const hx = 294;
@@ -2959,7 +3045,7 @@ function drawPresidencyPoster(ctx, sec, pal, opts = {}) {
   ctx.fillText(presName, hx, 392);
 
   let underY = 442;
-  const partyText = String(pres.party || '').trim();
+  const partyText = presParty.full;
   if (showParties && partyText) {
     let ps = 15;
     setFont(ctx, 600, ps, FONT_SANS);
@@ -3463,23 +3549,33 @@ function cabinetRowHTML(item, idx, list) {
     + `<button type="button" class="mini-btn" data-action="move-up" data-id="${item.id}" ${upDisabled} aria-label="${esc(t('moveUp'))}" title="${esc(t('moveUp'))}"><svg class="ic"><use href="#i-up"/></svg></button>`
     + `<button type="button" class="mini-btn" data-action="move-down" data-id="${item.id}" ${downDisabled} aria-label="${esc(t('moveDown'))}" title="${esc(t('moveDown'))}"><svg class="ic"><use href="#i-down"/></svg></button>`
     + `</div>`;
-  const swatch = `<label class="swatch" title="${esc(t('changeColor'))}"><span class="swatch-face" style="background:${item.color}"></span><input type="color" data-field="color" value="${item.color}" aria-label="${esc(t('changeColor'))}"></label>`;
+  const partyInfo = resolvePresidentParty(item);
+  const linked = !!partyInfo.id;
+  const swatchColor = linked ? partyInfo.color : sanitizeColor(item.color, '#c9a14a');
+  const swatchTitle = linked ? t('partyColorLocked') : t('changeColor');
+  const swatch = `<label class="swatch${linked ? ' is-linked' : ''}" title="${esc(swatchTitle)}"><span class="swatch-face" style="background:${swatchColor}"></span><input type="color" data-field="color" value="${swatchColor}" aria-label="${esc(swatchTitle)}" ${linked ? 'disabled' : ''}></label>`;
   const del = `<button type="button" class="icon-btn mini danger" data-action="delete" data-id="${item.id}" aria-label="${esc(t('delete'))}" title="${esc(t('delete'))}"><svg class="ic"><use href="#i-trash"/></svg></button>`;
   return `<div class="party-row" data-row-id="${item.id}">`
     + `<div class="row-main">${reorder}${swatch}`
     + `<input class="input name-input" data-field="name" type="text" maxlength="${MAX_PRESIDENT_LEN}" value="${esc(item.name)}" placeholder="${esc(t('newCabinetName'))}" aria-label="${esc(t('presidentNameLabel'))}">${del}</div>`
     + `<div class="row-meta"><input class="input tag-input" data-field="role" type="text" maxlength="${MAX_ROLE_LEN}" value="${esc(item.role || '')}" placeholder="${esc(t('cabinetRolePh'))}" aria-label="${esc(t('cabinetRolePh'))}"></div>`
-    + `<div class="row-meta"><input class="input tag-input" data-field="party" type="text" maxlength="${MAX_SUBTITLE_LEN}" value="${esc(item.party || '')}" placeholder="${esc(t('cabinetPartyPh'))}" aria-label="${esc(t('cabinetPartyPh'))}"></div>`
+    + `<div class="row-meta"><select class="select tag-select" data-field="partyId" aria-label="${esc(t('cabinetPartyLabel'))}">${presPartyOptionsHTML(item.partyId)}</select></div>`
     + `</div>`;
 }
 
 function buildPresidencyInspectorHTML() {
   const sec = data.presidency;
   const list = sec.cabinet || [];
+  const pruneLink = (obj) => { if (obj && obj.partyId && !findPartyById(obj.partyId)) obj.partyId = ''; };
+  pruneLink(sec.president);
+  list.forEach(pruneLink);
   const presets = presetsFor('presidency');
   const presetOptions = presets.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join('');
   const pres = sec.president || {};
-  const presColor = sanitizeColor(pres.color, '#c9a14a');
+  const presInfo = resolvePresidentParty(pres);
+  const presLinked = !!presInfo.id;
+  const presColor = presInfo.color;
+  const presSwatchTitle = presLinked ? t('partyColorLocked') : t('presidentColorLabel');
   const countText = t('totalCountCabinet', { n: `<span id="cabinetTotal">${list.length}</span>` });
   return `<div class="inspector-head">
     <div>
@@ -3530,9 +3626,10 @@ function buildPresidencyInspectorHTML() {
         </div>
         <div class="field">
           <label for="f-pres-party">${t('presidentPartyLabel')}</label>
-          <input id="f-pres-party" class="input" data-field="presidentParty" type="text" maxlength="${MAX_SUBTITLE_LEN}" value="${esc(pres.party || '')}" placeholder="${esc(t('presidentPartyPh'))}">
+          <select id="f-pres-party" class="select" data-field="presidentPartyId" aria-label="${esc(t('presidentPartyLabel'))}">${presPartyOptionsHTML(pres.partyId)}</select>
         </div>
       </div>
+      <p class="hint" style="margin-top:8px;">${t('partySourceHint')}</p>
       <div class="field-grid two">
         <div class="field">
           <label for="f-pres-note">${t('presidentNoteLabel')}</label>
@@ -3540,7 +3637,7 @@ function buildPresidencyInspectorHTML() {
         </div>
         <div class="field">
           <label>${t('presidentColorLabel')}</label>
-          <label class="swatch" title="${esc(t('presidentColorLabel'))}"><span class="swatch-face" id="presidentSwatchFace" style="background:${presColor}"></span><input type="color" data-field="presidentColor" value="${presColor}" aria-label="${esc(t('presidentColorLabel'))}"></label>
+          <label class="swatch${presLinked ? ' is-linked' : ''}" title="${esc(presSwatchTitle)}"><span class="swatch-face" id="presidentSwatchFace" style="background:${presColor}"></span><input type="color" data-field="presidentColor" value="${presColor}" aria-label="${esc(presSwatchTitle)}" ${presLinked ? 'disabled' : ''}></label>
         </div>
       </div>
     </section>
@@ -3818,7 +3915,7 @@ inspectorEl.addEventListener('click', (e) => {
     if (mode === 'presidency') {
       const id = uid('m');
       const color = nextColor(list);
-      list.push({ id, role: t('newCabinetRole'), name: t('newCabinetName'), party: '', color });
+      list.push({ id, role: t('newCabinetRole'), name: t('newCabinetName'), partyId: '', color });
       ui.focus = { id, field: 'name' };
       renderInspector();
       save();
@@ -3841,6 +3938,11 @@ inspectorEl.addEventListener('click', (e) => {
     const removed = list.splice(idx, 1)[0];
     if (mode === 'court' && sec.chiefFactionId === id) sec.chiefFactionId = effectiveChiefId(sec);
     if (mode === 'parliament' && sec.speakerPartyId === id) sec.speakerPartyId = '';
+    if (mode === 'parliament') {
+      const clearLink = (obj) => { if (obj && obj.partyId === id) obj.partyId = ''; };
+      clearLink(data.presidency.president);
+      (data.presidency.cabinet || []).forEach(clearLink);
+    }
     if (ui.hoverParty === id) ui.hoverParty = null;
     renderInspector();
     save();
@@ -3975,9 +4077,9 @@ inspectorEl.addEventListener('input', (e) => {
     save();
     return;
   }
-  if (mode === 'presidency' && (field === 'presidentName' || field === 'presidentParty' || field === 'presidentNote')) {
+  if (mode === 'presidency' && (field === 'presidentName' || field === 'presidentNote')) {
     recordHistory('field:' + field);
-    const key = field === 'presidentName' ? 'name' : field === 'presidentParty' ? 'party' : 'note';
+    const key = field === 'presidentName' ? 'name' : 'note';
     sec.president[key] = el.value;
     draw();
     syncDerivedUI();
@@ -4012,10 +4114,6 @@ inspectorEl.addEventListener('input', (e) => {
     } else if (field === 'role') {
       recordHistory('role:' + id);
       item.role = el.value;
-      draw(); save();
-    } else if (field === 'party') {
-      recordHistory('party:' + id);
-      item.party = el.value;
       draw(); save();
     }
     return;
@@ -4099,8 +4197,31 @@ inspectorEl.addEventListener('change', (e) => {
     save();
     return;
   }
+  if (field === 'presidentPartyId') {
+    if (mode !== 'presidency') return;
+    recordHistory('presidentParty');
+    sec.president.partyId = findPartyById(el.value) ? el.value : '';
+    renderInspector();
+    save();
+    return;
+  }
+  if (field === 'partyId') {
+    if (mode !== 'presidency') return;
+    const row = el.closest('[data-row-id]');
+    if (!row) return;
+    const id = row.dataset.rowId;
+    const list = getList(sec, mode);
+    const item = list.find(x => x.id === id);
+    if (!item) return;
+    recordHistory('party:' + id);
+    item.partyId = findPartyById(el.value) ? el.value : '';
+    renderInspector();
+    save();
+    return;
+  }
   if (field === 'presidentColor') {
     if (mode !== 'presidency') return;
+    if (sec.president.partyId && findPartyById(sec.president.partyId)) return;
     recordHistory('presidentColor');
     sec.president.color = sanitizeColor(el.value, sec.president.color);
     const face = $('#presidentSwatchFace');
@@ -4116,6 +4237,7 @@ inspectorEl.addEventListener('change', (e) => {
     const list = getList(sec, mode);
     const item = list.find(x => x.id === id);
     if (!item) return;
+    if (item.partyId && findPartyById(item.partyId)) return;
     recordHistory('color:' + id);
     item.color = sanitizeColor(el.value, item.color);
     const face = row.querySelector('.swatch-face');
