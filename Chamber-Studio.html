@@ -799,8 +799,9 @@ const I18N = {
     optShowChief: '首席大法官标记', optShowChiefDesc: '显示首席大法官的星标、徽章描边与姓名铭牌',
     optShowCoalition: '高亮执政联盟', optShowCoalitionDesc: '为执政联盟席位描边，并在图例中标记星标',
     optShowAttitude: '显示态度与立场', optShowAttitudeDesc: '在海报上展示总体态度，并在图例中标注各党派 / 派系对法案或案件的立场',
-    optShowMpVotes: '显示议员表决标记', optShowMpVotesDesc: '在每位议员席位内标注：✓ 支持、✕ 反对、— 弃权，并在海报右上角显示图例',
-    voteAbstain: '弃权',
+    optShowMpVotes: '显示议员表决标记', optShowMpVotesDesc: '在每位议员席位内标注：✓ 赞成、✕ 反对、— 弃权，并在海报右上角显示图例',
+    voteSupport: '赞成', voteOppose: '反对', voteAbstain: '弃权',
+    voteKeyTitle: '议员表决',
     optShowSeats: '图例显示席位数字', optShowSeatsDesc: '关闭后图例只保留名称、百分比与份额条',
     optShowPercent: '图例显示百分比', optShowPercentDesc: '根据当前总席位自动计算并保留一位小数',
     footerNote: '修改会自动保存在当前浏览器中。需要备份、迁移或分享方案时，请使用顶部的「导出 JSON」。',
@@ -853,12 +854,13 @@ const I18N = {
     exportFail: '生成失败，请重试',
     unnamedTitle: '未命名', totalCaptionParl: 'TOTAL SEATS · 议席总数', totalCaptionCourt: 'JUSTICES · 大法官',
     pillMajority: '过半门槛 {n} 席', pillThreshold: '通过门槛 {n} 席', pillRuling: '裁决门槛 {n} 票',
-    pillOrdinary: '普通法律 · 过半数 {n} 席', pillConstitutional: '宪法性法律 · 2/3 门槛 {n} 席',
+    pillOrdinary: '普通法律 · 通过需 {n} 席', pillConstitutional: '宪法性法律 · 通过需 {n} 席（2/3）',
     pillAwaitSeats: '等待配置席位', pillAwaitJustices: '等待配置大法官',
     legendEmpty: '暂无数据 · 在右侧添加并配置', coalitionLabel: '执政联盟',
     motionPrefixParl: '当前法案', motionPrefixCourt: '当前案件', motionUnnamed: '未命名',
     attitudeShortParl: '法案总体态度', attitudeShortCourt: '案件总体态度',
     wellYesLabel: '预计赞成票', wellVotePass: '达到门槛 · 预计通过 +{diff}', wellVoteFail: '未达门槛 · 尚差 {diff} 席',
+    wellThreshold: '通过门槛 {n} 席', wellOver: '超出 {diff} 席', wellShort: '还差 {diff} 席',
     wellMajorityAuto: '已过半 · 优势 +{diff}', wellMetCustom: '已达门槛 · 优势 +{diff}',
     wellShortAuto: '未过半 · 还差 {diff} 席', wellShortCustom: '未达门槛 · 还差 {diff} 席', wellAllSeats: '全院席位',
     emptyParlTitle: '尚未分配席位', emptyParlSub: '请在右侧为政党设置席位数',
@@ -956,8 +958,9 @@ const I18N = {
     optShowChief: 'Chief Justice marker', optShowChiefDesc: 'Show the Chief’s star badge, halo ring, and nameplate',
     optShowCoalition: 'Highlight governing coalition', optShowCoalitionDesc: 'Outline coalition seats and star them in the legend',
     optShowAttitude: 'Show attitudes & stances', optShowAttitudeDesc: 'Show the overall attitude on the poster and each party / faction stance in the legend',
-    optShowMpVotes: 'Show MP vote markers', optShowMpVotesDesc: 'Mark each seat with its vote — ✓ support, ✕ oppose, — abstain — with a key at the top right of the poster',
-    voteAbstain: 'Abstain',
+    optShowMpVotes: 'Show MP vote markers', optShowMpVotesDesc: 'Mark each seat with its vote — ✓ yes, ✕ no, — abstain — with a key at the top right of the poster',
+    voteSupport: 'Yes', voteOppose: 'No', voteAbstain: 'Abstain',
+    voteKeyTitle: 'MP vote',
     optShowSeats: 'Show seat counts in legend', optShowSeatsDesc: 'When off, cards keep only the name, percentage, and share bar',
     optShowPercent: 'Show percentages in legend', optShowPercentDesc: 'Auto-calculated from total seats, to one decimal place',
     footerNote: 'Changes are saved automatically in this browser. Use “Export JSON” in the top bar to back up, migrate, or share a project.',
@@ -1010,12 +1013,13 @@ const I18N = {
     exportFail: 'Render failed. Please retry.',
     unnamedTitle: 'Untitled', totalCaptionParl: 'TOTAL SEATS · PARLIAMENT', totalCaptionCourt: 'JUSTICES · SUPREME COURT',
     pillMajority: 'Majority {n} seats', pillThreshold: 'Threshold {n} seats', pillRuling: 'Ruling threshold {n} votes',
-    pillOrdinary: 'Ordinary law · Majority {n} seats', pillConstitutional: 'Constitutional law · 2/3 threshold {n} seats',
+    pillOrdinary: 'Ordinary law · {n} seats to pass', pillConstitutional: 'Constitutional law · {n} seats to pass (2/3)',
     pillAwaitSeats: 'Awaiting seats', pillAwaitJustices: 'Awaiting justices',
     legendEmpty: 'No data yet · Add and configure on the right', coalitionLabel: 'Governing coalition',
     motionPrefixParl: 'BILL', motionPrefixCourt: 'CASE', motionUnnamed: 'Untitled',
     attitudeShortParl: 'Bill attitude', attitudeShortCourt: 'Case attitude',
     wellYesLabel: 'Projected YES', wellVotePass: 'Threshold met · Passes +{diff}', wellVoteFail: 'Below threshold · {diff} short',
+    wellThreshold: 'Pass threshold {n}', wellOver: '{diff} above', wellShort: '{diff} short',
     wellMajorityAuto: 'Majority · +{diff}', wellMetCustom: 'Threshold met · +{diff}',
     wellShortAuto: 'Short · {diff} seats to go', wellShortCustom: 'Below threshold · {diff} short', wellAllSeats: 'All seats',
     emptyParlTitle: 'No seats assigned yet', emptyParlSub: 'Assign seat counts to parties on the right',
@@ -2276,7 +2280,7 @@ function drawAttitudeCapsuleWell(ctx, pal, sec, att) {
   const label = attitudeShortLabel('parliament');
   const verdict = t(att.key);
   const col = stanceColor(pal, att.key);
-  const maxW = 300, h = 30, cy = 655;
+  const maxW = 300, h = 30, cy = 646;
   const padX = 13, dotR = 3.8, gapAfterDot = 7, gap = 10;
   const vFont = 15, lFont = 13;
   setFont(ctx, 800, vFont, FONT_SANS);
@@ -2490,59 +2494,74 @@ function drawParliamentWell(ctx, pal, sec, total, threshold) {
   ctx.save();
   if (showAtt) drawAttitudeCapsuleWell(ctx, pal, sec, att);
 
-  const yLabel = showAtt ? 697 : 692;
-  const yNum = showAtt ? 759 : 754;
-  const yStatus = showAtt ? 782 : 778;
-  const label = t('wellYesLabel');
-  const spacing = currentLang === 'en' ? 2.2 : 4.2;
-  let lSize = 14.5;
-  setFont(ctx, 600, lSize, FONT_SANS);
-  while (measureTracked(ctx, label, spacing) > 270 && lSize > 11) {
-    lSize -= 0.5; setFont(ctx, 600, lSize, FONT_SANS);
+  // 三栏票数：赞成 / 弃权 / 反对，与席位标记颜色一一对应
+  const yLabel = 690;
+  const yNum = 739;
+  const yRule = 775;
+  const cols = [
+    { key: 'support', value: vote.yes },
+    { key: 'abstain', value: vote.abstain },
+    { key: 'oppose', value: vote.no }
+  ];
+  const xs = [cx - 104, cx, cx + 104];
+  ctx.strokeStyle = pal.lineSoft; ctx.lineWidth = 1;
+  for (const dx of [-52, 52]) {
+    ctx.beginPath(); ctx.moveTo(cx + dx, yLabel - 24); ctx.lineTo(cx + dx, yNum - 2); ctx.stroke();
   }
-  const lw = measureTracked(ctx, label, spacing);
-  ctx.fillStyle = pal.muted;
-  drawTracked(ctx, label, cx, yLabel, spacing, 'center');
-  if (lw < 280) {
-    const gapEdge = lw / 2 + 18;
-    const lineW = clamp((300 - lw) / 2 - 18, 12, 46);
-    ctx.strokeStyle = pal.line; ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(cx - gapEdge - lineW, yLabel - 4.5); ctx.lineTo(cx - gapEdge, yLabel - 4.5);
-    ctx.moveTo(cx + gapEdge, yLabel - 4.5); ctx.lineTo(cx + gapEdge + lineW, yLabel - 4.5);
-    ctx.stroke();
-    drawDiamond(ctx, cx - gapEdge - 6, yLabel - 4.5, 2.6, pal.gold);
-    drawDiamond(ctx, cx + gapEdge + 6, yLabel - 4.5, 2.6, pal.gold);
-  }
+  cols.forEach((c, i) => {
+    const xx = xs[i], col = voteMarkColor(pal, c.key), label = voteLabel(c.key);
+    // 彩色圆点 + 标签
+    setFont(ctx, 700, 13.5, FONT_SANS);
+    const lw = ctx.measureText(label).width;
+    const dotR = 3.5, gapDot = 6;
+    const startX = xx - (dotR * 2 + gapDot + lw) / 2;
+    ctx.beginPath(); ctx.arc(startX + dotR, yLabel - 4.5, dotR, 0, TAU); ctx.fillStyle = col; ctx.fill();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = pal.muted;
+    ctx.fillText(label, startX + dotR * 2 + gapDot, yLabel);
+    // 票数
+    let nSize = 46;
+    setFont(ctx, 700, nSize, FONT_DISPLAY);
+    while (ctx.measureText(String(c.value)).width > 88 && nSize > 26) {
+      nSize -= 2; setFont(ctx, 700, nSize, FONT_DISPLAY);
+    }
+    ctx.textAlign = 'center'; ctx.fillStyle = col;
+    ctx.fillText(String(c.value), xx, yNum);
+  });
 
-  let numSize = showAtt ? 64 : 70;
-  setFont(ctx, 700, numSize, FONT_DISPLAY);
-  while (ctx.measureText(String(vote.yes)).width > 250 && numSize > 42) {
-    numSize -= 2; setFont(ctx, 700, numSize, FONT_DISPLAY);
+  // 通过门槛与超出/差额：拆成两段，避免 +41 这类数字含义不清
+  const thText = t('wellThreshold', { n: threshold });
+  const resText = vote.passed ? t('wellOver', { diff: Math.max(0, vote.diff) }) : t('wellShort', { diff: Math.abs(vote.diff) });
+  const resCol = vote.passed ? voteMarkColor(pal, 'support') : voteMarkColor(pal, 'oppose');
+  const sep = '  ·  ';
+  let fs = 14.5, thW = 0, sepW = 0, resW = 0, lineW = 0;
+  while (fs >= 11) {
+    setFont(ctx, 700, fs, FONT_SANS); thW = ctx.measureText(thText).width;
+    setFont(ctx, 600, fs, FONT_SANS); sepW = ctx.measureText(sep).width;
+    setFont(ctx, 700, fs, FONT_SANS); resW = ctx.measureText(resText).width;
+    lineW = thW + sepW + resW;
+    if (lineW <= 332) break;
+    fs -= 0.5;
   }
-  ctx.textAlign = 'center'; ctx.fillStyle = vote.passed ? pal.ink : pal.bad;
-  ctx.fillText(String(vote.yes), cx, yNum);
-
-  const status = vote.passed
-    ? t('wellVotePass', { diff: Math.max(0, vote.diff) })
-    : t('wellVoteFail', { diff: Math.abs(vote.diff) });
-  let stSize = showAtt ? 16.5 : 17.5;
-  setFont(ctx, 700, stSize, FONT_SANS);
-  while (measureTracked(ctx, status, 0.3) > 300 && stSize > 11.5) {
-    stSize -= 0.8; setFont(ctx, 700, stSize, FONT_SANS);
-  }
-  ctx.fillStyle = vote.passed ? pal.good : pal.bad;
-  drawTracked(ctx, status, cx, yStatus, 0.3, 'center');
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  let tx = cx - lineW / 2;
+  setFont(ctx, 700, fs, FONT_SANS); ctx.fillStyle = pal.muted;
+  ctx.fillText(thText, tx, yRule); tx += thW;
+  setFont(ctx, 600, fs, FONT_SANS); ctx.fillStyle = colorWithAlpha(pal.muted, 0.6);
+  ctx.fillText(sep, tx, yRule); tx += sepW;
+  setFont(ctx, 700, fs, FONT_SANS); ctx.fillStyle = resCol;
+  ctx.fillText(resText, tx, yRule);
   ctx.restore();
 }
 
 function voteMarkColor(pal, vote) {
-  if (vote === 'support') return pal.good;
-  if (vote === 'oppose') return pal.bad;
-  return pal.mode === 'dark' ? '#e3b45f' : '#96621a';
+  const dark = pal.mode === 'dark';
+  if (vote === 'support') return dark ? '#35e07f' : '#157a46';
+  if (vote === 'oppose') return dark ? '#ff5b60' : '#b42318';
+  return dark ? '#ffb224' : '#9a5b08';
 }
 function voteLabel(vote) {
-  return vote === 'support' ? t('support') : vote === 'oppose' ? t('oppose') : t('voteAbstain');
+  return vote === 'support' ? t('voteSupport') : vote === 'oppose' ? t('voteOppose') : t('voteAbstain');
 }
 function traceVoteGlyph(ctx, x, y, s, vote) {
   ctx.beginPath();
@@ -2560,42 +2579,52 @@ function traceVoteGlyph(ctx, x, y, s, vote) {
 function drawVoteSeatMark(ctx, x, y, r, vote, pal) {
   const col = voteMarkColor(pal, vote);
   ctx.save();
-  // 席位内圈：绿=支持、红=反对、琥珀=弃权
-  ctx.beginPath(); ctx.arc(x, y, r - Math.max(1.6, r * 0.15), 0, TAU);
-  ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.25, r * 0.13); ctx.stroke();
-  // 中央符号：✓ / ✕ / —
-  const gs = r * 0.44;
+  // 席位内圈：深色垫边 + 高饱和绿/红/琥珀粗环，让表决状态更醒目
+  const rr = r - Math.max(2.2, r * 0.17);
+  const rw = Math.max(1.8, r * 0.22);
+  ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU);
+  ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = rw + Math.max(1.6, r * 0.10); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU);
+  ctx.strokeStyle = col; ctx.lineWidth = rw; ctx.stroke();
+  // 中央符号：✓ / ✕ / —（加大并加粗白色描边）
+  const gs = r * 0.48;
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   traceVoteGlyph(ctx, x, y, gs, vote);
-  ctx.strokeStyle = 'rgba(0,0,0,.42)'; ctx.lineWidth = Math.max(2.2, r * 0.22); ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,.60)'; ctx.lineWidth = Math.max(2.6, r * 0.25); ctx.stroke();
   traceVoteGlyph(ctx, x, y, gs, vote);
-  ctx.strokeStyle = '#fffdf6'; ctx.lineWidth = Math.max(1.25, r * 0.125); ctx.stroke();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, r * 0.155); ctx.stroke();
   ctx.restore();
 }
 function drawVoteKey(ctx, pal, rightX, y) {
+  const title = t('voteKeyTitle');
   const items = [
     { vote: 'support', label: voteLabel('support') },
-    { vote: 'oppose', label: voteLabel('oppose') },
-    { vote: 'abstain', label: voteLabel('abstain') }
+    { vote: 'abstain', label: voteLabel('abstain') },
+    { vote: 'oppose', label: voteLabel('oppose') }
   ];
-  const iconR = 9, gapIcon = 7, gapItem = 17, font = 14;
+  const iconR = 10, gapIcon = 7, gapItem = 16, gapTitle = 16, font = 14.5;
+  setFont(ctx, 700, 13, FONT_SANS);
+  const titleW = ctx.measureText(title).width;
   setFont(ctx, 600, font, FONT_SANS);
   const widths = items.map(it => iconR * 2 + gapIcon + ctx.measureText(it.label).width);
-  const totalW = widths.reduce((a, b) => a + b, 0) + gapItem * (items.length - 1);
-  if (totalW > 380) return;
+  const totalW = titleW + gapTitle + widths.reduce((a, b) => a + b, 0) + gapItem * (items.length - 1);
+  if (totalW > 420) return;
   let x = rightX - totalW;
   ctx.save();
-  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  setFont(ctx, 700, 13, FONT_SANS); ctx.fillStyle = pal.muted; ctx.textAlign = 'left';
+  ctx.fillText(title, x, y + 0.5);
+  x += titleW + gapTitle;
   items.forEach((it, i) => {
     const col = voteMarkColor(pal, it.vote);
     const cx = x + iconR, cy = y;
     ctx.beginPath(); ctx.arc(cx, cy, iconR, 0, TAU);
-    ctx.fillStyle = colorWithAlpha(col, pal.mode === 'dark' ? 0.16 : 0.12); ctx.fill();
-    ctx.strokeStyle = colorWithAlpha(col, 0.72); ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = col; ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    traceVoteGlyph(ctx, cx, cy, iconR * 0.72, it.vote);
-    ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.stroke();
-    setFont(ctx, 600, font, FONT_SANS); ctx.fillStyle = pal.muted;
+    traceVoteGlyph(ctx, cx, cy, iconR * 0.62, it.vote);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2; ctx.stroke();
+    setFont(ctx, 600, font, FONT_SANS); ctx.fillStyle = pal.ink;
     ctx.fillText(it.label, x + iconR * 2 + gapIcon, cy + 0.5);
     x += widths[i] + gapItem;
   });
