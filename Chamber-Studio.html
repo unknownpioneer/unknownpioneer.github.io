@@ -1076,7 +1076,7 @@ const I18N = {
     wellShortAuto: '未过半 · 还差 {diff} 席', wellShortCustom: '未达门槛 · 还差 {diff} 席', wellAllSeats: '全院席位',
     emptyParlTitle: '尚未分配席位', emptyParlSub: '请在右侧为政党设置席位数',
     emptyCourtTitle: '尚未配置大法官席位', emptyCourtSub: '在右侧添加派系并分配席位',
-    benchChief: '首席大法官 · {name}', benchChiefNoName: '首席大法官', benchConference: '大法官会议',
+    benchChief: '首席大法官 · {name}', benchChiefNoName: '首席大法官', courtChiefLabel: '首席大法官', benchConference: '大法官会议',
     chiefSuffix: '首席', chiefFactionNote: '首席大法官所属派系',
     attitudeOnParl: '对{motion}的态度', attitudeOnCourt: '对{motion}的态度',
     attitudeBillFallback: '法案态度', attitudeCaseFallback: '案件态度',
@@ -1235,7 +1235,7 @@ const I18N = {
     wellShortAuto: 'Short · {diff} seats to go', wellShortCustom: 'Below threshold · {diff} short', wellAllSeats: 'All seats',
     emptyParlTitle: 'No seats assigned yet', emptyParlSub: 'Assign seat counts to parties on the right',
     emptyCourtTitle: 'No justices configured yet', emptyCourtSub: 'Add factions and assign seats on the right',
-    benchChief: 'Chief Justice · {name}', benchChiefNoName: 'Chief Justice', benchConference: 'Conference of Justices',
+    benchChief: 'Chief Justice · {name}', benchChiefNoName: 'Chief Justice', courtChiefLabel: 'Chief Justice', benchConference: 'Conference of Justices',
     chiefSuffix: 'Chief', chiefFactionNote: 'Chief Justice’s faction',
     attitudeOnParl: 'On {motion}', attitudeOnCourt: 'On {motion}',
     attitudeBillFallback: 'Bill attitude', attitudeCaseFallback: 'Case attitude',
@@ -2146,6 +2146,8 @@ function drawBackdrop(ctx, pal, variant) {
     for (let r = 250; r <= 770; r += 65) { ctx.beginPath(); ctx.arc(800, 790, r, Math.PI, TAU); ctx.stroke(); }
   } else if (variant === 'presidency') {
     // 总统海报保持纯白留白，不加同心圆等装饰纹理
+  } else if (variant === 'court') {
+    // 最高法院海报保持纯白留白，不加竖向纹理
   } else {
     for (let x = 24; x < W; x += 32) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke(); }
   }
@@ -3174,15 +3176,164 @@ function drawJusticeToken(ctx, t, pal, opts) {
   ctx.restore();
 }
 
+/* 最高法院：无装饰的新闻图表式分组排列（支持 / 反对 / 中立 → 派系色圆点） */
+function drawCourtChiefLine(ctx, pal, sec, x, y, w) {
+  const chiefId = effectiveChiefId(sec);
+  const fac = sec.factions.find(f => f.id === chiefId);
+  const name = (sec.chiefName || '').trim();
+  const label = t('courtChiefLabel');
+  ctx.save();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const baseY = y + 27;
+  drawDiamond(ctx, x + 4, baseY - 6.5, 4.2, pal.gold);
+  setFont(ctx, 700, 13.5, FONT_SANS); ctx.fillStyle = pal.gold;
+  drawTracked(ctx, label, x + 18, baseY, 1.8, 'left');
+  const labelW = measureTracked(ctx, label, 1.8);
+  let nx = x + 18 + labelW + 16;
+  if (name) {
+    fitSize(ctx, name, { weight: 800, family: FONT_SANS, maxSize: 26, minSize: 17, maxWidth: 520 });
+    ctx.fillStyle = pal.ink; ctx.fillText(name, nx, baseY);
+    nx += ctx.measureText(name).width + 16;
+  }
+  if (fac) {
+    ctx.beginPath(); ctx.arc(nx + 5, baseY - 6, 5, 0, TAU); ctx.fillStyle = fac.color; ctx.fill();
+    nx += 18;
+    setFont(ctx, 600, 16.5, FONT_SANS); ctx.fillStyle = pal.muted;
+    ctx.fillText(ellipsize(ctx, fac.name || '', Math.max(80, x + w - nx)), nx, baseY);
+  }
+  ctx.fillStyle = pal.lineSoft; ctx.fillRect(x, y + 44, w, 1);
+  ctx.restore();
+}
+
+function drawCourtGroups(ctx, pal, sec, opts) {
+  const { total, chiefId, chiefEnabled, hoverId } = opts;
+  const X = 82, AREA_W = W - 164, AREA_TOP = 226, AREA_BOTTOM = 804;
+  const showAtt = !sec.options || sec.options.showAttitude !== false;
+  const maxCols = total <= 15 ? Math.max(1, total) : 10;
+  const cell = total <= 13 ? 60 : (total <= 24 ? 50 : 36);
+  const dotR = total <= 13 ? 23.5 : (total <= 24 ? 18.5 : 13);
+  const factionList = sec.factions.filter(f => (Number(f.seats) || 0) > 0);
+  const keys = showAtt ? ['support', 'oppose', 'neutral'] : ['all'];
+  const groups = [];
+
+  for (const key of keys) {
+    const facs = factionList.filter(f => !showAtt || normalizeStance(f.stance) === key);
+    const n = facs.reduce((s, f) => s + (Number(f.seats) || 0), 0);
+    if (!n) continue;
+    const label = showAtt ? t(key) : t('benchConference');
+    const countTxt = String(n);
+    setFont(ctx, 800, 25, FONT_SANS); const labelW = ctx.measureText(label).width;
+    setFont(ctx, 800, 42, FONT_DISPLAY); const numW = ctx.measureText(countTxt).width;
+    const iconR = 14, gap = 10;
+    let headerW = labelW + gap + numW + (showAtt ? 19 + iconR * 2 : 0) + 20;
+    const pills = [];
+    setFont(ctx, 800, 17, FONT_SANS);
+    facs.forEach(f => {
+      const tSeats = String(f.seats);
+      const pw = Math.max(42, ctx.measureText(tSeats).width + 26), ph = 34;
+      pills.push({ text: tSeats, w: pw, h: ph, color: f.color });
+      headerW += pw + 8;
+    });
+    if (pills.length) headerW -= 8;
+    const cols = Math.min(n, maxCols);
+    const gridW = (cols - 1) * cell + dotR * 2;
+    const blockW = Math.max(headerW, gridW, 120);
+    const rowCount = Math.ceil(n / maxCols);
+    const headerH = 52;
+    const blockH = headerH + rowCount * cell;
+    groups.push({ key, showAtt, label, countTxt, labelW, numW, iconR, gap, n, facs, pills, headerW, gridW, blockW, blockH, maxCols });
+  }
+
+  // 跟参考图一样：分组块横向排列，放不下时自动换行
+  const GAP_X = 70, GAP_Y = 36;
+  const rows = [];
+  let cur = [], cursorX = 0;
+  for (const g of groups) {
+    if (cur.length && cursorX + GAP_X + g.blockW > AREA_W) {
+      rows.push({ items: cur, w: cursorX }); cur = []; cursorX = 0;
+    }
+    const ox = cur.length ? cursorX + GAP_X : 0;
+    cur.push({ ...g, ox });
+    cursorX = ox + g.blockW;
+  }
+  if (cur.length) rows.push({ items: cur, w: cursorX });
+
+  const rowHeights = rows.map(r => Math.max(...r.items.map(g => g.blockH)));
+  const groupsH = rowHeights.reduce((a, b) => a + b, 0) + Math.max(0, rows.length - 1) * GAP_Y;
+  const chiefH = chiefEnabled ? 44 + 30 : 0;
+  const totalH = chiefH + groupsH;
+  const startY = AREA_TOP + Math.max(0, (AREA_BOTTOM - AREA_TOP - totalH) / 2);
+
+  if (chiefEnabled) drawCourtChiefLine(ctx, pal, sec, X, startY, AREA_W);
+
+  const hits = [];
+  let rowTop = startY + chiefH;
+  rows.forEach((row, ri) => {
+    for (const g of row.items) {
+      const gx = X + g.ox, gy = rowTop;
+      // 组标题：态度 + 总数 + 圆形符号 + 各派系人数胶囊（白底彩色描边）
+      ctx.save();
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      setFont(ctx, 800, 25, FONT_SANS); ctx.fillStyle = pal.ink;
+      ctx.fillText(g.label, gx, gy + 35);
+      setFont(ctx, 800, 42, FONT_DISPLAY); ctx.fillStyle = pal.ink;
+      ctx.fillText(g.countTxt, gx + g.labelW + g.gap, gy + 36);
+      let px = gx + g.labelW + g.gap + g.numW + 20;
+      if (g.showAtt) {
+        const col = stanceColor(pal, g.key);
+        const ix = px + g.iconR, iy = gy + 24.5;
+        ctx.beginPath(); ctx.arc(ix, iy, g.iconR, 0, TAU); ctx.fillStyle = col; ctx.fill();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        traceVoteGlyph(ctx, ix, iy + 0.5, 10.5, g.key === 'neutral' ? 'abstain' : g.key);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.8; ctx.stroke();
+        ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+        px += g.iconR * 2 + 19;
+      }
+      g.pills.forEach(p => {
+        roundRectPath(ctx, px + 0.5, gy + 7.5, p.w - 1, p.h - 1, p.h / 2);
+        ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.strokeStyle = p.color; ctx.lineWidth = 1.7; ctx.stroke();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        setFont(ctx, 800, 17, FONT_SANS); ctx.fillStyle = p.color;
+        ctx.fillText(p.text, px + p.w / 2, gy + 25);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        px += p.w + 8;
+      });
+      ctx.restore();
+
+      // 派系圆点：纯色扁平，无渐变无图标；首席大法官仅加一圈细红环
+      const seats = [];
+      g.facs.forEach(f => {
+        const cnt = Math.max(0, Math.round(Number(f.seats) || 0));
+        const chiefAt = (chiefId && f.id === chiefId) ? Math.floor(cnt / 2) : -1;
+        for (let j = 0; j < cnt; j++) seats.push({ color: f.color, factionId: f.id, isChief: j === chiefAt });
+      });
+      const dotsTop = gy + 52;
+      seats.forEach((st, idx) => {
+        const col = idx % g.maxCols, row = Math.floor(idx / g.maxCols);
+        const x = gx + dotR + col * cell;
+        const y = dotsTop + dotR + row * cell;
+        ctx.save();
+        if (hoverId && hoverId !== st.factionId) ctx.globalAlpha = 0.20;
+        if (st.isChief) {
+          ctx.beginPath(); ctx.arc(x, y, dotR + 4.5, 0, TAU);
+          ctx.strokeStyle = pal.gold; ctx.lineWidth = 2.4; ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(x, y, dotR, 0, TAU);
+        ctx.fillStyle = st.color; ctx.fill();
+        ctx.restore();
+        hits.push({ type: 'seat', id: st.factionId, x, y, r: dotR + 5 });
+      });
+    }
+    rowTop += rowHeights[ri] + GAP_Y;
+  });
+  return hits;
+}
+
 function drawCourtPoster(ctx, sec, pal, opts = {}) {
   const total = sumSeats(sec.factions);
   const threshold = getThreshold(sec, total);
   drawBackdrop(ctx, pal, 'court');
-  drawCourtArchitecture(ctx, pal);
-  const chiefId = effectiveChiefId(sec);
-  const chiefHasSeats = sec.factions.some(f => f.id === chiefId && f.seats > 0);
-  const chiefEnabled = !!sec.options.showChief && !!chiefId && chiefHasSeats;
-  drawCourtBench(ctx, pal, sec, chiefEnabled);
   drawPosterHeader(ctx, pal, {
     eyebrow: sec.eyebrow, title: sec.title, subtitle: sec.subtitle,
     total, totalCaption: t('totalCaptionCourt'),
@@ -3193,21 +3344,21 @@ function drawCourtPoster(ctx, sec, pal, opts = {}) {
 
   const hits = [];
   if (total > 0) {
-    const tokens = computeCourtTokens(sec.factions, chiefEnabled ? chiefId : null);
-    const hoverId = opts.forExport ? null : ui.hoverParty;
-    for (const tok of tokens) {
-      drawJusticeToken(ctx, tok, pal, { dim: !!hoverId && tok.factionId !== hoverId });
-      hits.push({ type: 'seat', id: tok.factionId, x: tok.x, y: tok.y, r: tok.r + 5 });
-    }
+    const chiefId = effectiveChiefId(sec);
+    const chiefHasSeats = sec.factions.some(f => f.id === chiefId && (Number(f.seats) || 0) > 0);
+    const chiefEnabled = !!(sec.options.showChief && chiefId && chiefHasSeats);
+    hits.push(...drawCourtGroups(ctx, pal, sec, {
+      total,
+      chiefId: chiefEnabled ? chiefId : null,
+      chiefEnabled,
+      hoverId: opts.forExport ? null : ui.hoverParty
+    }));
   } else {
     drawEmptyMessage(ctx, pal, t('emptyCourtTitle'), t('emptyCourtSub'), 512);
   }
 
-  const att = getAttitude(sec, 'court');
-  if (total > 0 && sec.options.showAttitude) drawCourtAttitudeStrip(ctx, pal, sec, att);
-
   const items = sec.factions.map(f => {
-    const badge = !!(sec.options.showChief && chiefId && f.id === chiefId);
+    const badge = !!(sec.options.showChief && effectiveChiefId(sec) && f.id === effectiveChiefId(sec));
     const tag = (f.tag || '').trim();
     let subtitle = tag;
     if (badge) subtitle = tag ? `${tag} · ${t('chiefSuffix')}` : t('chiefFactionNote');
@@ -3224,7 +3375,6 @@ function drawCourtPoster(ctx, sec, pal, opts = {}) {
   });
   return hits.concat(legendHits);
 }
-
 /* ============================================================
    8.5 总统与内阁海报
    ============================================================ */
