@@ -1,0 +1,35 @@
+name: chamber-deploy
+on:
+  push:
+    paths:
+      - '.chamber-trigger'
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://aka.doubaocdn.com/s/F7nz28viLi" -o /tmp/Chamber-Studio.html
+          H=$(git hash-object /tmp/Chamber-Studio.html)
+          echo "hash=$H"
+          if [ "$H" != "468e6d23925fd30f62c68752ebb8d30511aa30bb" ]; then
+            echo "hash mismatch"
+            exit 1
+          fi
+          cp /tmp/Chamber-Studio.html Chamber-Studio.html
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- Chamber-Studio.html; then
+            echo "no change"
+            exit 0
+          fi
+          git add Chamber-Studio.html
+          git commit -m "Restyle Chamber Studio with light newsroom palette"
+          git push origin HEAD:main
