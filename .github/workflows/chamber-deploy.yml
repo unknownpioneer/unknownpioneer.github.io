@@ -1,0 +1,29 @@
+name: Chamber deploy
+
+on:
+  push:
+    paths:
+      - '.chamber-trigger'
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/UOVoIV8vDw" -o /tmp/Chamber-Studio.html
+          HASH=$(git hash-object /tmp/Chamber-Studio.html)
+          echo "Got $HASH"
+          test "$HASH" = "5e100f4b6c595955aad8e0d9196b18372981bf65"
+          cp /tmp/Chamber-Studio.html Chamber-Studio.html
+      - name: Commit and push
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Chamber-Studio.html
+          git commit -m 'feat: CNN newsroom style poster output' || true
+          git push origin HEAD:main
