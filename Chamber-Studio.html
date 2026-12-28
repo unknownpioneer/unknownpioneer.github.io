@@ -212,6 +212,16 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
 .chip.good b { color: var(--good); }
 .chip.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 36%, transparent); background: color-mix(in srgb, var(--bad) 9%, transparent); }
 .chip.bad b { color: var(--bad); }
+.stage-summary {
+  flex: 1 1 420px; min-width: 0; max-width: 100%; margin: 0; padding: 11px 14px;
+  border-radius: 14px; border: 1px solid var(--line-2); background: var(--card);
+  font-size: 12.8px; line-height: 1.7; color: var(--muted); font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.stage-summary b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.stage-summary .sum-good { color: var(--good); font-weight: 700; }
+.stage-summary .sum-bad { color: var(--bad); font-weight: 700; }
+.stage-summary .sum-neutral { color: var(--gold-2); font-weight: 700; }
 .stage-note { font-size: 12px; color: var(--faint); white-space: nowrap; letter-spacing: .02em; }
 
 /* ===== 设计面板 ===== */
@@ -478,6 +488,7 @@ input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-i
   .top-divider { display: none; }
   .chip { height: 28px; padding: 0 9px; font-size: 12px; }
   .stage-bar { align-items: stretch; }
+  .stage-summary { flex: 1 1 100%; padding: 10px 12px; font-size: 12px; line-height: 1.65; }
   .chips { flex: 1 1 100%; min-width: 0; max-width: 100%; }
   .chip {
     display: inline-block; height: auto; min-height: 28px; padding: 5px 10px;
@@ -604,7 +615,7 @@ input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-i
         <div class="tooltip hidden" id="tooltip" role="tooltip"></div>
       </div>
       <div class="stage-bar">
-        <div class="chips" id="stageSummary" aria-live="polite"></div>
+        <p class="stage-summary" id="stageSummary" aria-live="polite"></p>
         <div class="stage-note" data-i18n="stageNote">1600 × 1000 · 可导出 2× 高清 PNG</div>
       </div>
     </div>
@@ -799,6 +810,22 @@ const I18N = {
     chipThresholdOrdinary: '普通法律 · 门槛 <b>{n}</b> 席', chipThresholdConstitutional: '宪法性法律 · 2/3 门槛 <b>{n}</b> 席',
     chipVotePass: '预计赞成 <b>{yes}</b> 席 · 预计通过 <b>+{diff}</b>', chipVoteFail: '预计赞成 <b>{yes}</b> 席 · 未通过 · 尚差 <b>{diff}</b> 席',
     chipCoalitionMet: '执政联盟 <b>{seats}</b> 席 · 已达门槛 <b>+{diff}</b>', chipCoalitionShort: '执政联盟 <b>{seats}</b> 席 · 未达门槛 · 还差 <b>{diff}</b> 席',
+    summaryParlTotal: '共 <b>{total}</b> 席，<b>{law}</b>的通过门槛为 <b>{threshold}</b> 席',
+    summaryLawOrdinary: '普通法律', summaryLawConstitutional: '宪法性法律',
+    summaryParlVotePass: '按党内支持率预计 <b>{yes}</b> 票赞成，<span class="sum-good">通过（超出 {diff} 票）</span>',
+    summaryParlVoteFail: '按党内支持率预计 <b>{yes}</b> 票赞成，<span class="sum-bad">未通过（还差 {diff} 票）</span>',
+    summaryParlEmpty: '尚未分配席位，暂无法计算通过门槛与表决预测',
+    summaryCoalMet: '执政联盟 <b>{seats}</b> 席，<span class="sum-good">已达门槛（超出 {diff} 席）</span>',
+    summaryCoalShort: '执政联盟 <b>{seats}</b> 席，<span class="sum-bad">未达门槛（还差 {diff} 席）</span>',
+    summaryNoCoal: '尚未指定执政联盟',
+    summarySpeaker: '议长为<b>{name}</b>{party}', summarySpeakerUnset: '尚未指定议长{party}', summarySpeakerParty: '（{party}）',
+    summaryBillAtt: '法案总体态度为<span class="{cls}">{verdict}</span>（{s} 票赞成、{n} 中立、{o} 反对）',
+    summaryCaseAtt: '案件总体态度为<span class="{cls}">{verdict}</span>（{s} 票赞成、{n} 中立、{o} 反对）',
+    summaryCourtTotal: '最高法院共有 <b>{total}</b> 位大法官，裁决门槛为 <b>{threshold}</b> 票',
+    summaryCourtEmpty: '尚未设置大法官，暂无法计算裁决门槛',
+    summaryChief: '首席大法官为<span class="sum-good">{faction}</span>{name}', summaryChiefName: '（{name}）', summaryChiefNoName: '尚未设置首席大法官',
+    summaryPresCount: '政府共有 <b>{n}</b> 位成员', summaryPresTerm: '任期 <b>{term}</b>',
+    summaryPresPresident: '总统为<span class="sum-good">{name}</span>', summaryPresMotto: '执政纲领是“{motto}”',
     ttRatio: '党内支持率 {pct}%（约 {yes}/{seats} 席赞成）',
     ttCoalitionMember: '★ 执政联盟成员', ttNotCoalition: '非执政联盟成员',
     ttChiefFaction: '★ 首席大法官所属派系', ttFaction: '大法官派系', stancePrefix: '立场：',
@@ -935,6 +962,22 @@ const I18N = {
     chipThresholdOrdinary: 'Ordinary law · Threshold <b>{n}</b> seats', chipThresholdConstitutional: 'Constitutional law · 2/3 threshold <b>{n}</b> seats',
     chipVotePass: 'Projected yes <b>{yes}</b> · Passes <b>+{diff}</b>', chipVoteFail: 'Projected yes <b>{yes}</b> · Fails · <b>{diff}</b> short',
     chipCoalitionMet: 'Coalition <b>{seats}</b> seats · Threshold met <b>+{diff}</b>', chipCoalitionShort: 'Coalition <b>{seats}</b> seats · Below threshold · <b>{diff}</b> short',
+    summaryParlTotal: 'The house has <b>{total}</b> seats, and under the <b>{law}</b> <b>{threshold}</b> votes are needed to pass',
+    summaryLawOrdinary: 'ordinary-law rule', summaryLawConstitutional: 'constitutional-law rule',
+    summaryParlVotePass: 'the party-support model projects <b>{yes}</b> yes votes, <span class="sum-good">passing by {diff}</span>',
+    summaryParlVoteFail: 'the party-support model projects <b>{yes}</b> yes votes, <span class="sum-bad">falling {diff} short</span>',
+    summaryParlEmpty: 'No seats are assigned yet, so thresholds and vote projections are unavailable',
+    summaryCoalMet: 'the governing coalition holds <b>{seats}</b> seats, <span class="sum-good">clearing the threshold by {diff}</span>',
+    summaryCoalShort: 'the governing coalition holds <b>{seats}</b> seats, <span class="sum-bad">below the threshold by {diff}</span>',
+    summaryNoCoal: 'no governing coalition is set',
+    summarySpeaker: 'Speaker is <b>{name}</b>{party}', summarySpeakerUnset: 'No Speaker is set{party}', summarySpeakerParty: ' ({party})',
+    summaryBillAtt: 'the bill’s overall attitude is <span class="{cls}">{verdict}</span> ({s} for, {n} neutral, {o} against)',
+    summaryCaseAtt: 'the case’s overall attitude is <span class="{cls}">{verdict}</span> ({s} for, {n} neutral, {o} against)',
+    summaryCourtTotal: 'The Supreme Court has <b>{total}</b> justices, with <b>{threshold}</b> votes needed to rule',
+    summaryCourtEmpty: 'No justices are set, so the ruling threshold is not yet available',
+    summaryChief: 'the Chief Justice is <span class="sum-good">{faction}</span>{name}', summaryChiefName: ' ({name})', summaryChiefNoName: 'no Chief Justice is set',
+    summaryPresCount: 'The administration has <b>{n}</b> officials', summaryPresTerm: 'it serves for <b>{term}</b>',
+    summaryPresPresident: 'President is <span class="sum-good">{name}</span>', summaryPresMotto: 'it holds the mandate “{motto}”',
     ttRatio: 'MP support {pct}% (≈ {yes}/{seats} yes)',
     ttCoalitionMember: '★ Governing coalition member', ttNotCoalition: 'Not in governing coalition',
     ttChiefFaction: '★ Chief Justice’s faction', ttFaction: 'Justice faction', stancePrefix: 'Stance: ',
@@ -2803,7 +2846,6 @@ function drawCourtPoster(ctx, sec, pal, opts = {}) {
   const total = sumSeats(sec.factions);
   const threshold = getThreshold(sec, total);
   drawBackdrop(ctx, pal, 'court');
-  drawScales(ctx, 800, 500, 0.92, pal.watermark);
   drawCourtArchitecture(ctx, pal);
   const chiefId = effectiveChiefId(sec);
   const chiefHasSeats = sec.factions.some(f => f.id === chiefId && f.seats > 0);
@@ -3401,72 +3443,76 @@ function ratioOutHTML(item) {
 }
 function updateStageBar() {
   const mode = ui.mode, isCourt = mode === 'court', isPres = mode === 'presidency', sec = data[mode], list = getList(sec, mode);
-  const chips = [];
-  const chip = (text, cls = '', dot = false) => `<span class="chip ${cls}">${dot ? '<span class="chip-dot"></span>' : ''}${text}</span>`;
+  const joinSummary = (parts) => currentLang === 'en' ? parts.join('; ') + '.' : parts.join('；') + '。';
 
   if (isPres) {
     const cabinet = sec.cabinet || [];
-    chips.push(chip(t('chipCabinetCount', { n: 1 + cabinet.length })));
-    if (sec.term) chips.push(chip(t('chipTerm', { term: esc(sec.term) })));
+    const parts = [t('summaryPresCount', { n: 1 + cabinet.length })];
+    if (sec.term) parts.push(t('summaryPresTerm', { term: esc(sec.term) }));
     const presName = String(sec.president && sec.president.name || '').trim() || t('presidentUnset');
-    chips.push(chip(t('chipPresident', { name: esc(presName) }), 'good', true));
-    if (sec.motto) chips.push(chip(t('chipMotto', { motto: esc(sec.motto) })));
-    $('#stageSummary').innerHTML = chips.join('');
+    parts.push(t('summaryPresPresident', { name: esc(presName) }));
+    if (sec.motto) parts.push(t('summaryPresMotto', { motto: esc(sec.motto) }));
+    $('#stageSummary').innerHTML = joinSummary(parts);
     return;
   }
 
   const total = sumSeats(list);
   const threshold = getThreshold(sec, total, mode);
+  const parts = [];
 
   if (!isCourt) {
-    chips.push(chip(t('chipTotalSeats', { n: total })));
     if (total > 0) {
       const vote = getVoteResult(sec);
-      chips.push(chip(t(vote.billType === 'constitutional' ? 'chipThresholdConstitutional' : 'chipThresholdOrdinary', { n: threshold })));
-      chips.push(chip(t(vote.passed ? 'chipVotePass' : 'chipVoteFail', { yes: vote.yes, diff: Math.abs(vote.diff) }), vote.passed ? 'good' : 'bad', true));
+      const law = t(vote.billType === 'constitutional' ? 'summaryLawConstitutional' : 'summaryLawOrdinary');
+      parts.push(t('summaryParlTotal', { total, law, threshold }));
+      parts.push(t(vote.passed ? 'summaryParlVotePass' : 'summaryParlVoteFail', { yes: vote.yes, diff: Math.abs(vote.diff) }));
     } else {
-      chips.push(chip(t('pillAwaitSeats')));
+      parts.push(t('summaryParlEmpty'));
     }
-    const hasCoal = sec.parties.some(p => p.coalition && p.seats > 0);
-    const coSeats = sec.parties.reduce((s, p) => s + (p.coalition ? p.seats : 0), 0);
-    if (hasCoal) {
-      const ok = total > 0 && coSeats >= threshold, diff = coSeats - threshold;
-      chips.push(chip(t(ok ? 'chipCoalitionMet' : 'chipCoalitionShort', { seats: coSeats, diff: ok ? Math.max(0, diff) : Math.abs(diff) }), ok ? 'good' : 'bad', true));
-    } else {
-      chips.push(chip(t('chipNoCoalition')));
+    if (total > 0) {
+      const hasCoal = sec.parties.some(p => p.coalition && p.seats > 0);
+      const coSeats = sec.parties.reduce((s, p) => s + (p.coalition ? p.seats : 0), 0);
+      if (hasCoal) {
+        const ok = coSeats >= threshold, diff = coSeats - threshold;
+        parts.push(t(ok ? 'summaryCoalMet' : 'summaryCoalShort', { seats: coSeats, diff: ok ? Math.max(0, diff) : Math.abs(diff) }));
+      } else {
+        parts.push(t('summaryNoCoal'));
+      }
     }
     if (sec.options && sec.options.showSpeaker) {
       const spId = effectiveSpeakerPartyId(sec);
       const spParty = spId ? sec.parties.find(p => p.id === spId) : null;
       const spNameRaw = String(sec.speakerName || '').trim();
       if (spNameRaw || spParty) {
-        const spPartyText = spParty ? ` · ${esc((spParty.short || '').trim() || spParty.name || '')}` : '';
-        chips.push(chip(t('chipSpeaker', { name: esc(spNameRaw || t('speakerUnset')), party: spPartyText })));
+        const spPartyText = spParty ? t('summarySpeakerParty', { party: esc((spParty.short || '').trim() || spParty.name || '') }) : '';
+        parts.push(spNameRaw
+          ? t('summarySpeaker', { name: esc(spNameRaw), party: spPartyText })
+          : t('summarySpeakerUnset', { party: spPartyText }));
       }
     }
-  } else {
-    chips.push(chip(t('chipTotalJustices', { n: total })));
-    chips.push(chip(t('chipRuling', { n: total > 0 ? threshold : '—' })));
+  } else if (total > 0) {
+    parts.push(t('summaryCourtTotal', { total, threshold }));
     const chiefId = effectiveChiefId(sec);
     const chief = sec.factions.find(f => f.id === chiefId);
     if (sec.options.showChief && chief && chief.seats > 0) {
-      const factionName = esc(chief.name || t('unnamedFaction'));
-      const text = sec.chiefName
-        ? t('chipChief', { faction: factionName, name: esc(sec.chiefName) })
-        : t('chipChiefNoName', { faction: factionName });
-      chips.push(chip(text, 'good', true));
+      const faction = esc(chief.name || t('unnamedFaction'));
+      const namePart = sec.chiefName ? t('summaryChiefName', { name: esc(sec.chiefName) }) : '';
+      parts.push(t('summaryChief', { faction, name: namePart }));
     } else {
-      chips.push(chip(t('chipNoChief')));
+      parts.push(t('summaryChiefNoName'));
     }
+  } else {
+    parts.push(t('summaryCourtEmpty'));
   }
+
   if (sec.options.showAttitude && total > 0) {
     const att = getAttitude(sec, mode);
-    const cls = att.key === 'support' ? 'good' : att.key === 'oppose' ? 'bad' : '';
-    chips.push(chip(t(isCourt ? 'chipAttitudeCase' : 'chipAttitudeBill', {
-      verdict: t(att.key), s: att.support, n: att.neutral, o: att.oppose
-    }), cls, true));
+    const cls = att.key === 'support' ? 'sum-good' : att.key === 'oppose' ? 'sum-bad' : 'sum-neutral';
+    parts.push(t(isCourt ? 'summaryCaseAtt' : 'summaryBillAtt', {
+      verdict: t(att.key), s: att.support, n: att.neutral, o: att.oppose, cls
+    }));
   }
-  $('#stageSummary').innerHTML = chips.join('');
+  $('#stageSummary').innerHTML = joinSummary(parts);
 }
 
 function syncDerivedUI() {
