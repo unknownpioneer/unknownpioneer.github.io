@@ -1109,7 +1109,7 @@ const I18N = {
     newParty: '新政党', newFaction: '新派系', partyNumber: '政党 {n}', factionNumber: '派系 {n}',
     sectionSpeaker: '议会主席（议长）', speakerNote: 'Assembly Speaker · 在席位与海报上突出显示',
     speakerNameLabel: '姓名', speakerNamePh: '如 格洛丽亚·托里', speakerPartyLabel: '所属政党', speakerPartyNone: '无党籍 / 独立',
-    speakerLabel: '议长', speakerUnset: '未指定议长',
+    speakerLabel: '议长', speakerSeatLabel: '议长席位', speakerUnset: '未指定议长',
     optShowSpeaker: '议长标记', optShowSpeakerDesc: '显示议长姓名牌，并高亮其所属政党的一个席位',
     chipSpeaker: '议长 <b>{name}</b>{party}', ttSpeaker: '议长 {name}', ttSpeakerParty: '议长所属政党',
     sectionChamberPres: '政府信息', termLabel: '任期', termPh: '如 1957—1961',
@@ -1272,7 +1272,7 @@ const I18N = {
     newParty: 'New Party', newFaction: 'New Faction', partyNumber: 'Party {n}', factionNumber: 'Faction {n}',
     sectionSpeaker: 'Assembly Speaker', speakerNote: 'Highlighted on seat & poster',
     speakerNameLabel: 'Name', speakerNamePh: 'e.g. Gloria Tory', speakerPartyLabel: 'Party', speakerPartyNone: 'Independent',
-    speakerLabel: 'SPEAKER', speakerUnset: 'Speaker not set',
+    speakerLabel: 'SPEAKER', speakerSeatLabel: "SPEAKER’S SEAT", speakerUnset: 'Speaker not set',
     optShowSpeaker: 'Speaker marker', optShowSpeakerDesc: 'Show the Speaker nameplate and highlight one seat of the Speaker’s party',
     chipSpeaker: 'Speaker <b>{name}</b>{party}', ttSpeaker: 'Speaker {name}', ttSpeakerParty: 'Speaker’s party',
     sectionChamberPres: 'Administration', termLabel: 'Term', termPh: 'e.g. 1957–1961',
@@ -2752,10 +2752,36 @@ function spreadVotes(split) {
   return out;
 }
 
-function computeParliamentLayout(parties) {
-  const seatsArr = parties.map(p => clamp(Math.round(Number(p.seats) || 0), 0, 9999));
+function computeParliamentLayout(parties, opts) {
+  opts = opts || {};
+  const fullSeatsArr = parties.map(p => clamp(Math.round(Number(p.seats) || 0), 0, 9999));
+  const fullTotal = fullSeatsArr.reduce((a, b) => a + b, 0);
+  if (fullTotal <= 0) return { seats: [], dotR: 0, total: 0, speakerSeat: null };
+
+  // 议长席位从半圆席位中单独抽出，交给上方议长卡片突出展示
+  const speakerPartyId = opts.speakerPartyId || '';
+  let speakerIdx = -1;
+  if (speakerPartyId) speakerIdx = parties.findIndex((p, i) => p.id === speakerPartyId && fullSeatsArr[i] > 0);
+  let speakerVote = null;
+  if (speakerIdx >= 0) {
+    const sp = partyVoteSplit(parties[speakerIdx]);
+    const st = normalizeStance(parties[speakerIdx].stance);
+    if (st === 'support' && sp.yes > 0) speakerVote = 'support';
+    else if (st === 'oppose' && sp.no > 0) speakerVote = 'oppose';
+    else if (st === 'neutral' && sp.abstain > 0) speakerVote = 'abstain';
+    else if (sp.yes > 0) speakerVote = 'support';
+    else if (sp.no > 0) speakerVote = 'oppose';
+    else speakerVote = 'abstain';
+  }
+  const seatsArr = fullSeatsArr.slice();
+  if (speakerIdx >= 0) seatsArr[speakerIdx] -= 1;
   const total = seatsArr.reduce((a, b) => a + b, 0);
-  if (total <= 0) return { seats: [], dotR: 0, total: 0 };
+  const speakerSeat = speakerIdx >= 0 ? {
+    partyId: parties[speakerIdx].id,
+    color: parties[speakerIdx].color,
+    vote: speakerVote
+  } : null;
+  if (total <= 0) return { seats: [], dotR: 0, total: 0, speakerSeat };
   const cx = 800, baseY = 790, rOut = 560, rIn = 230;
   let R = Math.round(Math.sqrt(total) * 0.66 + 0.8);
   R = clamp(R, 2, 26);
@@ -2771,7 +2797,14 @@ function computeParliamentLayout(parties) {
   for (let j = 0; j < rem; j++) rowCounts[order[j % order.length].i]++;
 
   const mat = allocateMatrix(seatsArr, rowCounts, total);
-  const voteQueues = parties.map(p => spreadVotes(partyVoteSplit(p)));
+  const voteQueues = parties.map((p, i) => {
+    const q = spreadVotes(partyVoteSplit(p));
+    if (i === speakerIdx && speakerVote) {
+      const at = q.lastIndexOf(speakerVote);
+      if (at >= 0) q.splice(at, 1);
+    }
+    return q;
+  });
   const cumBefore = [];
   let c = 0;
   for (let p = 0; p < seatsArr.length; p++) { cumBefore.push(c); c += seatsArr[p]; }
@@ -2796,7 +2829,7 @@ function computeParliamentLayout(parties) {
       }
     }
   }
-  return { seats, dotR, total };
+  return { seats, dotR, total, speakerSeat };
 }
 
 function drawRim(ctx, pal) {
@@ -3017,54 +3050,73 @@ function drawSpeakerSeatMark(ctx, x, y, r, pal, dim) {
   ctx.restore();
 }
 
-function drawSpeakerPlaque(ctx, pal, sec) {
-  if (!sec.options || !sec.options.showSpeaker) return;
+function drawSpeakerPlaque(ctx, pal, sec, speakerSeat) {
+  if (!sec.options || !sec.options.showSpeaker) return null;
   const xR = W - 82;
   const rawName = String(sec.speakerName || '').trim();
   const partyId = effectiveSpeakerPartyId(sec);
   const party = partyId ? (sec.parties || []).find(p => p.id === partyId) : null;
   const partyText = party ? ((party.short || '').trim() || (party.name || '').trim()) : '';
-  if (!rawName && !partyText) return;
+  if (!rawName && !partyText && !speakerSeat) return null;
   const name = rawName || t('speakerUnset');
-  const label = t('speakerLabel');
-  const h = 32, top = 206, padL = 13, padR = 15, iconW = 17, gap = 8;
-  setFont(ctx, 700, 12, FONT_SANS);
-  const labelW = ctx.measureText(label).width;
-  let nameSize = 15.5;
+  const hasSeat = !!speakerSeat;
+  const label = hasSeat ? t('speakerSeatLabel') : t('speakerLabel');
+  const top = 206, h = 58, padL = 14, padR = 16, gap = 11, badgeSpace = 42;
+  let nameSize = 16.5;
   setFont(ctx, 700, nameSize, FONT_SANS);
-  while (ctx.measureText(name).width > 310 && nameSize > 11) {
+  while (ctx.measureText(name).width > 230 && nameSize > 12) {
     nameSize -= 0.5; setFont(ctx, 700, nameSize, FONT_SANS);
   }
-  const nameW = ctx.measureText(name).width;
-  let partyW = 0;
+  const nameShown = ellipsize(ctx, name, 230);
+  const nameW = ctx.measureText(nameShown).width;
+  let partyLineW = 0;
   if (partyText) {
     setFont(ctx, 600, 12.5, FONT_SANS);
-    partyW = 12 + ctx.measureText(partyText).width;
+    partyLineW = 13 + ctx.measureText(partyText).width;
   }
-  const totalW = padL + iconW + gap + labelW + gap + nameW + (partyText ? 13 + partyW : 0) + padR;
+  setFont(ctx, 800, 10.5, FONT_SANS);
+  const labelW = measureTracked(ctx, label, 1.5);
+  const contentW = Math.max(120, nameW + partyLineW, labelW);
+  const totalW = padL + badgeSpace + gap + contentW + padR;
   const xL = xR - totalW;
+  const cy = top + h / 2;
   ctx.save();
-  roundRectPath(ctx, xL + 0.5, top + 0.5, totalW - 1, h - 1, 9);
+  roundRectPath(ctx, xL + 0.5, top + 0.5, totalW - 1, h - 1, 10);
   ctx.fillStyle = pal.card; ctx.fill();
   ctx.strokeStyle = pal.lineSoft; ctx.lineWidth = 1; ctx.stroke();
-  roundRectPath(ctx, xL + 1.5, top + 1.5, 3.2, h - 3, 1.6);
+  roundRectPath(ctx, xL + 1.5, top + 1.5, 3.4, h - 3, 1.7);
   ctx.fillStyle = party ? party.color : pal.gold; ctx.fill();
-  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-  let x = xL + padL;
-  drawGavelMark(ctx, x + iconW / 2, top + h / 2, 15, party ? party.color : pal.gold);
-  x += iconW + gap;
-  setFont(ctx, 700, 12, FONT_SANS); ctx.fillStyle = pal.gold;
-  ctx.fillText(label, x, top + h / 2 + 0.6);
-  x += labelW + gap;
+  const bx = xL + padL + 18;
+  if (hasSeat) {
+    // 独立议长席位：白底外圈 + 派系色圆点 + 细红环，从半圆中抽出单独突出
+    ctx.beginPath(); ctx.arc(bx, cy, 19.5, 0, TAU);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.beginPath(); ctx.arc(bx, cy, 19.5, 0, TAU);
+    ctx.strokeStyle = pal.gold; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(bx, cy, 16.5, 0, TAU);
+    ctx.fillStyle = speakerSeat.color || (party ? party.color : pal.gold); ctx.fill();
+    const showMpVotes = !sec.options || sec.options.showMpVotes !== false;
+    if (showMpVotes && speakerSeat.vote) drawVoteSeatMark(ctx, bx, cy, 16.5, speakerSeat.vote, pal);
+  } else {
+    ctx.beginPath(); ctx.arc(bx, cy, 16.5, 0, TAU);
+    ctx.fillStyle = colorWithAlpha(pal.gold, 0.10); ctx.fill();
+    ctx.strokeStyle = colorWithAlpha(pal.gold, 0.45); ctx.lineWidth = 1.2; ctx.stroke();
+    drawGavelMark(ctx, bx, cy, 15, party ? party.color : pal.gold);
+  }
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const tx = xL + padL + badgeSpace + gap;
+  setFont(ctx, 800, 10.5, FONT_SANS); ctx.fillStyle = pal.gold;
+  drawTracked(ctx, label, tx, top + 21, 1.5, 'left');
   setFont(ctx, 700, nameSize, FONT_SANS); ctx.fillStyle = rawName ? pal.ink : pal.muted;
-  ctx.fillText(name, x, top + h / 2 + 0.6);
-  x += nameW + 13;
+  ctx.fillText(nameShown, tx, top + 44);
   if (partyText) {
-    ctx.beginPath(); ctx.arc(x + 3.6, top + h / 2, 3.6, 0, TAU); ctx.fillStyle = party.color; ctx.fill();
+    const px = tx + nameW + 13;
+    ctx.beginPath(); ctx.arc(px + 3.4, top + 39, 3.4, 0, TAU); ctx.fillStyle = party.color; ctx.fill();
     setFont(ctx, 600, 12.5, FONT_SANS); ctx.fillStyle = pal.muted;
-    ctx.fillText(partyText, x + 12, top + h / 2 + 0.6);
+    ctx.fillText(partyText, px + 11, top + 44);
   }
   ctx.restore();
+  return hasSeat ? { type: 'seat', id: speakerSeat.partyId, vote: speakerSeat.vote, x: bx, y: cy, r: 24 } : null;
 }
 
 function drawParliamentPoster(ctx, sec, pal, opts = {}) {
@@ -3087,7 +3139,11 @@ function drawParliamentPoster(ctx, sec, pal, opts = {}) {
       label: t('descriptionBadge')
     });
   }
-  drawSpeakerPlaque(ctx, pal, sec);
+  const speakerPartyId = (sec.options && sec.options.showSpeaker) ? effectiveSpeakerPartyId(sec) : '';
+  const layout = total > 0
+    ? computeParliamentLayout(sec.parties, { speakerPartyId })
+    : { seats: [], dotR: 0, total: 0, speakerSeat: null };
+  const speakerHit = drawSpeakerPlaque(ctx, pal, sec, layout.speakerSeat);
   drawRim(ctx, pal);
   drawParliamentWell(ctx, pal, sec, total, threshold);
 
@@ -3099,18 +3155,9 @@ function drawParliamentPoster(ctx, sec, pal, opts = {}) {
   }
 
   const hits = [];
+  if (speakerHit) hits.push(speakerHit);
   if (total > 0) {
-    const layout = computeParliamentLayout(sec.parties);
     const hoverId = opts.forExport ? null : ui.hoverParty;
-    const speakerPartyId = (sec.options && sec.options.showSpeaker) ? effectiveSpeakerPartyId(sec) : '';
-    let speakerSeat = null;
-    if (speakerPartyId) {
-      const candidates = layout.seats.filter(s => s.partyId === speakerPartyId);
-      if (candidates.length) {
-        speakerSeat = candidates.reduce((a, b) =>
-          Math.hypot(b.x - 800, b.y - 700) < Math.hypot(a.x - 800, a.y - 700) ? b : a);
-      }
-    }
     for (const s of layout.seats) {
       const isHover = !!hoverId && s.partyId === hoverId;
       const dim = !!hoverId && !isHover;
@@ -3122,7 +3169,6 @@ function drawParliamentPoster(ctx, sec, pal, opts = {}) {
         ring: !!(sec.options.showCoalition && party && party.coalition),
         ringColor: pal.ring
       });
-      if (s === speakerSeat) drawSpeakerSeatMark(ctx, s.x, s.y, s.r, pal, dim);
     }
     for (const s of layout.seats) hits.push({ type: 'seat', id: s.partyId, vote: s.vote, x: s.x, y: s.y, r: s.r + 5 });
   }
