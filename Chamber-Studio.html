@@ -672,6 +672,25 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline-color: #cc
 .stance-seg button.active[data-stance="neutral"] { color: #7a5a00; background: #fdf3dc; box-shadow: inset 0 0 0 1px #e7c67a; }
 .stance-seg button.active[data-stance="oppose"] { color: #b42318; background: #fdebe9; box-shadow: inset 0 0 0 1px #efaaa3; }
 
+/* 最高法院：派系内部投票配置 */
+.court-vote { display: flex; flex-direction: column; gap: 5px; min-width: 0; margin-top: 2px; }
+.court-vote-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; font-size: 11.5px; font-weight: 700; color: #5c5c5c; }
+.court-vote-total { flex: none; font-size: 11px; font-weight: 600; color: #8a8a8a; font-variant-numeric: tabular-nums; }
+.court-vote-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cv-item { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 5px 5px 4px; border: 1px solid #e2e2e2; border-radius: 8px; background: #ffffff; }
+.cv-name { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.cv-name::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.cv-support .cv-name { color: #157a46; }
+.cv-neutral .cv-name { color: #8a6500; }
+.cv-oppose .cv-name { color: #b42318; }
+.cv-stepper { display: flex; align-items: stretch; justify-content: space-between; min-width: 0; overflow: hidden; border: 1px solid #d5d5d5; border-radius: 6px; background: #ffffff; }
+.cv-stepper button { flex: none; width: 23px; height: 26px; padding: 0; border: 0; background: #f4f4f4; color: #333333; font-size: 15px; font-weight: 700; line-height: 1; cursor: pointer; }
+.cv-stepper button:hover:not(:disabled) { background: #fdecec; color: #b00000; }
+.cv-stepper button:disabled { opacity: .32; cursor: default; }
+.cv-stepper input { flex: 1; min-width: 0; width: 100%; height: 26px; padding: 0; border: 0; outline: none; background: transparent; color: #0c0c0c; text-align: center; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.cv-stepper input::-webkit-outer-spin-button, .cv-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cv-stepper:focus-within { border-color: #cc0000; box-shadow: 0 0 0 2px rgba(204, 0, 0, .12); }
+
 .attitude-card, .vote-card { background: #fafafa; border-color: #e6e6e6; border-radius: 10px; }
 .attitude-card[data-attitude="support"] { border-color: #b7dcc6; }
 .attitude-card[data-attitude="neutral"] { border-color: #e7c67a; }
@@ -972,7 +991,7 @@ const I18N = {
     sectionParties: '政党与席位', sectionFactions: '大法官派系',
     totalCountSeats: '合计 {n} 席', totalCountJustices: '合计 {n} 位',
     helpParliament: '用 ↑ ↓ 调整政党从左到右的座次；点亮星标加入执政联盟。各党的党内支持率与弃权率决定其席位如何分为赞成 / 弃权 / 反对，每一席都会按表决态度标记。',
-    helpCourt: '用 ↑ ↓ 调整派系从左到右的座次；每位大法官是一枚徽章，徽章数量由席位数决定。',
+    helpCourt: '用 ↑ ↓ 调整派系从左到右的座次；每位大法官是一枚圆点，席位数量由席位数决定；派系内部投票可把席位拆分为支持 / 中立 / 反对。',
     emptyParliament: '还没有政党，点击下方按钮开始添加。', emptyCourt: '还没有派系，点击下方按钮开始添加。',
     addParty: '添加政党', addFaction: '添加派系', addHint: '{n} / {max}',
     moveUp: '上移', moveDown: '下移', changeColor: '更改颜色', delete: '删除',
@@ -982,6 +1001,9 @@ const I18N = {
     seatsMeta: '席位', coalitionBtn: '执政联盟', coalitionBtnTitle: '标记为执政联盟成员',
     stanceLabel: '态度', support: '支持', neutral: '中立', oppose: '反对', stanceAria: '对当前法案/案件的态度',
     stanceLabel: '公开立场', support: '支持', neutral: '中立', oppose: '反对', stanceAria: '该党派或派系对当前法案/案件的公开立场',
+    courtVoteLabel: '派系内部投票', courtVoteTotal: '共 {seats} 席', courtVoteInputAria: '{stance}票数（共 {seats} 席）', courtVoteDec: '减少一席{stance}票', courtVoteInc: '增加一席{stance}票',
+    attitudeNoteCourt: '按各派系内部投票结果逐席汇总',
+    attitudeRuleCourt: '按各派系内部投票结果逐席统计：支持票多于反对票判为支持，反对多于支持判为反对，其余为中立。',
     ratioLabel: '党内议员支持率', ratioAria: '党内议员对该法案的支持比率',
     abstainLabel: '党内议员弃权率', abstainAria: '党内议员对该法案的弃权比率（支持率与弃权率合计不超过 100%）',
     ratioOut: '预计：<span class="vs-yes">赞成 <b>{yes}</b></span><span class="vs-abstain">弃权 <b>{abstain}</b></span><span class="vs-no">反对 <b>{no}</b></span>',
@@ -1132,7 +1154,7 @@ const I18N = {
     sectionParties: 'Parties & Seats', sectionFactions: 'Justice Factions',
     totalCountSeats: 'Total {n} seats', totalCountJustices: 'Total {n} justices',
     helpParliament: 'Use ↑ ↓ to reorder parties from left to right; tap the star to add a party to the governing coalition. Each party’s support and abstention rates determine how its seats split into yes / abstain / no, and every seat is marked accordingly.',
-    helpCourt: 'Use ↑ ↓ to reorder factions from left to right; each justice is one badge, set by seat count.',
+    helpCourt: 'Use ↑ ↓ to reorder factions from left to right; each justice is one dot, set by seat count; internal faction votes split those seats into support / neutral / oppose.',
     emptyParliament: 'No parties yet. Use the button below to add one.', emptyCourt: 'No factions yet. Use the button below to add one.',
     addParty: 'Add party', addFaction: 'Add faction', addHint: '{n} / {max}',
     moveUp: 'Move up', moveDown: 'Move down', changeColor: 'Change color', delete: 'Delete',
@@ -1141,6 +1163,9 @@ const I18N = {
     factionNameAria: 'Faction name', factionNamePh: 'Faction name', factionTagAria: 'Faction ideology tag', factionTagPh: 'Ideology tag, e.g. Textualist',
     seatsMeta: 'Seats', coalitionBtn: 'Coalition', coalitionBtnTitle: 'Mark as governing coalition member',
     stanceLabel: 'Stance', support: 'Support', neutral: 'Neutral', oppose: 'Oppose', stanceAria: 'Public stance on the current bill/case',
+    courtVoteLabel: 'Internal faction vote', courtVoteTotal: '{seats} seats total', courtVoteInputAria: '{stance} votes (out of {seats} seats)', courtVoteDec: 'Move one seat from {stance}', courtVoteInc: 'Move one seat to {stance}',
+    attitudeNoteCourt: 'Aggregated from each faction’s internal votes',
+    attitudeRuleCourt: 'Counted from each faction’s internal votes: support wins when support votes exceed oppose votes, oppose wins when the reverse, otherwise neutral.',
     ratioLabel: 'MP support within party', ratioAria: 'Share of the party’s MPs supporting the bill',
     abstainLabel: 'MP abstention within party', abstainAria: 'Share of the party’s MPs abstaining on the bill (support + abstention cannot exceed 100%)',
     ratioOut: 'Projected: <span class="vs-yes">yes <b>{yes}</b></span><span class="vs-abstain">abstain <b>{abstain}</b></span><span class="vs-no">no <b>{no}</b></span>',
@@ -1722,6 +1747,86 @@ function partyVoteSplit(item) {
 function partyYesSeats(item) {
   return partyVoteSplit(item).yes;
 }
+const COURT_VOTE_KEYS = ['support', 'neutral', 'oppose'];
+function defaultCourtVotesForStance(stance, seats) {
+  const n = clamp(Math.round(Number(seats) || 0), 0, MAX_COURT_SEATS);
+  const st = normalizeStance(stance);
+  if (st === 'support') return { support: n, neutral: 0, oppose: 0 };
+  if (st === 'oppose') return { support: 0, neutral: 0, oppose: n };
+  return { support: 0, neutral: n, oppose: 0 };
+}
+function hasCourtVoteFields(item) {
+  return !!item && COURT_VOTE_KEYS.some(k => {
+    const f = 'vote' + k.charAt(0).toUpperCase() + k.slice(1);
+    return item[f] !== undefined && item[f] !== null && item[f] !== '';
+  });
+}
+function scaleCourtVotes(counts, targetSeats) {
+  const target = clamp(Math.round(Number(targetSeats) || 0), 0, MAX_COURT_SEATS);
+  const clean = {
+    support: Math.max(0, Math.round(Number(counts.support) || 0)),
+    neutral: Math.max(0, Math.round(Number(counts.neutral) || 0)),
+    oppose: Math.max(0, Math.round(Number(counts.oppose) || 0))
+  };
+  if (target <= 0) return { support: 0, neutral: 0, oppose: 0 };
+  const sum = clean.support + clean.neutral + clean.oppose;
+  if (sum <= 0) return null;
+  if (sum === target) return clean;
+  const raw = COURT_VOTE_KEYS.map(k => clean[k] * target / sum);
+  const out = raw.map(Math.floor);
+  let rem = target - out.reduce((a, b) => a + b, 0);
+  const order = [0, 1, 2].sort((a, b) => (raw[b] - out[b]) - (raw[a] - out[a]) || a - b);
+  for (let i = 0; i < rem; i++) out[order[i % 3]]++;
+  return { support: out[0], neutral: out[1], oppose: out[2] };
+}
+function normalizeCourtVotes(item, seats) {
+  const target = clamp(Math.round(Number(seats) || 0), 0, MAX_COURT_SEATS);
+  if (!hasCourtVoteFields(item)) return defaultCourtVotesForStance(item && item.stance, target);
+  const scaled = scaleCourtVotes({
+    support: item.voteSupport,
+    neutral: item.voteNeutral,
+    oppose: item.voteOppose
+  }, target);
+  return scaled || defaultCourtVotesForStance(item && item.stance, target);
+}
+function courtVoteSplit(item) {
+  const seats = clamp(Math.round(Number(item && item.seats) || 0), 0, MAX_COURT_SEATS);
+  const votes = normalizeCourtVotes(item, seats);
+  return { seats, support: votes.support, neutral: votes.neutral, oppose: votes.oppose };
+}
+function writeCourtVotes(item, votes) {
+  item.voteSupport = votes.support;
+  item.voteNeutral = votes.neutral;
+  item.voteOppose = votes.oppose;
+  return votes;
+}
+function setCourtVote(item, key, rawValue) {
+  if (!item || !COURT_VOTE_KEYS.includes(key)) return;
+  const seats = clamp(Math.round(Number(item.seats) || 0), 0, MAX_COURT_SEATS);
+  if (seats <= 0) { writeCourtVotes(item, { support: 0, neutral: 0, oppose: 0 }); return; }
+  const sp = courtVoteSplit(item);
+  const v = clamp(Math.round(Number(rawValue) || 0), 0, seats);
+  const others = COURT_VOTE_KEYS.filter(k => k !== key);
+  const rest = seats - v;
+  const a = sp[others[0]], b = sp[others[1]];
+  const out = { support: 0, neutral: 0, oppose: 0 };
+  out[key] = v;
+  if (a + b <= 0) {
+    // 其他两类都为 0 时平均分配余下席位，奇数余量给中立或反对
+    const firstKey = key === 'neutral' ? 'oppose' : 'neutral';
+    const secondKey = others.find(k => k !== firstKey);
+    out[firstKey] = Math.ceil(rest / 2);
+    out[secondKey] = rest - out[firstKey];
+  } else {
+    const exact = rest * a / (a + b);
+    let na = Math.floor(exact);
+    if (exact - na >= 0.5) na++;
+    na = Math.min(rest, Math.max(0, na));
+    out[others[0]] = na;
+    out[others[1]] = rest - na;
+  }
+  writeCourtVotes(item, out);
+}
 function getVoteResult(sec) {
   const list = Array.isArray(sec.parties) ? sec.parties : [];
   const total = sumSeats(list);
@@ -1744,13 +1849,22 @@ function getVoteResult(sec) {
 function getAttitude(sec, mode = ui.mode) {
   const list = getList(sec, mode) || [];
   const total = sumSeats(list);
-  let support = 0, oppose = 0;
-  for (const it of list) {
-    const s = Number(it.seats) || 0;
-    if (it.stance === 'support') support += s;
-    else if (it.stance === 'oppose') oppose += s;
+  let support = 0, oppose = 0, neutral = 0;
+  if (mode === 'court') {
+    for (const it of list) {
+      const sp = courtVoteSplit(it);
+      support += sp.support;
+      neutral += sp.neutral;
+      oppose += sp.oppose;
+    }
+  } else {
+    for (const it of list) {
+      const s = Number(it.seats) || 0;
+      if (it.stance === 'support') support += s;
+      else if (it.stance === 'oppose') oppose += s;
+    }
+    neutral = Math.max(0, total - support - oppose);
   }
-  const neutral = Math.max(0, total - support - oppose);
   let key = 'neutral';
   if (total > 0) {
     if (support > oppose) key = 'support';
@@ -1870,13 +1984,22 @@ function normalizeSection(raw, mode) {
     const fallbackColor = ADD_COLORS[i % ADD_COLORS.length];
     const stance = normalizeStance(p.stance);
     if (isCourt) {
+      const votes = normalizeCourtVotes({
+        stance,
+        voteSupport: p.voteSupport,
+        voteNeutral: p.voteNeutral,
+        voteOppose: p.voteOppose
+      }, seats);
       return {
         id,
         name: typeof p.name === 'string' ? p.name.slice(0, MAX_NAME_LEN) : (i === 0 ? t('newFaction') : t('factionNumber', { n: i + 1 })),
         tag: typeof p.tag === 'string' ? p.tag.slice(0, MAX_TAG_LEN) : '',
         color: sanitizeColor(p.color, fallbackColor),
         seats,
-        stance
+        stance,
+        voteSupport: votes.support,
+        voteNeutral: votes.neutral,
+        voteOppose: votes.oppose
       };
     }
     const supportRatio = normalizeRatio(p.supportRatio, stance);
@@ -3215,10 +3338,27 @@ function drawCourtGroups(ctx, pal, sec, opts) {
   const factionList = sec.factions.filter(f => (Number(f.seats) || 0) > 0);
   const keys = showAtt ? ['support', 'oppose', 'neutral'] : ['all'];
   const groups = [];
+  // 首席大法官的红色圆环跟随其所属派系内部票数最多的那一组（并列时按 支持 → 反对 → 中立）
+  let chiefGroupKey = null;
+  if (showAtt && chiefId) {
+    const chiefFac = factionList.find(f => f.id === chiefId);
+    if (chiefFac) {
+      const csp = courtVoteSplit(chiefFac);
+      chiefGroupKey = ['support', 'oppose', 'neutral'].reduce((best, k) => (csp[k] > csp[best] ? k : best), 'support');
+    }
+  }
 
   for (const key of keys) {
-    const facs = factionList.filter(f => !showAtt || normalizeStance(f.stance) === key);
-    const n = facs.reduce((s, f) => s + (Number(f.seats) || 0), 0);
+    let facs;
+    if (showAtt) {
+      facs = factionList.map(f => {
+        const part = courtVoteSplit(f)[key];
+        return part > 0 ? { ...f, part } : null;
+      }).filter(Boolean);
+    } else {
+      facs = factionList.map(f => ({ ...f, part: Number(f.seats) || 0 }));
+    }
+    const n = facs.reduce((s, f) => s + (Number(f.part) || 0), 0);
     if (!n) continue;
     const label = showAtt ? t(key) : t('benchConference');
     const countTxt = String(n);
@@ -3229,7 +3369,7 @@ function drawCourtGroups(ctx, pal, sec, opts) {
     const pills = [];
     setFont(ctx, 800, 17, FONT_SANS);
     facs.forEach(f => {
-      const tSeats = String(f.seats);
+      const tSeats = String(f.part);
       const pw = Math.max(42, ctx.measureText(tSeats).width + 26), ph = 34;
       pills.push({ text: tSeats, w: pw, h: ph, color: f.color });
       headerW += pw + 8;
@@ -3304,8 +3444,8 @@ function drawCourtGroups(ctx, pal, sec, opts) {
       // 派系圆点：纯色扁平，无渐变无图标；首席大法官仅加一圈细红环
       const seats = [];
       g.facs.forEach(f => {
-        const cnt = Math.max(0, Math.round(Number(f.seats) || 0));
-        const chiefAt = (chiefId && f.id === chiefId) ? Math.floor(cnt / 2) : -1;
+        const cnt = Math.max(0, Math.round(Number(f.part) || 0));
+        const chiefAt = (chiefId && f.id === chiefId && (!showAtt || g.key === chiefGroupKey)) ? Math.floor(cnt / 2) : -1;
         for (let j = 0; j < cnt; j++) seats.push({ color: f.color, factionId: f.id, isChief: j === chiefAt });
       });
       const dotsTop = gy + 52;
@@ -3852,7 +3992,7 @@ function attitudeCardInner(sec, mode) {
     + `<span><i class="dot neutral"></i>${t('neutral')}<b>${att.neutral}</b></span>`
     + `<span><i class="dot oppose"></i>${t('oppose')}<b>${att.oppose}</b></span>`
     + `</div>`
-    + `<p class="attitude-rule">${t('attitudeRule')}</p>`;
+    + `<p class="attitude-rule">${t(mode === 'court' ? 'attitudeRuleCourt' : 'attitudeRule')}</p>`;
 }
 function syncAttitudeCard() {
   const box = $('#attitudeCard');
@@ -4032,6 +4172,40 @@ function syncRatioRowUI(item, row) {
   const ap = row.querySelector('[data-abstain-pct]'); if (ap) ap.textContent = Math.min(ab, maxAb) + '%';
   const out = row.querySelector('[data-ratio-out]'); if (out) out.innerHTML = ratioOutHTML(item);
 }
+function courtVoteRowHTML(item) {
+  const sp = courtVoteSplit(item);
+  const labelOf = (key) => t(key);
+  const cell = (key) => {
+    const label = labelOf(key);
+    return `<div class="cv-item cv-${key}">`
+      + `<span class="cv-name">${label}</span>`
+      + `<div class="cv-stepper">`
+      + `<button type="button" data-action="court-vote-dec" data-vote="${key}" data-id="${item.id}" ${sp[key] <= 0 ? 'disabled' : ''} aria-label="${esc(t('courtVoteDec', { stance: label }))}" title="${esc(t('courtVoteDec', { stance: label }))}">−</button>`
+      + `<input type="number" inputmode="numeric" min="0" max="${sp.seats}" step="1" data-field="vote-${key}" data-id="${item.id}" value="${sp[key]}" aria-label="${esc(t('courtVoteInputAria', { stance: label, seats: sp.seats }))}">`
+      + `<button type="button" data-action="court-vote-inc" data-vote="${key}" data-id="${item.id}" ${sp[key] >= sp.seats ? 'disabled' : ''} aria-label="${esc(t('courtVoteInc', { stance: label }))}" title="${esc(t('courtVoteInc', { stance: label }))}">+</button>`
+      + `</div></div>`;
+  };
+  return `<div class="court-vote" data-court-vote="${item.id}">`
+    + `<div class="court-vote-head"><span>${t('courtVoteLabel')}</span><span class="court-vote-total">${esc(t('courtVoteTotal', { seats: sp.seats }))}</span></div>`
+    + `<div class="court-vote-grid">${COURT_VOTE_KEYS.map(cell).join('')}</div>`
+    + `</div>`;
+}
+function syncCourtVoteRowUI(item, row) {
+  if (!item || !row) return;
+  const box = row.querySelector('.court-vote');
+  if (!box) return;
+  const sp = courtVoteSplit(item);
+  COURT_VOTE_KEYS.forEach(key => {
+    const inp = box.querySelector(`[data-field="vote-${key}"]`);
+    if (inp) { inp.max = String(sp.seats); inp.value = String(sp[key]); }
+    const dec = box.querySelector(`[data-action="court-vote-dec"][data-vote="${key}"]`);
+    const inc = box.querySelector(`[data-action="court-vote-inc"][data-vote="${key}"]`);
+    if (dec) dec.disabled = sp[key] <= 0;
+    if (inc) inc.disabled = sp[key] >= sp.seats;
+  });
+  const total = box.querySelector('.court-vote-total');
+  if (total) total.textContent = t('courtVoteTotal', { seats: sp.seats });
+}
 
 function partyRowHTML(item, idx, list, mode) {
   const isCourt = mode === 'court';
@@ -4052,7 +4226,7 @@ function partyRowHTML(item, idx, list, mode) {
       + `<input class="input name-input" data-field="name" type="text" maxlength="${MAX_NAME_LEN}" value="${esc(item.name)}" placeholder="${esc(t('factionNamePh'))}" aria-label="${esc(t('factionNameAria'))}">${del}</div>`
       + `<div class="row-meta"><input class="input tag-input" data-field="tag" type="text" maxlength="${MAX_TAG_LEN}" value="${esc(item.tag || '')}" placeholder="${esc(t('factionTagPh'))}" aria-label="${esc(t('factionTagAria'))}">`
       + `${stepper}<span class="share" data-share="${item.id}">${pct}</span></div>`
-      + `${stanceHTML(item)}</div>`;
+      + `${stanceHTML(item)}${courtVoteRowHTML(item)}</div>`;
   }
   return `<div class="party-row" data-row-id="${item.id}">`
     + `<div class="row-main">${reorder}${swatch}`
@@ -4275,7 +4449,7 @@ function buildInspectorHTML() {
     </section>
 
     <section class="section">
-      <div class="section-head"><h3 class="section-title">${t(isCourt ? 'sectionAttitudeCase' : 'sectionBillVote')}</h3><span class="section-note">${t(isCourt ? 'attitudeNote' : 'billNote')}</span></div>
+      <div class="section-head"><h3 class="section-title">${t(isCourt ? 'sectionAttitudeCase' : 'sectionBillVote')}</h3><span class="section-note">${t(isCourt ? 'attitudeNoteCourt' : 'billNote')}</span></div>
       <div class="field">
         <label for="f-motion">${t(isCourt ? 'caseName' : 'billName')}</label>
         <input id="f-motion" class="input" data-field="motionName" type="text" maxlength="${MAX_MOTION_LEN}" value="${esc(sec.motionName)}" placeholder="${esc(t(isCourt ? 'casePh' : 'billPh'))}">
@@ -4407,7 +4581,13 @@ function setSeats(item, rawValue, mode, silent = false) {
   if (!isFinite(v)) v = 0;
   v = clamp(v, 0, Math.min(seatPerMax(mode), budget));
   const hitCap = (Number(rawValue) > Math.min(seatPerMax(mode), budget));
+  let courtVotes = null;
+  if (mode === 'court') {
+    const oldSplit = courtVoteSplit(item);
+    courtVotes = scaleCourtVotes(oldSplit, v) || defaultCourtVotesForStance(item.stance, v);
+  }
   item.seats = v;
+  if (courtVotes) writeCourtVotes(item, courtVotes);
   if (hitCap && !silent) {
     toast(mode === 'court'
       ? t('toastCapCourt', { n: MAX_COURT_SEATS })
@@ -4450,7 +4630,7 @@ inspectorEl.addEventListener('click', (e) => {
     }
     const id = uid(mode === 'court' ? 'f' : 'p');
     const color = nextColor(list);
-    if (mode === 'court') list.push({ id, name: t('newFaction'), tag: '', color, seats: 0, stance: 'neutral' });
+    if (mode === 'court') list.push({ id, name: t('newFaction'), tag: '', color, seats: 0, stance: 'neutral', voteSupport: 0, voteNeutral: 0, voteOppose: 0 });
     else list.push({ id, name: t('newParty'), short: 'P' + (list.length + 1), color, seats: 0, coalition: false, stance: 'neutral', supportRatio: 50, abstainRatio: 0 });
     ui.focus = { id, field: 'name' };
     renderInspector();
@@ -4522,6 +4702,11 @@ inspectorEl.addEventListener('click', (e) => {
       item.abstainRatio = Math.min(itemAbstainRatio(item), Math.max(0, 100 - itemSupportRatio(item)));
       const row = btn.closest('.party-row');
       if (row) syncRatioRowUI(item, row);
+    } else {
+      // 切换派系公开立场时，内部投票重置为该立场的统一结果；之后可逐席微调
+      writeCourtVotes(item, defaultCourtVotesForStance(st, item.seats));
+      const row = btn.closest('.party-row');
+      if (row) syncCourtVoteRowUI(item, row);
     }
     syncDerivedUI();
     draw();
@@ -4553,6 +4738,26 @@ inspectorEl.addEventListener('click', (e) => {
     const target = item.seats + (action === 'seat-inc' ? 1 : -1);
     setSeats(item, target, mode, false);
     resetRowInput(id, 'seats', item.seats);
+    if (mode === 'court') syncCourtVoteRowUI(item, btn.closest('.party-row'));
+    syncDerivedUI();
+    draw();
+    save();
+    return;
+  }
+  if (action === 'court-vote-dec' || action === 'court-vote-inc') {
+    if (mode !== 'court') return;
+    const id = btn.dataset.id;
+    const voteKey = btn.dataset.vote;
+    if (!COURT_VOTE_KEYS.includes(voteKey)) return;
+    const item = list.find(x => x.id === id);
+    if (!item) return;
+    const sp = courtVoteSplit(item);
+    if (action === 'court-vote-dec' && sp[voteKey] <= 0) return;
+    if (action === 'court-vote-inc' && sp[voteKey] >= sp.seats) return;
+    recordHistory('court-vote:' + id);
+    setCourtVote(item, voteKey, sp[voteKey] + (action === 'court-vote-inc' ? 1 : -1));
+    const row = btn.closest('.party-row');
+    syncCourtVoteRowUI(item, row);
     syncDerivedUI();
     draw();
     save();
@@ -4660,6 +4865,7 @@ inspectorEl.addEventListener('input', (e) => {
     setSeats(item, el.value, mode, true);
     const v = String(item.seats);
     if (el.value !== v) el.value = v;
+    if (mode === 'court') syncCourtVoteRowUI(item, row);
     syncDerivedUI();
     draw(); save();
   } else if (field === 'supportRatio' && mode === 'parliament') {
@@ -4677,6 +4883,16 @@ inspectorEl.addEventListener('input', (e) => {
     recordHistory('abstain:' + id);
     item.abstainRatio = clamp(raw, 0, Math.max(0, 100 - itemSupportRatio(item)));
     syncRatioRowUI(item, row);
+    syncDerivedUI();
+    draw(); save();
+  } else if (mode === 'court' && field.indexOf('vote-') === 0) {
+    const voteKey = field.slice(5);
+    if (!COURT_VOTE_KEYS.includes(voteKey) || el.value === '') return;
+    const v = Math.round(Number(el.value));
+    if (!isFinite(v)) return;
+    recordHistory('court-vote:' + id);
+    setCourtVote(item, voteKey, v);
+    syncCourtVoteRowUI(item, row);
     syncDerivedUI();
     draw(); save();
   }
@@ -4709,6 +4925,14 @@ inspectorEl.addEventListener('change', (e) => {
   }
   const field = el.dataset.field;
   if (!field) return;
+  if (mode === 'court' && field.indexOf('vote-') === 0) {
+    const row = el.closest('[data-row-id]');
+    if (!row) return;
+    const id = row.dataset.rowId;
+    const item = getList(sec, mode).find(x => x.id === id);
+    if (item) syncCourtVoteRowUI(item, row);
+    return;
+  }
   if (field === 'chiefFactionId') {
     recordHistory('chiefFaction');
     sec.chiefFactionId = el.value;
@@ -4788,6 +5012,7 @@ inspectorEl.addEventListener('change', (e) => {
     recordHistory('seats:' + id);
     if (el.value === '') { setSeats(item, 0, mode, false); el.value = item.seats; }
     else { setSeats(item, el.value, mode, false); if (String(item.seats) !== el.value) el.value = item.seats; }
+    if (mode === 'court') syncCourtVoteRowUI(item, row);
     syncDerivedUI();
     draw();
     save();
