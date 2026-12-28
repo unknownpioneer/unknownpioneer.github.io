@@ -1,0 +1,35 @@
+name: chamber-deploy
+
+on:
+  push:
+    paths:
+      - '.github/chamber-trigger-polish.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and update Chamber-Studio.html
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/chamber-new.html "https://aka.doubaocdn.com/s/tJ5MqwvGiS"
+          HASH=$(git hash-object /tmp/chamber-new.html)
+          echo "Downloaded hash: $HASH"
+          if [ "$HASH" = "4056899569f15d31cd4e5d85350cdc138b19fdcf" ]; then
+            cp /tmp/chamber-new.html Chamber-Studio.html
+            if git diff --quiet -- Chamber-Studio.html; then
+              echo "No content changes; skipping commit."
+              exit 0
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add Chamber-Studio.html
+            git commit -m "Update Chamber-Studio.html (clearer vote marks and poster tally)"
+            git push
+          else
+            echo "Hash mismatch"; exit 1
+          fi
