@@ -941,12 +941,8 @@ const MAX_TERM_LEN = 24;
 const MAX_MOTTO_LEN = 64;
 const MAX_CABINET = 12;
 const MODES = ['parliament', 'court', 'presidency', 'district'];
-const DISTRICT_CATS = [
-  { id: 'red', color: '#bb2719' },
-  { id: 'blue', color: '#3c88e8' },
-  { id: 'yellow', color: '#f2c15f' },
-  { id: 'gray', color: '#e6e6e6' }
-];
+const DISTRICT_UNASSIGNED_COLOR = '#e6e6e6';
+const LEGACY_DISTRICT_CAT_MAP = { red: 'p-usp', blue: 'p-pfjp', yellow: 'p-bwp', gray: '' };
 const DISTRICT_MAX_VOTES = 999;
 // Engolia 选区几何：坐标为 1837 × 1214 参考图像素空间；每个选区为多个环，anchor 为标签锚点
 const DISTRICT_GEOMETRY = {"frein":{"p":[[[479,38],[417,43],[415,61],[385,61],[383,74],[309,78],[301,99],[276,108],[270,141],[244,143],[241,153],[217,171],[188,173],[183,181],[150,181],[139,199],[131,199],[123,218],[107,218],[105,231],[92,244],[82,244],[75,256],[62,258],[61,288],[36,300],[31,362],[352,344],[424,330],[430,299],[459,295],[483,279]]],"a":[366,204],"r":114.5,"area":91317},"takatsuk":{"p":[[[480,37],[484,279],[560,319],[633,319],[701,329],[759,300],[800,244],[819,180],[846,158],[800,152],[796,92],[766,75],[754,60],[732,59],[696,34],[671,34],[647,22],[602,26],[597,18],[548,20],[527,33]]],"a":[626,172],"r":147.0,"area":87807},"kreuto":{"p":[[[810,249],[799,246],[759,301],[701,330],[633,320],[560,320],[484,280],[459,296],[430,300],[425,330],[471,360],[471,464],[483,459],[550,469],[624,505],[686,524],[734,530],[757,504],[759,489],[744,439],[758,392],[817,361]]],"a":[656,417],"r":93.3,"area":60307},"teinel":{"p":[[[470,360],[428,330],[352,345],[22,366],[30,449],[43,458],[47,470],[48,520],[66,520],[80,554],[106,571],[210,569],[380,581],[425,558],[419,500],[471,465]]],"a":[310,461],"r":115.0,"area":90665},"mimadan":{"p":[[[499,680],[468,618],[428,559],[374,583],[210,570],[107,572],[123,582],[127,594],[157,600],[157,631],[216,630],[221,768],[208,769],[199,781],[161,783],[153,793],[172,809],[214,824],[317,817],[444,831],[490,824],[489,799],[509,741]]],"a":[371,703],"r":121.0,"area":74204},"baket":{"p":[[[28,843],[27,859],[6,877],[1,900],[0,973],[26,994],[31,1037],[47,1041],[56,1054],[74,1058],[76,1072],[95,1073],[100,1088],[132,1107],[152,1107],[159,1119],[195,1120],[206,1134],[291,1139],[294,1148],[320,1148],[359,1080],[349,1000],[300,931],[223,851],[214,825],[178,813],[152,794],[89,801],[80,815]]],"a":[145,954],"r":126.5,"area":85628},"akhtinge":{"p":[[[215,824],[224,851],[301,931],[350,1000],[360,1080],[321,1148],[481,1154],[548,1087],[579,1040],[599,932],[549,900],[590,882],[592,869],[491,824],[451,832],[332,818]]],"a":[467,989],"r":120.2,"area":82259},"tanovorona":{"p":[[[420,500],[426,558],[469,618],[501,684],[510,741],[490,799],[492,824],[595,871],[623,868],[704,885],[779,869],[826,870],[809,840],[819,779],[779,661],[786,617],[769,600],[752,557],[733,531],[686,525],[624,506],[550,470],[483,460]]],"a":[651,730],"r":143.4,"area":116207},"new_engolia":{"p":[[[847,158],[820,180],[801,243],[811,249],[817,360],[880,369],[932,412],[951,472],[941,530],[910,566],[947,572],[988,566],[1020,523],[1039,430],[1087,398],[1044,340],[1029,203],[1061,186],[1063,168],[1039,168],[1032,160]]],"a":[929,269],"r":110.6,"area":68878},"tsvillevka":{"p":[[[1030,200],[1045,340],[1088,397],[1105,389],[1201,399],[1348,448],[1381,472],[1411,476],[1411,460],[1379,460],[1366,449],[1358,385],[1367,349],[1384,335],[1387,305],[1454,307],[1479,300],[1454,191],[1429,164],[1176,167],[1142,164],[1125,154],[1084,156],[1064,168],[1061,187]]],"a":[1257,289],"r":122.0,"area":93786},"york":{"p":[[[1040,430],[1021,523],[991,566],[1016,605],[1041,630],[1082,741],[1133,785],[1145,778],[1221,769],[1312,800],[1364,794],[1389,769],[1413,768],[1413,758],[1401,749],[1407,702],[1423,693],[1467,686],[1467,676],[1439,659],[1411,659],[1391,638],[1369,638],[1362,627],[1362,597],[1370,579],[1439,579],[1439,567],[1430,563],[1430,547],[1413,532],[1413,498],[1421,480],[1381,473],[1348,449],[1195,399],[1100,390]]],"a":[1201,579],"r":165.5,"area":131995},"central":{"p":[[[990,566],[956,573],[910,568],[871,590],[891,620],[851,641],[800,631],[787,618],[780,661],[820,779],[810,840],[827,871],[837,877],[1077,849],[1113,865],[1089,820],[1131,782],[1080,740],[1040,630],[1015,605]]],"a":[944,739],"r":128.0,"area":73888},"los_rico":{"p":[[[1169,960],[1139,900],[1116,869],[1081,850],[853,880],[826,871],[779,870],[704,886],[623,869],[598,871],[590,883],[550,900],[600,930],[580,1040],[549,1087],[482,1155],[543,1154],[547,1161],[563,1161],[573,1178],[600,1179],[621,1192],[652,1192],[657,1197],[798,1182],[807,1195],[1013,1201],[1023,1213],[1060,1202],[1093,1205],[1130,1138],[1159,1051]]],"a":[981,1032],"r":170.2,"area":189383},"faira":{"p":[[[1335,799],[1312,801],[1217,770],[1140,780],[1090,820],[1170,960],[1160,1051],[1131,1138],[1094,1205],[1100,1211],[1275,1208],[1281,1197],[1379,1193],[1386,1183],[1398,1182],[1427,1134],[1462,1042],[1465,997],[1479,969],[1456,926],[1427,925],[1427,911],[1419,905],[1419,875],[1400,873],[1368,844],[1321,842],[1321,811],[1334,807]]],"a":[1312,1019],"r":148.6,"area":120212},"meloyabe":{"p":[[[1565,861],[1521,860],[1520,872],[1505,872],[1503,888],[1481,893],[1475,919],[1457,926],[1480,969],[1467,993],[1463,1042],[1428,1134],[1399,1182],[1426,1182],[1445,1170],[1470,1170],[1474,1162],[1501,1162],[1508,1150],[1517,1148],[1521,1121],[1505,1118],[1498,1091],[1482,1074],[1480,962],[1486,952],[1517,951],[1548,933],[1552,905],[1565,892]]],"a":[1471,1127],"r":36.4,"area":15868},"water":{"p":[[[820,360],[760,390],[745,439],[760,489],[758,504],[734,531],[753,557],[770,600],[800,630],[851,640],[890,620],[870,590],[909,568],[908,562],[940,530],[950,469],[928,408],[880,370]]],"a":[853,481],"r":95.5,"area":42905},"miziugh":{"p":[[[1755,14],[1733,3],[1659,0],[1642,5],[1627,26],[1597,27],[1595,41],[1582,49],[1582,63],[1558,71],[1555,91],[1540,96],[1538,118],[1521,129],[1519,141],[1492,161],[1430,164],[1455,191],[1480,300],[1505,300],[1516,307],[1517,315],[1528,315],[1537,292],[1552,292],[1571,273],[1619,273],[1636,291],[1675,286],[1684,245],[1674,179],[1698,63],[1742,54],[1772,37]]],"a":[1590,188],"r":85.3,"area":52275},"aya":{"p":[[[1823,48],[1783,47],[1782,36],[1775,35],[1742,55],[1700,60],[1675,179],[1685,251],[1714,241],[1719,221],[1747,198],[1751,185],[1769,185],[1788,169],[1824,169],[1836,160],[1836,63],[1826,58]]],"a":[1775,109],"r":63.5,"area":22037}};
@@ -1161,14 +1157,15 @@ const I18N = {
     sectionDistrictChamber: '选区图信息', sectionDistrictChamberNote: '显示在海报顶部',
     districtDescriptionLabel: 'Description（简介）', districtDescriptionPh: '简要介绍这次选区分配；留空则海报不显示', districtDescriptionAria: '选区图简介',
     sectionDistricts: '选区与票数', totalCountDistricts: '合计 {n} 个选区', totalCountVotes: '合计 {n} 票', totalCountDistrictVotes: '{n} 个选区 · {votes} 票',
-    helpDistricts: '以英戈利亚（Engolia）为版图，共 18 个选区。每个选区的票数可单独增减；地图上的票数标注、图例合计与过半门槛会自动重算。',
-    districtVotesAria: '该选区票数', districtVoteDec: '减少一票', districtVoteInc: '增加一票', districtCategoryAria: '选区归属阵营',
-    catRed: '政府阵营', catBlue: '反对阵营', catYellow: '关键选区', catGray: '未定 / 其他',
+    helpDistricts: '以英戈利亚（Engolia）为版图，共 18 个选区。每个选区可指定归属政党（选项来自 Parliament 中已有的政党），票数也可单独增减；地图配色、图例合计与过半门槛会自动重算。',
+    districtPartySourceHint: '政党选项与颜色跟随 Parliament 中已有的政党；删除政党后，对应选区会变为“未分配”。',
+    districtVotesAria: '该选区票数', districtVoteDec: '减少一票', districtVoteInc: '增加一票', districtPartyAria: '所属政党',
+    districtPartyUnassigned: '未分配',
     optShowLabels: '显示选区名称', optShowLabelsDesc: '在地图上标注各选区名称',
     optShowVotes: '显示选区票数', optShowVotesDesc: '在每个选区内显示该选区所值票数',
-    optShowLegend: '显示图例', optShowLegendDesc: '在右侧显示四个阵营的选区数与合计票数',
+    optShowLegend: '显示图例', optShowLegendDesc: '在右侧显示各政党赢得的选区数与合计票数',
     totalCaptionDistrict: 'TOTAL VOTES · 总票数', pillMajorityVotes: '过半门槛 {n} 票', pillAwaitVotes: '等待配置票数',
-    districtLegendTitle: '选区归属', districtLegendStat: '{count} 个选区 · {votes} 票',
+    districtLegendTitle: '政党分布', districtLegendStat: '{count} 个选区 · {votes} 票',
     summaryDistrictTotal: '英戈利亚共有 <b>{n}</b> 个选区、合计 <b>{total}</b> 票，过半门槛为 <b>{threshold}</b> 票',
     summaryDistrictEmpty: '尚未配置选区票数',
     summaryDistrictCat: '{name} <b>{count}</b> 个选区 / <b>{votes}</b> 票',
@@ -1342,14 +1339,15 @@ const I18N = {
     sectionDistrictChamber: 'Map details', sectionDistrictChamberNote: 'Shown at top of poster',
     districtDescriptionLabel: 'Description', districtDescriptionPh: 'Briefly describe this district allocation; leave empty to hide from the poster', districtDescriptionAria: 'District map description',
     sectionDistricts: 'Districts & Votes', totalCountDistricts: 'Total {n} districts', totalCountVotes: 'Total {n} votes', totalCountDistrictVotes: '{n} districts · {votes} votes',
-    helpDistricts: 'Based on the Engolia map with 18 districts. Set each district’s vote value independently; map labels, legend totals, and the majority threshold update automatically.',
-    districtVotesAria: 'District votes', districtVoteDec: 'Decrease by one vote', districtVoteInc: 'Increase by one vote', districtCategoryAria: 'District category',
-    catRed: 'Government', catBlue: 'Opposition', catYellow: 'Key races', catGray: 'Undecided / Other',
+    helpDistricts: 'Based on the Engolia map with 18 districts. Assign each district to a party (options come from the parties in Parliament) and set its vote value independently; map colors, legend totals, and the majority threshold update automatically.',
+    districtPartySourceHint: 'Party options and colors follow the parties in Parliament. If a party is deleted, its districts become “Unassigned”.',
+    districtVotesAria: 'District votes', districtVoteDec: 'Decrease by one vote', districtVoteInc: 'Increase by one vote', districtPartyAria: 'Party affiliation',
+    districtPartyUnassigned: 'Unassigned',
     optShowLabels: 'Show district names', optShowLabelsDesc: 'Label each district on the map',
     optShowVotes: 'Show district votes', optShowVotesDesc: 'Show each district’s vote value on the map',
-    optShowLegend: 'Show legend', optShowLegendDesc: 'Show the four categories with district counts and vote totals on the right',
+    optShowLegend: 'Show legend', optShowLegendDesc: 'Show each party’s district wins and vote totals on the right',
     totalCaptionDistrict: 'TOTAL VOTES', pillMajorityVotes: 'Majority {n} votes', pillAwaitVotes: 'Awaiting votes',
-    districtLegendTitle: 'Key districts', districtLegendStat: '{count} districts · {votes} votes',
+    districtLegendTitle: 'Party breakdown', districtLegendStat: '{count} districts · {votes} votes',
     summaryDistrictTotal: '<b>{n}</b> Engolia districts, <b>{total}</b> votes in total, with a <b>{threshold}</b>-vote majority threshold',
     summaryDistrictEmpty: 'No district votes configured yet',
     summaryDistrictCat: '{name} <b>{count}</b> districts / <b>{votes}</b> votes',
@@ -1395,24 +1393,24 @@ const DEFAULT_ZH = {
     description: '',
     options: { showLabels: true, showVotes: true, showLegend: true },
     districts: [
-      { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 12, category: 'red' },
-      { id: 'takatsuk', name: 'Takatsuk', nameZh: '塔卡楚克', votes: 12, category: 'blue' },
-      { id: 'kreuto', name: 'Kreuto', nameZh: '克罗伊托', votes: 8, category: 'blue' },
-      { id: 'teinel', name: 'Teinel', nameZh: '泰内尔', votes: 12, category: 'red' },
-      { id: 'mimadan', name: 'Mimadan', nameZh: '米马丹', votes: 10, category: 'red' },
-      { id: 'baket', name: 'Baket', nameZh: '巴凯特', votes: 12, category: 'yellow' },
-      { id: 'akhtinge', name: 'Akhtinge', nameZh: '阿克廷格', votes: 11, category: 'yellow' },
-      { id: 'tanovorona', name: 'Tanovorona', nameZh: '塔诺沃罗纳', votes: 16, category: 'red' },
-      { id: 'new_engolia', name: 'New Engolia', nameZh: '新英戈利亚', votes: 9, category: 'gray' },
-      { id: 'tsvillevka', name: 'Tsvillevka', nameZh: '齐维列夫卡', votes: 13, category: 'yellow' },
-      { id: 'york', name: 'York', nameZh: '约克', votes: 18, category: 'blue' },
-      { id: 'central', name: 'Central', nameZh: '中央区', votes: 11, category: 'red' },
-      { id: 'los_rico', name: 'Los Rico', nameZh: '洛斯里科', votes: 26, category: 'red' },
-      { id: 'faira', name: 'Faira', nameZh: '法伊拉', votes: 16, category: 'blue' },
-      { id: 'meloyabe', name: 'Meloyabe', nameZh: '梅洛亚贝', votes: 3, category: 'gray' },
-      { id: 'water', name: 'Water', nameZh: '沃特', votes: 6, category: 'blue' },
-      { id: 'miziugh', name: 'Miziugh', nameZh: '米齐格', votes: 7, category: 'yellow' },
-      { id: 'aya', name: 'Aya', nameZh: '阿亚', votes: 3, category: 'blue' }
+      { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 12, partyId: 'p-usp' },
+      { id: 'takatsuk', name: 'Takatsuk', nameZh: '塔卡楚克', votes: 12, partyId: 'p-cps' },
+      { id: 'kreuto', name: 'Kreuto', nameZh: '克罗伊托', votes: 8, partyId: 'p-bwp' },
+      { id: 'teinel', name: 'Teinel', nameZh: '泰内尔', votes: 12, partyId: 'p-usp' },
+      { id: 'mimadan', name: 'Mimadan', nameZh: '米马丹', votes: 10, partyId: 'p-nfp' },
+      { id: 'baket', name: 'Baket', nameZh: '巴凯特', votes: 12, partyId: 'p-nfp' },
+      { id: 'akhtinge', name: 'Akhtinge', nameZh: '阿克廷格', votes: 11, partyId: 'p-bwp' },
+      { id: 'tanovorona', name: 'Tanovorona', nameZh: '塔诺沃罗纳', votes: 16, partyId: 'p-usp' },
+      { id: 'new_engolia', name: 'New Engolia', nameZh: '新英戈利亚', votes: 9, partyId: 'p-pfjp' },
+      { id: 'tsvillevka', name: 'Tsvillevka', nameZh: '齐维列夫卡', votes: 13, partyId: 'p-ind' },
+      { id: 'york', name: 'York', nameZh: '约克', votes: 18, partyId: 'p-pfjp' },
+      { id: 'central', name: 'Central', nameZh: '中央区', votes: 11, partyId: 'p-pfjp' },
+      { id: 'los_rico', name: 'Los Rico', nameZh: '洛斯里科', votes: 26, partyId: 'p-usp' },
+      { id: 'faira', name: 'Faira', nameZh: '法伊拉', votes: 16, partyId: 'p-nfp' },
+      { id: 'meloyabe', name: 'Meloyabe', nameZh: '梅洛亚贝', votes: 3, partyId: 'p-bwp' },
+      { id: 'water', name: 'Water', nameZh: '沃特', votes: 6, partyId: 'p-usp' },
+      { id: 'miziugh', name: 'Miziugh', nameZh: '米齐格', votes: 7, partyId: 'p-nfp' },
+      { id: 'aya', name: 'Aya', nameZh: '阿亚', votes: 3, partyId: 'p-cps' }
     ]
   },
   court: {
@@ -1489,24 +1487,24 @@ const DEFAULT_EN = {
     description: '',
     options: { showLabels: true, showVotes: true, showLegend: true },
     districts: [
-      { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 12, category: 'red' },
-      { id: 'takatsuk', name: 'Takatsuk', nameZh: '塔卡楚克', votes: 12, category: 'blue' },
-      { id: 'kreuto', name: 'Kreuto', nameZh: '克罗伊托', votes: 8, category: 'blue' },
-      { id: 'teinel', name: 'Teinel', nameZh: '泰内尔', votes: 12, category: 'red' },
-      { id: 'mimadan', name: 'Mimadan', nameZh: '米马丹', votes: 10, category: 'red' },
-      { id: 'baket', name: 'Baket', nameZh: '巴凯特', votes: 12, category: 'yellow' },
-      { id: 'akhtinge', name: 'Akhtinge', nameZh: '阿克廷格', votes: 11, category: 'yellow' },
-      { id: 'tanovorona', name: 'Tanovorona', nameZh: '塔诺沃罗纳', votes: 16, category: 'red' },
-      { id: 'new_engolia', name: 'New Engolia', nameZh: '新英戈利亚', votes: 9, category: 'gray' },
-      { id: 'tsvillevka', name: 'Tsvillevka', nameZh: '齐维列夫卡', votes: 13, category: 'yellow' },
-      { id: 'york', name: 'York', nameZh: '约克', votes: 18, category: 'blue' },
-      { id: 'central', name: 'Central', nameZh: '中央区', votes: 11, category: 'red' },
-      { id: 'los_rico', name: 'Los Rico', nameZh: '洛斯里科', votes: 26, category: 'red' },
-      { id: 'faira', name: 'Faira', nameZh: '法伊拉', votes: 16, category: 'blue' },
-      { id: 'meloyabe', name: 'Meloyabe', nameZh: '梅洛亚贝', votes: 3, category: 'gray' },
-      { id: 'water', name: 'Water', nameZh: '沃特', votes: 6, category: 'blue' },
-      { id: 'miziugh', name: 'Miziugh', nameZh: '米齐格', votes: 7, category: 'yellow' },
-      { id: 'aya', name: 'Aya', nameZh: '阿亚', votes: 3, category: 'blue' }
+      { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 12, partyId: 'p-usp' },
+      { id: 'takatsuk', name: 'Takatsuk', nameZh: '塔卡楚克', votes: 12, partyId: 'p-cps' },
+      { id: 'kreuto', name: 'Kreuto', nameZh: '克罗伊托', votes: 8, partyId: 'p-bwp' },
+      { id: 'teinel', name: 'Teinel', nameZh: '泰内尔', votes: 12, partyId: 'p-usp' },
+      { id: 'mimadan', name: 'Mimadan', nameZh: '米马丹', votes: 10, partyId: 'p-nfp' },
+      { id: 'baket', name: 'Baket', nameZh: '巴凯特', votes: 12, partyId: 'p-nfp' },
+      { id: 'akhtinge', name: 'Akhtinge', nameZh: '阿克廷格', votes: 11, partyId: 'p-bwp' },
+      { id: 'tanovorona', name: 'Tanovorona', nameZh: '塔诺沃罗纳', votes: 16, partyId: 'p-usp' },
+      { id: 'new_engolia', name: 'New Engolia', nameZh: '新英戈利亚', votes: 9, partyId: 'p-pfjp' },
+      { id: 'tsvillevka', name: 'Tsvillevka', nameZh: '齐维列夫卡', votes: 13, partyId: 'p-ind' },
+      { id: 'york', name: 'York', nameZh: '约克', votes: 18, partyId: 'p-pfjp' },
+      { id: 'central', name: 'Central', nameZh: '中央区', votes: 11, partyId: 'p-pfjp' },
+      { id: 'los_rico', name: 'Los Rico', nameZh: '洛斯里科', votes: 26, partyId: 'p-usp' },
+      { id: 'faira', name: 'Faira', nameZh: '法伊拉', votes: 16, partyId: 'p-nfp' },
+      { id: 'meloyabe', name: 'Meloyabe', nameZh: '梅洛亚贝', votes: 3, partyId: 'p-bwp' },
+      { id: 'water', name: 'Water', nameZh: '沃特', votes: 6, partyId: 'p-usp' },
+      { id: 'miziugh', name: 'Miziugh', nameZh: '米齐格', votes: 7, partyId: 'p-nfp' },
+      { id: 'aya', name: 'Aya', nameZh: '阿亚', votes: 3, partyId: 'p-cps' }
     ]
   },
   court: {
@@ -1749,10 +1747,51 @@ function defaultData() {
     district: clone(defaultSection('district'))
   };
 }
-function districtCategory(id) {
-  const cat = DISTRICT_CATS.find(c => c.id === id) || DISTRICT_CATS[3];
-  const key = 'cat' + cat.id.charAt(0).toUpperCase() + cat.id.slice(1);
-  return { id: cat.id, color: cat.color, name: t(key) };
+function districtPartyColorText(hex, light = false) {
+  const raw = String(hex || '').replace('#', '').trim();
+  let r = 200, g = 200, b = 200;
+  if (raw.length === 3) { r = parseInt(raw[0] + raw[0], 16); g = parseInt(raw[1] + raw[1], 16); b = parseInt(raw[2] + raw[2], 16); }
+  else if (raw.length >= 6) { r = parseInt(raw.slice(0, 2), 16); g = parseInt(raw.slice(2, 4), 16); b = parseInt(raw.slice(4, 6), 16); }
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  if (Number.isNaN(lum)) return light ? '#161616' : '#ffffff';
+  if (light) return lum > 0.72 ? '#161616' : '#ffffff';
+  return lum > 0.62 ? '#161616' : '#ffffff';
+}
+function isLightHex(hex) {
+  return districtPartyColorText(hex, false) === '#161616';
+}
+function districtParty(partyId) {
+  const p = findPartyById(partyId);
+  if (p) {
+    const name = partyPlainName(p) || p.id;
+    const short = String(p.short || '').trim();
+    return { id: p.id, name, short, color: sanitizeColor(p.color, '#8a94a3'), unassigned: false };
+  }
+  return { id: '', name: t('districtPartyUnassigned'), short: '', color: DISTRICT_UNASSIGNED_COLOR, unassigned: true };
+}
+function districtPartyTotals(sec) {
+  const map = new Map();
+  for (const p of parliamentParties()) map.set(p.id, { count: 0, votes: 0 });
+  map.set('', { count: 0, votes: 0 });
+  ((sec && sec.districts) || []).forEach(d => {
+    const id = findPartyById(d.partyId) ? d.partyId : '';
+    if (!map.has(id)) map.set(id, { count: 0, votes: 0 });
+    const e = map.get(id);
+    e.count += 1;
+    e.votes += Number(d.votes) || 0;
+  });
+  return map;
+}
+function districtLegendEntries(sec) {
+  const totals = districtPartyTotals(sec);
+  const entries = [];
+  for (const p of parliamentParties()) {
+    const st = totals.get(p.id);
+    if (st && st.count > 0) entries.push({ ...districtParty(p.id), count: st.count, votes: st.votes });
+  }
+  const un = totals.get('');
+  if (un && un.count > 0) entries.push({ ...districtParty(''), count: un.count, votes: un.votes });
+  return entries;
 }
 function districtTotalVotes(sec) {
   return ((sec && sec.districts) || []).reduce((s, d) => s + (Number(d.votes) || 0), 0);
@@ -1760,16 +1799,6 @@ function districtTotalVotes(sec) {
 function districtThreshold(sec) {
   const total = districtTotalVotes(sec);
   return total > 0 ? Math.floor(total / 2) + 1 : 0;
-}
-function districtCategoryTotals(sec) {
-  const out = {};
-  DISTRICT_CATS.forEach(c => { out[c.id] = { count: 0, votes: 0 }; });
-  ((sec && sec.districts) || []).forEach(d => {
-    const k = DISTRICT_CATS.some(c => c.id === d.category) ? d.category : 'gray';
-    out[k].count += 1;
-    out[k].votes += Number(d.votes) || 0;
-  });
-  return out;
 }
 function districtMapName(d) {
   return String((d && d.name) || '').trim();
@@ -2080,8 +2109,11 @@ function normalizeSection(raw, mode) {
         const n = Number(src.votes);
         const votes = (src.votes === undefined || src.votes === null || src.votes === '' || !isFinite(n))
           ? d.votes : clamp(Math.round(n), 0, DISTRICT_MAX_VOTES);
-        const category = DISTRICT_CATS.some(c => c.id === src.category) ? src.category : d.category;
-        return { id: d.id, name: d.name, nameZh: d.nameZh, votes, category };
+        let partyId;
+        if (typeof src.partyId === 'string') partyId = src.partyId;
+        else if (src.category && Object.prototype.hasOwnProperty.call(LEGACY_DISTRICT_CAT_MAP, src.category)) partyId = LEGACY_DISTRICT_CAT_MAP[src.category];
+        else partyId = d.partyId || '';
+        return { id: d.id, name: d.name, nameZh: d.nameZh, votes, partyId };
       });
     }
     return out;
@@ -2234,6 +2266,10 @@ function normalizeData(raw) {
   if (raw.court && typeof raw.court === 'object') out.court = normalizeSection(raw.court, 'court');
   if (raw.presidency && typeof raw.presidency === 'object') out.presidency = normalizeSection(raw.presidency, 'presidency');
   if (raw.district && typeof raw.district === 'object') out.district = normalizeSection(raw.district, 'district');
+  const validPartyIds = new Set((out.parliament.parties || []).map(p => p.id));
+  ((out.district && out.district.districts) || []).forEach(d => {
+    if (d.partyId && !validPartyIds.has(d.partyId)) d.partyId = '';
+  });
   return linkPresidencyParties(out);
 }
 
@@ -4072,9 +4108,8 @@ function drawDistrictLabel(ctx, d, geom, tf, cat, showLabels, showVotes, hoverId
   const ay = tf.oy + geom.a[1] * tf.s;
   const radius = Math.max(12, (geom.r || 80) * tf.s);
   const mapName = districtMapName(d).toUpperCase();
-  const darkText = cat.id === 'yellow' || cat.id === 'gray';
-  const mainCol = darkText ? '#161616' : '#ffffff';
-  const subCol = darkText ? 'rgba(22,22,22,.72)' : 'rgba(255,255,255,.86)';
+  const mainCol = districtPartyColorText(cat.color, false);
+  const subCol = mainCol === '#161616' ? 'rgba(22,22,22,.72)' : 'rgba(255,255,255,.86)';
   const dim = !!hoverId && hoverId !== d.id;
   let nameSize = radius < 26 ? 7.4 : radius < 38 ? 8.8 : radius < 54 ? 10.4 : clamp(radius * 0.18, 11, 13.4);
   if (showLabels && mapName) {
@@ -4118,28 +4153,28 @@ function drawDistrictLabel(ctx, d, geom, tf, cat, showLabels, showVotes, hoverId
   ctx.restore();
 }
 function drawDistrictLegend(ctx, sec, pal, x, y, w) {
-  const totals = districtCategoryTotals(sec);
+  const entries = districtLegendEntries(sec);
   ctx.save();
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   districtCtxFont(ctx, 13.5, 800);
   ctx.fillStyle = pal.muted;
   drawTracked(ctx, t('districtLegendTitle'), x, y + 12, 1.2, 'left');
-  // 图三式短下划线：黄色细条作为“Key races”强调
+  // 图三式短下划线：黄色细条强调图例标题
   ctx.fillStyle = '#f2c15f';
   ctx.fillRect(x, y + 21, 56, 3.4);
   let cy = y + 56;
-  for (const base of DISTRICT_CATS) {
-    const cat = districtCategory(base.id);
-    const st = totals[cat.id] || { count: 0, votes: 0 };
+  const step = entries.length > 8 ? 38 : entries.length > 6 ? 46 : 52;
+  const statGap = step >= 50 ? 23 : step >= 44 ? 21 : 18;
+  for (const it of entries) {
     roundRectPath(ctx, x + 0.5, cy - 6.5, 15, 15, 3.2);
-    ctx.fillStyle = cat.color; ctx.fill();
-    if (cat.id === 'gray') { ctx.strokeStyle = 'rgba(0,0,0,.14)'; ctx.lineWidth = 1; ctx.stroke(); }
+    ctx.fillStyle = it.color; ctx.fill();
+    if (it.unassigned || isLightHex(it.color)) { ctx.strokeStyle = 'rgba(0,0,0,.16)'; ctx.lineWidth = 1; ctx.stroke(); }
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    districtCtxFont(ctx, 13.2, 700); ctx.fillStyle = pal.ink;
-    ctx.fillText(ellipsize(ctx, cat.name, w - 24), x + 24, cy + 1.5);
-    districtCtxFont(ctx, 11.3, 500); ctx.fillStyle = pal.muted;
-    ctx.fillText(ellipsize(ctx, t('districtLegendStat', { count: st.count, votes: st.votes }), w - 2), x, cy + 24);
-    cy += 54;
+    districtCtxFont(ctx, 12.4, 700); ctx.fillStyle = pal.ink;
+    ctx.fillText(ellipsize(ctx, it.name, w - 24), x + 24, cy + 1.5);
+    districtCtxFont(ctx, 11, 500); ctx.fillStyle = pal.muted;
+    ctx.fillText(ellipsize(ctx, t('districtLegendStat', { count: it.count, votes: it.votes }), w - 2), x, cy + statGap);
+    cy += step;
   }
   ctx.restore();
 }
@@ -4170,7 +4205,7 @@ function drawDistrictPoster(ctx, sec, pal, opts = {}) {
     top = 204 + descH + 16;
   }
 
-  // 地图区：右侧留出 214px 窄栏放“Key districts”图例，风格参考 CNN 平面州图
+  // 地图区：右侧留出 214px 窄栏放政党图例
   const boxX = 66, boxW = 1196, bottom = 948;
   const boxH = Math.max(360, bottom - top);
   const scale = Math.min(boxW / 1837, boxH / 1214);
@@ -4184,7 +4219,7 @@ function drawDistrictPoster(ctx, sec, pal, opts = {}) {
   for (const d of districts) {
     const geom = DISTRICT_GEOMETRY[d.id];
     if (!geom) continue;
-    const cat = districtCategory(d.category);
+    const cat = districtParty(d.partyId);
     const dim = !!hoverId && hoverId !== d.id;
     ctx.globalAlpha = dim ? 0.36 : 1;
     districtPolyPath(ctx, geom, tf);
@@ -4205,7 +4240,7 @@ function drawDistrictPoster(ctx, sec, pal, opts = {}) {
   for (const d of districts) {
     const geom = DISTRICT_GEOMETRY[d.id];
     if (!geom) continue;
-    const cat = districtCategory(d.category);
+    const cat = districtParty(d.partyId);
     drawDistrictLabel(ctx, d, geom, tf, cat, showLabels, showVotes, hoverId);
   }
   ctx.restore();
@@ -4218,7 +4253,7 @@ function drawDistrictPoster(ctx, sec, pal, opts = {}) {
     hits.push({ type: 'district', id: d.id, polys });
   }
 
-  if (showLegend) drawDistrictLegend(ctx, sec, pal, 1304, 218, 212);
+  if (showLegend) drawDistrictLegend(ctx, sec, pal, 1278, 218, 240);
 
   // 右下角极简署名行
   ctx.save();
@@ -4294,7 +4329,7 @@ function showTooltipFor(id, px, py, wrapW, seatVote) {
     const sec = data.district;
     const d = (sec.districts || []).find(x => x.id === id);
     if (!d) { hideTooltip(); return; }
-    const cat = districtCategory(d.category);
+    const cat = districtParty(d.partyId);
     const total = districtTotalVotes(sec);
     const pct = total > 0 ? formatPct(d.votes / total * 100) : '0%';
     const sub = districtSecondaryName(d);
@@ -4562,11 +4597,13 @@ function updateStageBar() {
     const parts = [];
     if (totalVotes > 0) parts.push(t('summaryDistrictTotal', { n: dList.length, total: totalVotes, threshold }));
     else parts.push(t('summaryDistrictEmpty'));
-    const totals = districtCategoryTotals(sec);
-    for (const c of DISTRICT_CATS) {
-      const st = totals[c.id];
-      if (st && st.count > 0) parts.push(t('summaryDistrictCat', { name: esc(districtCategory(c.id).name), count: st.count, votes: st.votes }));
+    const totals = districtPartyTotals(sec);
+    for (const p of parliamentParties()) {
+      const st = totals.get(p.id);
+      if (st && st.count > 0) parts.push(t('summaryDistrictCat', { name: esc(partyPlainName(p) || p.id), count: st.count, votes: st.votes }));
     }
+    const un = totals.get('');
+    if (un && un.count > 0) parts.push(t('summaryDistrictCat', { name: esc(t('districtPartyUnassigned')), count: un.count, votes: un.votes }));
     $('#stageSummary').innerHTML = joinSummary(parts);
     return;
   }
@@ -4655,7 +4692,7 @@ function syncDerivedUI() {
     if (totalEl) totalEl.textContent = String(totalVotes);
     dList.forEach(it => {
       const dot = document.querySelector(`[data-dot="${it.id}"]`);
-      if (dot) dot.style.background = districtCategory(it.category).color;
+      if (dot) { const dp = districtParty(it.partyId); dot.style.background = dp.color; dot.title = dp.name; }
       const row = $(`[data-row-id="${it.id}"]`);
       if (row) {
         const inp = row.querySelector('[data-field="votes"]');
@@ -4923,10 +4960,13 @@ function buildPresidencyInspectorHTML() {
 }
 
 function districtRowHTML(item, idx, total) {
-  const cat = districtCategory(item.category);
+  const cat = districtParty(item.partyId);
   const pct = total > 0 ? formatPct(item.votes / total * 100) : '0%';
   const sub = districtSecondaryName(item);
-  const opts = DISTRICT_CATS.map(c => `<option value="${c.id}" ${c.id === item.category ? 'selected' : ''}>${esc(districtCategory(c.id).name)}</option>`).join('');
+  const ps = parliamentParties();
+  const hasParty = ps.some(p => p.id === item.partyId);
+  const opts = `<option value="" ${!hasParty ? 'selected' : ''}>${esc(t('districtPartyUnassigned'))}</option>`
+    + ps.map(p => `<option value="${esc(p.id)}" ${p.id === item.partyId ? 'selected' : ''}>${esc(partyOptionLabel(p) || p.id)}</option>`).join('');
   const stepper = `<div class="stepper" aria-label="${esc(t('districtVotesAria'))}">`
     + `<button type="button" data-action="district-vote-dec" data-id="${item.id}" ${item.votes <= 0 ? 'disabled' : ''} aria-label="${esc(t('districtVoteDec'))}" title="${esc(t('districtVoteDec'))}">−</button>`
     + `<input data-field="votes" data-id="${item.id}" type="number" inputmode="numeric" min="0" max="${DISTRICT_MAX_VOTES}" value="${item.votes}" aria-label="${esc(t('districtVotesAria'))}">`
@@ -4939,7 +4979,7 @@ function districtRowHTML(item, idx, total) {
     + `<span class="district-share" data-share="${item.id}">${pct}</span>`
     + `</div>`
     + `<div class="row-meta district-meta">`
-    + `<select class="select cat-select" data-field="category" data-id="${item.id}" aria-label="${esc(t('districtCategoryAria'))}">${opts}</select>`
+    + `<select class="select cat-select" data-field="partyId" data-id="${item.id}" aria-label="${esc(t('districtPartyAria'))}">${opts}</select>`
     + `${stepper}`
     + `</div></div>`;
 }
@@ -4989,6 +5029,7 @@ function buildDistrictInspectorHTML() {
         <span class="count-pill">${t('totalCountDistrictVotes', { n: list.length, votes: `<span id="seatTotal">${total}</span>` })}</span>
       </div>
       <p class="section-help">${t('helpDistricts')}</p>
+      <p class="hint" style="margin:-2px 0 10px;">${t('districtPartySourceHint')}</p>
       <div class="party-list" id="partyList">
         ${list.map((it, i) => districtRowHTML(it, i, total)).join('')}
       </div>
@@ -5306,6 +5347,7 @@ inspectorEl.addEventListener('click', (e) => {
       const clearLink = (obj) => { if (obj && obj.partyId === id) obj.partyId = ''; };
       clearLink(data.presidency.president);
       (data.presidency.cabinet || []).forEach(clearLink);
+      ((data.district && data.district.districts) || []).forEach(clearLink);
     }
     if (ui.hoverParty === id) ui.hoverParty = null;
     renderInspector();
@@ -5600,12 +5642,12 @@ inspectorEl.addEventListener('change', (e) => {
   }
   const field = el.dataset.field;
   if (!field) return;
-  if (mode === 'district' && field === 'category') {
+  if (mode === 'district' && field === 'partyId') {
     const id = el.dataset.id || (el.closest('[data-row-id]') || { dataset: {} }).dataset.rowId;
     const item = (sec.districts || []).find(x => x.id === id);
     if (!item) return;
-    recordHistory('cat:' + id);
-    item.category = DISTRICT_CATS.some(c => c.id === el.value) ? el.value : item.category;
+    recordHistory('party:' + id);
+    item.partyId = (el.value && findPartyById(el.value)) ? el.value : '';
     syncDerivedUI();
     draw();
     save();
