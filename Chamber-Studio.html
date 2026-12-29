@@ -1168,6 +1168,15 @@ const I18N = {
     sectionDistricts: '选区与票数', totalCountDistricts: '合计 {n} 个选区', totalCountVotes: '合计 {n} 票', totalCountDistrictVotes: '{n} 个选区 · {votes} 票',
     helpDistricts: '以英戈利亚（Engolia）为版图，共 18 个选区。每个选区可指定归属政党（选项来自 Parliament 中已有的政党）、选举模式（赢者通吃 / 比例代表），票数也可单独增减；地图配色、图例合计与过半门槛会自动重算。',
     districtPartySourceHint: '政党选项与颜色跟随 Parliament 中已有的政党；删除政党后，对应选区会变为“未分配”。',
+    sectionDistrictMajor: '主要政党对决', sectionDistrictMajorNote: '双方票数争夺条与胜出标记',
+    helpDistrictMajor: '选择两个政党作为主要政党：海报右侧会显示双方票数争夺条（中间斜纹为其他政党票数），并在地图上标出最终胜出的政党。',
+    majorPartyA: '主要政党 A', majorPartyB: '主要政党 B', majorPartyAria: '选择主要政党',
+    majorNone: '未选择', majorTitle: '主要政党对决', majorThreshold: '过半 {n} 票',
+    majorOthers: '其他政党 {n} 票', majorWinner: '{name} 胜出', majorLead: '领先 {n} 票', majorTie: '双方平票',
+    majorWinEyebrow: '最终胜出', majorWinnerVotes: '{n} 票 · 领先 {lead} 票', majorWinnerTie: '{n} 票 · 双方平票',
+    summaryDistrictMajor: '主要政党对决：<b>{a}</b> {va} 票 对 <b>{b}</b> {vb} 票，{result}',
+    summaryDistrictMajorWin: '<span class="sum-good">{name} 胜出</span>（领先 {lead} 票）',
+    summaryDistrictMajorTie: '双方平票',
     districtVotesAria: '该选区票数', districtVoteDec: '减少一票', districtVoteInc: '增加一票', districtPartyAria: '所属政党',
     districtPartyUnassigned: '未分配',
     districtSystemAria: '选举模式', sysWta: '赢者通吃', sysWtaShort: 'WTA', sysPr: '比例代表', sysPrShort: 'PR',
@@ -1354,6 +1363,15 @@ const I18N = {
     sectionDistricts: 'Districts & Votes', totalCountDistricts: 'Total {n} districts', totalCountVotes: 'Total {n} votes', totalCountDistrictVotes: '{n} districts · {votes} votes',
     helpDistricts: 'Based on the Engolia map with 18 districts. For each district, assign a party (options come from the parties in Parliament), choose an electoral system (winner-take-all or proportional representation), and set its vote value independently; map colors, legend totals, and the majority threshold update automatically.',
     districtPartySourceHint: 'Party options and colors follow the parties in Parliament. If a party is deleted, its districts become “Unassigned”.',
+    sectionDistrictMajor: 'Major-Party Matchup', sectionDistrictMajorNote: 'Vote battle bar and winner mark',
+    helpDistrictMajor: 'Choose two parties as the major parties: a vote battle bar appears in the poster sidebar (the hatched middle shows other parties’ votes), and the overall winner is marked on the map.',
+    majorPartyA: 'Major party A', majorPartyB: 'Major party B', majorPartyAria: 'Choose a major party',
+    majorNone: 'Not selected', majorTitle: 'Major-party matchup', majorThreshold: 'Majority {n}',
+    majorOthers: 'Other parties {n}', majorWinner: '{name} wins', majorLead: 'Leads by {n}', majorTie: 'Tied',
+    majorWinEyebrow: 'FINAL WINNER', majorWinnerVotes: '{n} votes · leads by {lead}', majorWinnerTie: '{n} votes · tied',
+    summaryDistrictMajor: 'Major-party matchup: <b>{a}</b> {va} votes vs <b>{b}</b> {vb} votes — {result}',
+    summaryDistrictMajorWin: '<span class="sum-good">{name} wins</span> (by {lead} votes)',
+    summaryDistrictMajorTie: 'tied',
     districtVotesAria: 'District votes', districtVoteDec: 'Decrease by one vote', districtVoteInc: 'Increase by one vote', districtPartyAria: 'Party affiliation',
     districtPartyUnassigned: 'Unassigned',
     districtSystemAria: 'Electoral system', sysWta: 'Winner-take-all', sysWtaShort: 'WTA', sysPr: 'Proportional', sysPrShort: 'PR',
@@ -1408,6 +1426,8 @@ const DEFAULT_ZH = {
     title: '英戈利亚选区图',
     subtitle: '全国选区分配 · 18 个选区',
     description: '',
+    majorPartyA: 'p-usp',
+    majorPartyB: 'p-nfp',
     options: { showLabels: true, showVotes: true, showLegend: true, showSystems: true },
     districts: [
       { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 19, partyId: 'p-usp', system: 'wta' },
@@ -1502,6 +1522,8 @@ const DEFAULT_EN = {
     title: 'Engolia Electoral Map',
     subtitle: 'National district allocation · 18 districts',
     description: '',
+    majorPartyA: 'p-usp',
+    majorPartyB: 'p-nfp',
     options: { showLabels: true, showVotes: true, showLegend: true, showSystems: true },
     districts: [
       { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 19, partyId: 'p-usp', system: 'wta' },
@@ -1835,6 +1857,26 @@ function districtThreshold(sec) {
   const total = districtTotalVotes(sec);
   return total > 0 ? Math.floor(total / 2) + 1 : 0;
 }
+function districtMajorInfo(sec) {
+  if (!sec) return null;
+  const ps = parliamentParties();
+  const valid = (id) => !!id && ps.some(p => p.id === id);
+  const aid = valid(sec.majorPartyA) ? sec.majorPartyA : '';
+  const bid = valid(sec.majorPartyB) ? sec.majorPartyB : '';
+  if (!aid || !bid || aid === bid) return null;
+  const totals = districtPartyTotals(sec);
+  const va = (totals.get(aid) || {}).votes || 0;
+  const vb = (totals.get(bid) || {}).votes || 0;
+  const total = districtTotalVotes(sec);
+  const threshold = districtThreshold(sec);
+  const a = districtParty(aid), b = districtParty(bid);
+  const winner = va > vb ? a : vb > va ? b : null;
+  return {
+    a, b, va, vb, total, threshold,
+    others: Math.max(0, total - va - vb),
+    winner, lead: Math.abs(va - vb)
+  };
+}
 function districtMapName(d) {
   return String((d && d.name) || '').trim();
 }
@@ -2127,6 +2169,7 @@ function normalizeSection(raw, mode) {
   if (mode === 'district') {
     const out = {
       eyebrow: def.eyebrow, title: def.title, subtitle: def.subtitle, description: '',
+      majorPartyA: def.majorPartyA || '', majorPartyB: def.majorPartyB || '',
       options: clone(def.options), districts: clone(def.districts)
     };
     if (!raw || typeof raw !== 'object') return out;
@@ -2134,6 +2177,8 @@ function normalizeSection(raw, mode) {
     out.title = str(raw.title, def.title, MAX_TITLE_LEN);
     out.subtitle = str(raw.subtitle, def.subtitle, MAX_SUBTITLE_LEN);
     out.description = str(raw.description, '', MAX_DESCRIPTION_LEN);
+    if (typeof raw.majorPartyA === 'string') out.majorPartyA = raw.majorPartyA.slice(0, 64);
+    if (typeof raw.majorPartyB === 'string') out.majorPartyB = raw.majorPartyB.slice(0, 64);
     if (raw.options && typeof raw.options === 'object') {
       for (const k of Object.keys(out.options)) if (typeof raw.options[k] === 'boolean') out.options[k] = raw.options[k];
     }
@@ -4293,6 +4338,140 @@ function drawDistrictLegend(ctx, sec, pal, x, y, w) {
     cy += step;
   }
   ctx.restore();
+  return entries.length ? (cy - step + statGap + 12) : (y + 34);
+}
+function drawDistrictMajorPanel(ctx, sec, pal, x, y, w) {
+  const info = districtMajorInfo(sec);
+  if (!info || info.total <= 0) return 0;
+  const { a, b, va, vb, total, threshold, others, winner, lead } = info;
+  const half = w / 2 - 4;
+  ctx.save();
+  ctx.textBaseline = 'alphabetic';
+  // 标题行与过半提示
+  districtCtxFont(ctx, 13, 800); ctx.fillStyle = pal.muted; ctx.textAlign = 'left';
+  drawTracked(ctx, t('majorTitle'), x, y + 10, 1.2, 'left');
+  districtCtxFont(ctx, 10.8, 700); ctx.fillStyle = pal.muted; ctx.textAlign = 'right';
+  ctx.fillText(t('majorThreshold', { n: threshold }), x + w, y + 10);
+  ctx.fillStyle = '#f2c15f'; ctx.fillRect(x, y + 18, 50, 3.2);
+
+  // 双方名称与票数
+  const cy = y + 45;
+  const drawSide = (p, votes, isRight) => {
+    const voteTxt = String(votes);
+    districtCtxFont(ctx, 13.5, 800);
+    const voteW = ctx.measureText(voteTxt).width;
+    const dotW = 9, gap = 5;
+    const maxName = Math.max(24, half - dotW - gap - voteW - gap);
+    let nm = p.short && (currentLang === 'en' || (p.name || '').length > 8) ? (p.name || p.short) : (p.name || p.short);
+    districtCtxFont(ctx, 12.2, 700);
+    if (ctx.measureText(nm).width > maxName && p.short) nm = p.short;
+    nm = ellipsize(ctx, nm, maxName);
+    const nameW = ctx.measureText(nm).width;
+    ctx.textBaseline = 'middle';
+    if (!isRight) {
+      roundRectPath(ctx, x, cy - dotW / 2, dotW, dotW, 2.4); ctx.fillStyle = p.color; ctx.fill();
+      districtCtxFont(ctx, 12.2, 700); ctx.fillStyle = pal.ink; ctx.textAlign = 'left';
+      ctx.fillText(nm, x + dotW + gap, cy + 0.5);
+      districtCtxFont(ctx, 13.5, 800); ctx.fillStyle = pal.ink; ctx.textAlign = 'left';
+      ctx.fillText(voteTxt, x + dotW + gap + nameW + gap, cy + 0.5);
+    } else {
+      roundRectPath(ctx, x + w - dotW, cy - dotW / 2, dotW, dotW, 2.4); ctx.fillStyle = p.color; ctx.fill();
+      districtCtxFont(ctx, 12.2, 700); ctx.fillStyle = pal.ink; ctx.textAlign = 'right';
+      ctx.fillText(nm, x + w - dotW - gap, cy + 0.5);
+      districtCtxFont(ctx, 13.5, 800); ctx.fillStyle = pal.ink; ctx.textAlign = 'right';
+      ctx.fillText(voteTxt, x + w - dotW - gap - nameW - gap, cy + 0.5);
+    }
+  };
+  drawSide(a, va, false);
+  drawSide(b, vb, true);
+
+  // 争夺条：A 在左，B 在右，中间斜纹为其他政党
+  const by = y + 62, bh = 28, br = 4;
+  const wA = total > 0 ? w * va / total : 0;
+  const wB = total > 0 ? w * vb / total : 0;
+  const wO = Math.max(0, w - wA - wB);
+  ctx.save();
+  roundRectPath(ctx, x, by, w, bh, br); ctx.clip();
+  ctx.fillStyle = '#eef1f4'; ctx.fillRect(x, by, w, bh);
+  if (wO > 0.5) {
+    const midX = x + wA;
+    ctx.save(); ctx.beginPath(); ctx.rect(midX, by, wO, bh); ctx.clip();
+    ctx.fillStyle = '#e9eef3'; ctx.fillRect(midX, by, wO, bh);
+    ctx.strokeStyle = '#c1cbd6'; ctx.lineWidth = 3.4;
+    for (let sx = midX - bh; sx < midX + wO + bh; sx += 9) {
+      ctx.beginPath(); ctx.moveTo(sx, by + bh); ctx.lineTo(sx + bh, by); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if (wA > 0.2) { ctx.fillStyle = a.color; ctx.fillRect(x, by, wA, bh); }
+  if (wB > 0.2) { ctx.fillStyle = b.color; ctx.fillRect(x + w - wB, by, wB, bh); }
+  ctx.fillStyle = '#ffffff';
+  if (wA > 1 && (wO > 0.5 || wB > 0.5)) ctx.fillRect(x + wA - 1, by, 2, bh);
+  if (wB > 1 && (wO > 0.5 || wA > 0.5)) ctx.fillRect(x + w - wB - 1, by, 2, bh);
+  ctx.restore();
+  // 过半虚线（阈值位置）
+  const tx = x + w * threshold / total;
+  ctx.save();
+  ctx.setLineDash([4, 4]); ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(255,255,255,.72)';
+  ctx.beginPath(); ctx.moveTo(tx, by - 7); ctx.lineTo(tx, by + bh + 7); ctx.stroke();
+  ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = pal.ink;
+  ctx.beginPath(); ctx.moveTo(tx, by - 7); ctx.lineTo(tx, by + bh + 7); ctx.stroke();
+  ctx.restore();
+
+  // 结果行
+  const vy = y + 116;
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  if (winner) {
+    const wVotes = winner.id === a.id ? va : vb;
+    drawStar(ctx, x + 6, vy - 0.5, 5.8, 2.4, 5, winner.color);
+    districtCtxFont(ctx, 13.6, 800); ctx.fillStyle = pal.ink;
+    ctx.fillText(ellipsize(ctx, t('majorWinner', { name: winner.name }), w - 18), x + 18, vy);
+    districtCtxFont(ctx, 11.2, 600); ctx.fillStyle = pal.muted;
+    ctx.fillText(ellipsize(ctx, t('majorLead', { n: lead }), w * 0.42), x, vy + 21);
+    ctx.textAlign = 'right';
+    ctx.fillText(t('majorOthers', { n: others }), x + w, vy + 21);
+  } else {
+    districtCtxFont(ctx, 13.6, 800); ctx.fillStyle = pal.ink;
+    ctx.fillText(ellipsize(ctx, t('majorTie'), w - 18), x + 18, vy);
+    districtCtxFont(ctx, 11.2, 600); ctx.fillStyle = pal.muted;
+    ctx.fillText(t('majorOthers', { n: others }), x, vy + 21);
+  }
+  ctx.restore();
+  return 146;
+}
+function drawDistrictWinnerBadge(ctx, sec, pal, tf) {
+  const info = districtMajorInfo(sec);
+  if (!info || info.total <= 0) return;
+  const { a, b, va, vb, winner, lead } = info;
+  const availW = 358 * tf.s - 14;
+  const bw = clamp(availW, 150, 210);
+  const bh = bw < 180 ? 92 : 100;
+  const bx = tf.ox + 1837 * tf.s - bw;
+  const by = tf.oy + 520 * tf.s;
+  const accent = winner ? winner.color : pal.muted;
+  ctx.save();
+  roundRectPath(ctx, bx, by, bw, bh, 6);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.strokeStyle = accent; ctx.lineWidth = 2.4; ctx.stroke();
+  // 顶部小星标与标题
+  drawStar(ctx, bx + 18, by + 18, 5.6, 2.4, 5, accent);
+  districtCtxFont(ctx, bw < 180 ? 8.8 : 9.4, 800); ctx.fillStyle = pal.muted; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  drawTracked(ctx, t('majorWinEyebrow'), bx + 28, by + 18, 0.7, 'left');
+  // 胜出政党名
+  const title = winner ? winner.name : t('majorTie');
+  let tfs = bw < 180 ? 15.2 : 16.8;
+  districtCtxFont(ctx, tfs, 800);
+  while (tfs > 11.2 && ctx.measureText(title).width > bw - 26) {
+    tfs -= 0.6; districtCtxFont(ctx, tfs, 800);
+  }
+  ctx.fillStyle = pal.ink;
+  ctx.fillText(ellipsize(ctx, title, bw - 26), bx + 13, by + 47);
+  // 票数与领先幅度
+  districtCtxFont(ctx, bw < 180 ? 10.6 : 11.4, 700); ctx.fillStyle = accent;
+  const wVotes = winner ? (winner.id === a.id ? va : vb) : va;
+  const sub = winner ? t('majorWinnerVotes', { n: wVotes, lead }) : t('majorWinnerTie', { n: wVotes });
+  ctx.fillText(ellipsize(ctx, sub, bw - 26), bx + 13, by + 69);
+  ctx.restore();
 }
 function drawDistrictPoster(ctx, sec, pal, opts = {}) {
   const districts = Array.isArray(sec.districts) ? sec.districts : [];
@@ -4370,7 +4549,13 @@ function drawDistrictPoster(ctx, sec, pal, opts = {}) {
     hits.push({ type: 'district', id: d.id, polys });
   }
 
-  if (showLegend) drawDistrictLegend(ctx, sec, pal, 1278, 218, 240);
+  let legendBottom = 560;
+  if (showLegend) legendBottom = drawDistrictLegend(ctx, sec, pal, 1278, 218, 240);
+  drawDistrictWinnerBadge(ctx, sec, pal, tf);
+  if (districtMajorInfo(sec)) {
+    const panelY = Math.min(Math.max(580, legendBottom + 42), 948 - 146);
+    drawDistrictMajorPanel(ctx, sec, pal, 1278, panelY, 240);
+  }
 
   // 右下角极简署名行
   ctx.save();
@@ -4725,6 +4910,15 @@ function updateStageBar() {
     if (dList.length > 0) parts.push(t('summaryDistrictSystem', {
       wtaCount: sys.wta.count, wtaVotes: sys.wta.votes, prCount: sys.pr.count, prVotes: sys.pr.votes
     }));
+    const maj = districtMajorInfo(sec);
+    if (maj) {
+      const res = maj.winner
+        ? t('summaryDistrictMajorWin', { name: esc(maj.winner.name), lead: maj.lead })
+        : t('summaryDistrictMajorTie');
+      parts.push(t('summaryDistrictMajor', {
+        a: esc(maj.a.name), va: maj.va, b: esc(maj.b.name), vb: maj.vb, result: res
+      }));
+    }
     $('#stageSummary').innerHTML = joinSummary(parts);
     return;
   }
@@ -5148,6 +5342,27 @@ function buildDistrictInspectorHTML() {
     </section>
 
     <section class="section">
+      <div class="section-head"><h3 class="section-title">${t('sectionDistrictMajor')}</h3><span class="section-note">${t('sectionDistrictMajorNote')}</span></div>
+      <p class="section-help">${t('helpDistrictMajor')}</p>
+      <div class="field-grid two">
+        <div class="field">
+          <label for="f-majorA">${t('majorPartyA')}</label>
+          <select id="f-majorA" class="select" data-field="majorPartyA" aria-label="${esc(t('majorPartyAria'))}">
+            <option value="">${esc(t('majorNone'))}</option>
+            ${parliamentParties().map(p => `<option value="${esc(p.id)}" ${p.id === sec.majorPartyA ? 'selected' : ''}>${esc(partyOptionLabel(p) || p.id)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-majorB">${t('majorPartyB')}</label>
+          <select id="f-majorB" class="select" data-field="majorPartyB" aria-label="${esc(t('majorPartyB'))}">
+            <option value="">${esc(t('majorNone'))}</option>
+            ${parliamentParties().map(p => `<option value="${esc(p.id)}" ${p.id === sec.majorPartyB ? 'selected' : ''}>${esc(partyOptionLabel(p) || p.id)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
       <div class="section-head">
         <h3 class="section-title">${t('sectionDistricts')}</h3>
         <span class="count-pill">${t('totalCountDistrictVotes', { n: list.length, votes: `<span id="seatTotal">${total}</span>` })}</span>
@@ -5473,6 +5688,10 @@ inspectorEl.addEventListener('click', (e) => {
       clearLink(data.presidency.president);
       (data.presidency.cabinet || []).forEach(clearLink);
       ((data.district && data.district.districts) || []).forEach(clearLink);
+      if (data.district) {
+        if (data.district.majorPartyA === id) data.district.majorPartyA = '';
+        if (data.district.majorPartyB === id) data.district.majorPartyB = '';
+      }
     }
     if (ui.hoverParty === id) ui.hoverParty = null;
     renderInspector();
@@ -5785,6 +6004,19 @@ inspectorEl.addEventListener('change', (e) => {
     recordHistory('system:' + id);
     item.system = normalizeDistrictSystem(el.value);
     syncDerivedUI();
+    draw();
+    save();
+    return;
+  }
+  if (mode === 'district' && (field === 'majorPartyA' || field === 'majorPartyB')) {
+    const val = (el.value && findPartyById(el.value)) ? el.value : '';
+    const otherKey = field === 'majorPartyA' ? 'majorPartyB' : 'majorPartyA';
+    recordHistory(field);
+    if (val && sec[otherKey] === val) {
+      sec[otherKey] = (sec[field] && sec[field] !== val) ? sec[field] : '';
+    }
+    sec[field] = val;
+    renderInspector();
     draw();
     save();
     return;
