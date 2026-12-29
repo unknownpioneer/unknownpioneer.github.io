@@ -946,6 +946,12 @@ const MAX_CABINET = 12;
 const MODES = ['parliament', 'court', 'presidency', 'district'];
 const DISTRICT_UNASSIGNED_COLOR = '#e6e6e6';
 const LEGACY_DISTRICT_CAT_MAP = { red: 'p-usp', blue: 'p-pfjp', yellow: 'p-bwp', gray: '' };
+// 旧版默认票数（合计 205）；读取旧存档/旧项目时按新默认 325 的比例映射迁移
+const LEGACY_DEFAULT_DISTRICT_VOTES = {
+  frein: 12, takatsuk: 12, kreuto: 8, teinel: 12, mimadan: 10, baket: 12,
+  akhtinge: 11, tanovorona: 16, new_engolia: 9, tsvillevka: 13, york: 18,
+  central: 11, los_rico: 26, faira: 16, meloyabe: 3, water: 6, miziugh: 7, aya: 3
+};
 const DISTRICT_MAX_VOTES = 999;
 // Engolia 选区几何：坐标为 1837 × 1214 参考图像素空间；每个选区为多个环，anchor 为标签锚点
 const DISTRICT_GEOMETRY = {"frein":{"p":[[[479,38],[417,43],[415,61],[385,61],[383,74],[309,78],[301,99],[276,108],[270,141],[244,143],[241,153],[217,171],[188,173],[183,181],[150,181],[139,199],[131,199],[123,218],[107,218],[105,231],[92,244],[82,244],[75,256],[62,258],[61,288],[36,300],[31,362],[352,344],[424,330],[430,299],[459,295],[483,279]]],"a":[366,204],"r":114.5,"area":91317},"takatsuk":{"p":[[[480,37],[484,279],[560,319],[633,319],[701,329],[759,300],[800,244],[819,180],[846,158],[800,152],[796,92],[766,75],[754,60],[732,59],[696,34],[671,34],[647,22],[602,26],[597,18],[548,20],[527,33]]],"a":[626,172],"r":147.0,"area":87807},"kreuto":{"p":[[[810,249],[799,246],[759,301],[701,330],[633,320],[560,320],[484,280],[459,296],[430,300],[425,330],[471,360],[471,464],[483,459],[550,469],[624,505],[686,524],[734,530],[757,504],[759,489],[744,439],[758,392],[817,361]]],"a":[656,417],"r":93.3,"area":60307},"teinel":{"p":[[[470,360],[428,330],[352,345],[22,366],[30,449],[43,458],[47,470],[48,520],[66,520],[80,554],[106,571],[210,569],[380,581],[425,558],[419,500],[471,465]]],"a":[310,461],"r":115.0,"area":90665},"mimadan":{"p":[[[499,680],[468,618],[428,559],[374,583],[210,570],[107,572],[123,582],[127,594],[157,600],[157,631],[216,630],[221,768],[208,769],[199,781],[161,783],[153,793],[172,809],[214,824],[317,817],[444,831],[490,824],[489,799],[509,741]]],"a":[371,703],"r":121.0,"area":74204},"baket":{"p":[[[28,843],[27,859],[6,877],[1,900],[0,973],[26,994],[31,1037],[47,1041],[56,1054],[74,1058],[76,1072],[95,1073],[100,1088],[132,1107],[152,1107],[159,1119],[195,1120],[206,1134],[291,1139],[294,1148],[320,1148],[359,1080],[349,1000],[300,931],[223,851],[214,825],[178,813],[152,794],[89,801],[80,815]]],"a":[145,954],"r":126.5,"area":85628},"akhtinge":{"p":[[[215,824],[224,851],[301,931],[350,1000],[360,1080],[321,1148],[481,1154],[548,1087],[579,1040],[599,932],[549,900],[590,882],[592,869],[491,824],[451,832],[332,818]]],"a":[467,989],"r":120.2,"area":82259},"tanovorona":{"p":[[[420,500],[426,558],[469,618],[501,684],[510,741],[490,799],[492,824],[595,871],[623,868],[704,885],[779,869],[826,870],[809,840],[819,779],[779,661],[786,617],[769,600],[752,557],[733,531],[686,525],[624,506],[550,470],[483,460]]],"a":[651,730],"r":143.4,"area":116207},"new_engolia":{"p":[[[847,158],[820,180],[801,243],[811,249],[817,360],[880,369],[932,412],[951,472],[941,530],[910,566],[947,572],[988,566],[1020,523],[1039,430],[1087,398],[1044,340],[1029,203],[1061,186],[1063,168],[1039,168],[1032,160]]],"a":[929,269],"r":110.6,"area":68878},"tsvillevka":{"p":[[[1030,200],[1045,340],[1088,397],[1105,389],[1201,399],[1348,448],[1381,472],[1411,476],[1411,460],[1379,460],[1366,449],[1358,385],[1367,349],[1384,335],[1387,305],[1454,307],[1479,300],[1454,191],[1429,164],[1176,167],[1142,164],[1125,154],[1084,156],[1064,168],[1061,187]]],"a":[1257,289],"r":122.0,"area":93786},"york":{"p":[[[1040,430],[1021,523],[991,566],[1016,605],[1041,630],[1082,741],[1133,785],[1145,778],[1221,769],[1312,800],[1364,794],[1389,769],[1413,768],[1413,758],[1401,749],[1407,702],[1423,693],[1467,686],[1467,676],[1439,659],[1411,659],[1391,638],[1369,638],[1362,627],[1362,597],[1370,579],[1439,579],[1439,567],[1430,563],[1430,547],[1413,532],[1413,498],[1421,480],[1381,473],[1348,449],[1195,399],[1100,390]]],"a":[1201,579],"r":165.5,"area":131995},"central":{"p":[[[990,566],[956,573],[910,568],[871,590],[891,620],[851,641],[800,631],[787,618],[780,661],[820,779],[810,840],[827,871],[837,877],[1077,849],[1113,865],[1089,820],[1131,782],[1080,740],[1040,630],[1015,605]]],"a":[944,739],"r":128.0,"area":73888},"los_rico":{"p":[[[1169,960],[1139,900],[1116,869],[1081,850],[853,880],[826,871],[779,870],[704,886],[623,869],[598,871],[590,883],[550,900],[600,930],[580,1040],[549,1087],[482,1155],[543,1154],[547,1161],[563,1161],[573,1178],[600,1179],[621,1192],[652,1192],[657,1197],[798,1182],[807,1195],[1013,1201],[1023,1213],[1060,1202],[1093,1205],[1130,1138],[1159,1051]]],"a":[981,1032],"r":170.2,"area":189383},"faira":{"p":[[[1335,799],[1312,801],[1217,770],[1140,780],[1090,820],[1170,960],[1160,1051],[1131,1138],[1094,1205],[1100,1211],[1275,1208],[1281,1197],[1379,1193],[1386,1183],[1398,1182],[1427,1134],[1462,1042],[1465,997],[1479,969],[1456,926],[1427,925],[1427,911],[1419,905],[1419,875],[1400,873],[1368,844],[1321,842],[1321,811],[1334,807]]],"a":[1312,1019],"r":148.6,"area":120212},"meloyabe":{"p":[[[1565,861],[1521,860],[1520,872],[1505,872],[1503,888],[1481,893],[1475,919],[1457,926],[1480,969],[1467,993],[1463,1042],[1428,1134],[1399,1182],[1426,1182],[1445,1170],[1470,1170],[1474,1162],[1501,1162],[1508,1150],[1517,1148],[1521,1121],[1505,1118],[1498,1091],[1482,1074],[1480,962],[1486,952],[1517,951],[1548,933],[1552,905],[1565,892]]],"a":[1471,1127],"r":36.4,"area":15868},"water":{"p":[[[820,360],[760,390],[745,439],[760,489],[758,504],[734,531],[753,557],[770,600],[800,630],[851,640],[890,620],[870,590],[909,568],[908,562],[940,530],[950,469],[928,408],[880,370]]],"a":[853,481],"r":95.5,"area":42905},"miziugh":{"p":[[[1755,14],[1733,3],[1659,0],[1642,5],[1627,26],[1597,27],[1595,41],[1582,49],[1582,63],[1558,71],[1555,91],[1540,96],[1538,118],[1521,129],[1519,141],[1492,161],[1430,164],[1455,191],[1480,300],[1505,300],[1516,307],[1517,315],[1528,315],[1537,292],[1552,292],[1571,273],[1619,273],[1636,291],[1675,286],[1684,245],[1674,179],[1698,63],[1742,54],[1772,37]]],"a":[1590,188],"r":85.3,"area":52275},"aya":{"p":[[[1823,48],[1783,47],[1782,36],[1775,35],[1742,55],[1700,60],[1675,179],[1685,251],[1714,241],[1719,221],[1747,198],[1751,185],[1769,185],[1788,169],[1824,169],[1836,160],[1836,63],[1826,58]]],"a":[1775,109],"r":63.5,"area":22037}};
@@ -1404,24 +1410,24 @@ const DEFAULT_ZH = {
     description: '',
     options: { showLabels: true, showVotes: true, showLegend: true, showSystems: true },
     districts: [
-      { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 12, partyId: 'p-usp', system: 'wta' },
-      { id: 'takatsuk', name: 'Takatsuk', nameZh: '塔卡楚克', votes: 12, partyId: 'p-cps', system: 'wta' },
-      { id: 'kreuto', name: 'Kreuto', nameZh: '克罗伊托', votes: 8, partyId: 'p-bwp', system: 'wta' },
-      { id: 'teinel', name: 'Teinel', nameZh: '泰内尔', votes: 12, partyId: 'p-usp', system: 'wta' },
-      { id: 'mimadan', name: 'Mimadan', nameZh: '米马丹', votes: 10, partyId: 'p-nfp', system: 'wta' },
-      { id: 'baket', name: 'Baket', nameZh: '巴凯特', votes: 12, partyId: 'p-nfp', system: 'wta' },
-      { id: 'akhtinge', name: 'Akhtinge', nameZh: '阿克廷格', votes: 11, partyId: 'p-bwp', system: 'wta' },
-      { id: 'tanovorona', name: 'Tanovorona', nameZh: '塔诺沃罗纳', votes: 16, partyId: 'p-usp', system: 'wta' },
-      { id: 'new_engolia', name: 'New Engolia', nameZh: '新英戈利亚', votes: 9, partyId: 'p-pfjp', system: 'wta' },
-      { id: 'tsvillevka', name: 'Tsvillevka', nameZh: '齐维列夫卡', votes: 13, partyId: 'p-ind', system: 'wta' },
-      { id: 'york', name: 'York', nameZh: '约克', votes: 18, partyId: 'p-pfjp', system: 'wta' },
-      { id: 'central', name: 'Central', nameZh: '中央区', votes: 11, partyId: 'p-pfjp', system: 'wta' },
-      { id: 'los_rico', name: 'Los Rico', nameZh: '洛斯里科', votes: 26, partyId: 'p-usp', system: 'wta' },
-      { id: 'faira', name: 'Faira', nameZh: '法伊拉', votes: 16, partyId: 'p-nfp', system: 'wta' },
-      { id: 'meloyabe', name: 'Meloyabe', nameZh: '梅洛亚贝', votes: 3, partyId: 'p-bwp', system: 'wta' },
-      { id: 'water', name: 'Water', nameZh: '沃特', votes: 6, partyId: 'p-usp', system: 'wta' },
-      { id: 'miziugh', name: 'Miziugh', nameZh: '米齐格', votes: 7, partyId: 'p-nfp', system: 'wta' },
-      { id: 'aya', name: 'Aya', nameZh: '阿亚', votes: 3, partyId: 'p-cps', system: 'wta' }
+      { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 19, partyId: 'p-usp', system: 'wta' },
+      { id: 'takatsuk', name: 'Takatsuk', nameZh: '塔卡楚克', votes: 19, partyId: 'p-cps', system: 'wta' },
+      { id: 'kreuto', name: 'Kreuto', nameZh: '克罗伊托', votes: 13, partyId: 'p-bwp', system: 'wta' },
+      { id: 'teinel', name: 'Teinel', nameZh: '泰内尔', votes: 19, partyId: 'p-usp', system: 'wta' },
+      { id: 'mimadan', name: 'Mimadan', nameZh: '米马丹', votes: 16, partyId: 'p-nfp', system: 'wta' },
+      { id: 'baket', name: 'Baket', nameZh: '巴凯特', votes: 19, partyId: 'p-nfp', system: 'wta' },
+      { id: 'akhtinge', name: 'Akhtinge', nameZh: '阿克廷格', votes: 17, partyId: 'p-bwp', system: 'wta' },
+      { id: 'tanovorona', name: 'Tanovorona', nameZh: '塔诺沃罗纳', votes: 25, partyId: 'p-usp', system: 'wta' },
+      { id: 'new_engolia', name: 'New Engolia', nameZh: '新英戈利亚', votes: 14, partyId: 'p-pfjp', system: 'wta' },
+      { id: 'tsvillevka', name: 'Tsvillevka', nameZh: '齐维列夫卡', votes: 21, partyId: 'p-ind', system: 'wta' },
+      { id: 'york', name: 'York', nameZh: '约克', votes: 29, partyId: 'p-pfjp', system: 'wta' },
+      { id: 'central', name: 'Central', nameZh: '中央区', votes: 17, partyId: 'p-pfjp', system: 'wta' },
+      { id: 'los_rico', name: 'Los Rico', nameZh: '洛斯里科', votes: 41, partyId: 'p-usp', system: 'wta' },
+      { id: 'faira', name: 'Faira', nameZh: '法伊拉', votes: 25, partyId: 'p-nfp', system: 'wta' },
+      { id: 'meloyabe', name: 'Meloyabe', nameZh: '梅洛亚贝', votes: 5, partyId: 'p-bwp', system: 'wta' },
+      { id: 'water', name: 'Water', nameZh: '沃特', votes: 10, partyId: 'p-usp', system: 'wta' },
+      { id: 'miziugh', name: 'Miziugh', nameZh: '米齐格', votes: 11, partyId: 'p-nfp', system: 'wta' },
+      { id: 'aya', name: 'Aya', nameZh: '阿亚', votes: 5, partyId: 'p-cps', system: 'wta' }
     ]
   },
   court: {
@@ -1498,24 +1504,24 @@ const DEFAULT_EN = {
     description: '',
     options: { showLabels: true, showVotes: true, showLegend: true, showSystems: true },
     districts: [
-      { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 12, partyId: 'p-usp', system: 'wta' },
-      { id: 'takatsuk', name: 'Takatsuk', nameZh: '塔卡楚克', votes: 12, partyId: 'p-cps', system: 'wta' },
-      { id: 'kreuto', name: 'Kreuto', nameZh: '克罗伊托', votes: 8, partyId: 'p-bwp', system: 'wta' },
-      { id: 'teinel', name: 'Teinel', nameZh: '泰内尔', votes: 12, partyId: 'p-usp', system: 'wta' },
-      { id: 'mimadan', name: 'Mimadan', nameZh: '米马丹', votes: 10, partyId: 'p-nfp', system: 'wta' },
-      { id: 'baket', name: 'Baket', nameZh: '巴凯特', votes: 12, partyId: 'p-nfp', system: 'wta' },
-      { id: 'akhtinge', name: 'Akhtinge', nameZh: '阿克廷格', votes: 11, partyId: 'p-bwp', system: 'wta' },
-      { id: 'tanovorona', name: 'Tanovorona', nameZh: '塔诺沃罗纳', votes: 16, partyId: 'p-usp', system: 'wta' },
-      { id: 'new_engolia', name: 'New Engolia', nameZh: '新英戈利亚', votes: 9, partyId: 'p-pfjp', system: 'wta' },
-      { id: 'tsvillevka', name: 'Tsvillevka', nameZh: '齐维列夫卡', votes: 13, partyId: 'p-ind', system: 'wta' },
-      { id: 'york', name: 'York', nameZh: '约克', votes: 18, partyId: 'p-pfjp', system: 'wta' },
-      { id: 'central', name: 'Central', nameZh: '中央区', votes: 11, partyId: 'p-pfjp', system: 'wta' },
-      { id: 'los_rico', name: 'Los Rico', nameZh: '洛斯里科', votes: 26, partyId: 'p-usp', system: 'wta' },
-      { id: 'faira', name: 'Faira', nameZh: '法伊拉', votes: 16, partyId: 'p-nfp', system: 'wta' },
-      { id: 'meloyabe', name: 'Meloyabe', nameZh: '梅洛亚贝', votes: 3, partyId: 'p-bwp', system: 'wta' },
-      { id: 'water', name: 'Water', nameZh: '沃特', votes: 6, partyId: 'p-usp', system: 'wta' },
-      { id: 'miziugh', name: 'Miziugh', nameZh: '米齐格', votes: 7, partyId: 'p-nfp', system: 'wta' },
-      { id: 'aya', name: 'Aya', nameZh: '阿亚', votes: 3, partyId: 'p-cps', system: 'wta' }
+      { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 19, partyId: 'p-usp', system: 'wta' },
+      { id: 'takatsuk', name: 'Takatsuk', nameZh: '塔卡楚克', votes: 19, partyId: 'p-cps', system: 'wta' },
+      { id: 'kreuto', name: 'Kreuto', nameZh: '克罗伊托', votes: 13, partyId: 'p-bwp', system: 'wta' },
+      { id: 'teinel', name: 'Teinel', nameZh: '泰内尔', votes: 19, partyId: 'p-usp', system: 'wta' },
+      { id: 'mimadan', name: 'Mimadan', nameZh: '米马丹', votes: 16, partyId: 'p-nfp', system: 'wta' },
+      { id: 'baket', name: 'Baket', nameZh: '巴凯特', votes: 19, partyId: 'p-nfp', system: 'wta' },
+      { id: 'akhtinge', name: 'Akhtinge', nameZh: '阿克廷格', votes: 17, partyId: 'p-bwp', system: 'wta' },
+      { id: 'tanovorona', name: 'Tanovorona', nameZh: '塔诺沃罗纳', votes: 25, partyId: 'p-usp', system: 'wta' },
+      { id: 'new_engolia', name: 'New Engolia', nameZh: '新英戈利亚', votes: 14, partyId: 'p-pfjp', system: 'wta' },
+      { id: 'tsvillevka', name: 'Tsvillevka', nameZh: '齐维列夫卡', votes: 21, partyId: 'p-ind', system: 'wta' },
+      { id: 'york', name: 'York', nameZh: '约克', votes: 29, partyId: 'p-pfjp', system: 'wta' },
+      { id: 'central', name: 'Central', nameZh: '中央区', votes: 17, partyId: 'p-pfjp', system: 'wta' },
+      { id: 'los_rico', name: 'Los Rico', nameZh: '洛斯里科', votes: 41, partyId: 'p-usp', system: 'wta' },
+      { id: 'faira', name: 'Faira', nameZh: '法伊拉', votes: 25, partyId: 'p-nfp', system: 'wta' },
+      { id: 'meloyabe', name: 'Meloyabe', nameZh: '梅洛亚贝', votes: 5, partyId: 'p-bwp', system: 'wta' },
+      { id: 'water', name: 'Water', nameZh: '沃特', votes: 10, partyId: 'p-usp', system: 'wta' },
+      { id: 'miziugh', name: 'Miziugh', nameZh: '米齐格', votes: 11, partyId: 'p-nfp', system: 'wta' },
+      { id: 'aya', name: 'Aya', nameZh: '阿亚', votes: 5, partyId: 'p-cps', system: 'wta' }
     ]
   },
   court: {
@@ -2133,11 +2139,17 @@ function normalizeSection(raw, mode) {
     }
     if (Array.isArray(raw.districts)) {
       const byId = new Map(raw.districts.map(d => [d && d.id, d]));
+      const isLegacyDefault = def.districts.every(d => {
+        const src = byId.get(d.id);
+        return src && Number(src.votes) === LEGACY_DEFAULT_DISTRICT_VOTES[d.id];
+      });
       out.districts = def.districts.map(d => {
         const src = byId.get(d.id) || {};
         const n = Number(src.votes);
-        const votes = (src.votes === undefined || src.votes === null || src.votes === '' || !isFinite(n))
-          ? d.votes : clamp(Math.round(n), 0, DISTRICT_MAX_VOTES);
+        const votes = isLegacyDefault
+          ? d.votes
+          : ((src.votes === undefined || src.votes === null || src.votes === '' || !isFinite(n))
+            ? d.votes : clamp(Math.round(n), 0, DISTRICT_MAX_VOTES));
         let partyId;
         if (typeof src.partyId === 'string') partyId = src.partyId;
         else if (src.category && Object.prototype.hasOwnProperty.call(LEGACY_DISTRICT_CAT_MAP, src.category)) partyId = LEGACY_DISTRICT_CAT_MAP[src.category];
