@@ -1,0 +1,26 @@
+name: Deploy Chamber-Studio
+on:
+  push:
+    paths: ['.chamber-trigger']
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify
+        run: |
+          for i in $(seq 1 10); do
+            curl -fsSL --http1.1 --connect-timeout 20 --max-time 120 'https://aka.doubaocdn.com/s/gQKdpjQgb3' -o /tmp/Chamber-Studio.html && break
+            sleep 3
+          done
+          test "$(git hash-object /tmp/Chamber-Studio.html)" = "7e413a1e6889c7b1330c861d549943aa01d4e8ea"
+          cp /tmp/Chamber-Studio.html Chamber-Studio.html
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Chamber-Studio.html
+          git commit -m 'Deploy Chamber-Studio.html'
+          git push origin HEAD:main
