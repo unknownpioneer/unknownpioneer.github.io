@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex, nosnippet">
+<meta name="googlebot" content="noindex, nofollow, noarchive, noimageindex, nosnippet">
 <meta name="color-scheme" content="dark light">
 <title>议事厅 · 议会与最高法院席位设计器</title>
 <link rel="preconnect" href="https://miaoda.feishu.cn">
@@ -762,6 +764,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline-color: #cc
 .district-name span { display: block; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .district-row .row-meta.district-meta { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
 .district-row .cat-select { flex: 1 1 auto; width: auto; min-width: 0; max-width: none; height: 30px; padding: 0 7px; font-size: 11.5px; }
+.district-row .sys-select { flex: none; width: 112px; height: 30px; padding: 0 6px; font-size: 11px; }
 .district-row .stepper { flex: none; }
 .district-row .stepper input { width: 46px; }
 .district-share { min-width: 46px; flex: none; text-align: right; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -1157,10 +1160,14 @@ const I18N = {
     sectionDistrictChamber: '选区图信息', sectionDistrictChamberNote: '显示在海报顶部',
     districtDescriptionLabel: 'Description（简介）', districtDescriptionPh: '简要介绍这次选区分配；留空则海报不显示', districtDescriptionAria: '选区图简介',
     sectionDistricts: '选区与票数', totalCountDistricts: '合计 {n} 个选区', totalCountVotes: '合计 {n} 票', totalCountDistrictVotes: '{n} 个选区 · {votes} 票',
-    helpDistricts: '以英戈利亚（Engolia）为版图，共 18 个选区。每个选区可指定归属政党（选项来自 Parliament 中已有的政党），票数也可单独增减；地图配色、图例合计与过半门槛会自动重算。',
+    helpDistricts: '以英戈利亚（Engolia）为版图，共 18 个选区。每个选区可指定归属政党（选项来自 Parliament 中已有的政党）、选举模式（赢者通吃 / 比例代表），票数也可单独增减；地图配色、图例合计与过半门槛会自动重算。',
     districtPartySourceHint: '政党选项与颜色跟随 Parliament 中已有的政党；删除政党后，对应选区会变为“未分配”。',
     districtVotesAria: '该选区票数', districtVoteDec: '减少一票', districtVoteInc: '增加一票', districtPartyAria: '所属政党',
     districtPartyUnassigned: '未分配',
+    districtSystemAria: '选举模式', sysWta: '赢者通吃', sysWtaShort: 'WTA', sysPr: '比例代表', sysPrShort: 'PR',
+    optShowSystems: '显示选举模式', optShowSystemsDesc: '在选区标签下方标注 WTA（赢者通吃）或 PR（比例代表）',
+    ttDistrictSystem: '选举模式：{mode}',
+    summaryDistrictSystem: '赢者通吃 <b>{wtaCount}</b> 个选区 / <b>{wtaVotes}</b> 票；比例代表 <b>{prCount}</b> 个选区 / <b>{prVotes}</b> 票',
     optShowLabels: '显示选区名称', optShowLabelsDesc: '在地图上标注各选区名称',
     optShowVotes: '显示选区票数', optShowVotesDesc: '在每个选区内显示该选区所值票数',
     optShowLegend: '显示图例', optShowLegendDesc: '在右侧显示各政党赢得的选区数与合计票数',
@@ -1339,10 +1346,14 @@ const I18N = {
     sectionDistrictChamber: 'Map details', sectionDistrictChamberNote: 'Shown at top of poster',
     districtDescriptionLabel: 'Description', districtDescriptionPh: 'Briefly describe this district allocation; leave empty to hide from the poster', districtDescriptionAria: 'District map description',
     sectionDistricts: 'Districts & Votes', totalCountDistricts: 'Total {n} districts', totalCountVotes: 'Total {n} votes', totalCountDistrictVotes: '{n} districts · {votes} votes',
-    helpDistricts: 'Based on the Engolia map with 18 districts. Assign each district to a party (options come from the parties in Parliament) and set its vote value independently; map colors, legend totals, and the majority threshold update automatically.',
+    helpDistricts: 'Based on the Engolia map with 18 districts. For each district, assign a party (options come from the parties in Parliament), choose an electoral system (winner-take-all or proportional representation), and set its vote value independently; map colors, legend totals, and the majority threshold update automatically.',
     districtPartySourceHint: 'Party options and colors follow the parties in Parliament. If a party is deleted, its districts become “Unassigned”.',
     districtVotesAria: 'District votes', districtVoteDec: 'Decrease by one vote', districtVoteInc: 'Increase by one vote', districtPartyAria: 'Party affiliation',
     districtPartyUnassigned: 'Unassigned',
+    districtSystemAria: 'Electoral system', sysWta: 'Winner-take-all', sysWtaShort: 'WTA', sysPr: 'Proportional', sysPrShort: 'PR',
+    optShowSystems: 'Show electoral systems', optShowSystemsDesc: 'Label each district with WTA (winner-take-all) or PR (proportional representation)',
+    ttDistrictSystem: 'Electoral system: {mode}',
+    summaryDistrictSystem: 'Winner-take-all <b>{wtaCount}</b> districts / <b>{wtaVotes}</b> votes; Proportional representation <b>{prCount}</b> districts / <b>{prVotes}</b> votes',
     optShowLabels: 'Show district names', optShowLabelsDesc: 'Label each district on the map',
     optShowVotes: 'Show district votes', optShowVotesDesc: 'Show each district’s vote value on the map',
     optShowLegend: 'Show legend', optShowLegendDesc: 'Show each party’s district wins and vote totals on the right',
@@ -1391,26 +1402,26 @@ const DEFAULT_ZH = {
     title: '英戈利亚选区图',
     subtitle: '全国选区分配 · 18 个选区',
     description: '',
-    options: { showLabels: true, showVotes: true, showLegend: true },
+    options: { showLabels: true, showVotes: true, showLegend: true, showSystems: true },
     districts: [
-      { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 12, partyId: 'p-usp' },
-      { id: 'takatsuk', name: 'Takatsuk', nameZh: '塔卡楚克', votes: 12, partyId: 'p-cps' },
-      { id: 'kreuto', name: 'Kreuto', nameZh: '克罗伊托', votes: 8, partyId: 'p-bwp' },
-      { id: 'teinel', name: 'Teinel', nameZh: '泰内尔', votes: 12, partyId: 'p-usp' },
-      { id: 'mimadan', name: 'Mimadan', nameZh: '米马丹', votes: 10, partyId: 'p-nfp' },
-      { id: 'baket', name: 'Baket', nameZh: '巴凯特', votes: 12, partyId: 'p-nfp' },
-      { id: 'akhtinge', name: 'Akhtinge', nameZh: '阿克廷格', votes: 11, partyId: 'p-bwp' },
-      { id: 'tanovorona', name: 'Tanovorona', nameZh: '塔诺沃罗纳', votes: 16, partyId: 'p-usp' },
-      { id: 'new_engolia', name: 'New Engolia', nameZh: '新英戈利亚', votes: 9, partyId: 'p-pfjp' },
-      { id: 'tsvillevka', name: 'Tsvillevka', nameZh: '齐维列夫卡', votes: 13, partyId: 'p-ind' },
-      { id: 'york', name: 'York', nameZh: '约克', votes: 18, partyId: 'p-pfjp' },
-      { id: 'central', name: 'Central', nameZh: '中央区', votes: 11, partyId: 'p-pfjp' },
-      { id: 'los_rico', name: 'Los Rico', nameZh: '洛斯里科', votes: 26, partyId: 'p-usp' },
-      { id: 'faira', name: 'Faira', nameZh: '法伊拉', votes: 16, partyId: 'p-nfp' },
-      { id: 'meloyabe', name: 'Meloyabe', nameZh: '梅洛亚贝', votes: 3, partyId: 'p-bwp' },
-      { id: 'water', name: 'Water', nameZh: '沃特', votes: 6, partyId: 'p-usp' },
-      { id: 'miziugh', name: 'Miziugh', nameZh: '米齐格', votes: 7, partyId: 'p-nfp' },
-      { id: 'aya', name: 'Aya', nameZh: '阿亚', votes: 3, partyId: 'p-cps' }
+      { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 12, partyId: 'p-usp', system: 'wta' },
+      { id: 'takatsuk', name: 'Takatsuk', nameZh: '塔卡楚克', votes: 12, partyId: 'p-cps', system: 'wta' },
+      { id: 'kreuto', name: 'Kreuto', nameZh: '克罗伊托', votes: 8, partyId: 'p-bwp', system: 'wta' },
+      { id: 'teinel', name: 'Teinel', nameZh: '泰内尔', votes: 12, partyId: 'p-usp', system: 'wta' },
+      { id: 'mimadan', name: 'Mimadan', nameZh: '米马丹', votes: 10, partyId: 'p-nfp', system: 'wta' },
+      { id: 'baket', name: 'Baket', nameZh: '巴凯特', votes: 12, partyId: 'p-nfp', system: 'wta' },
+      { id: 'akhtinge', name: 'Akhtinge', nameZh: '阿克廷格', votes: 11, partyId: 'p-bwp', system: 'wta' },
+      { id: 'tanovorona', name: 'Tanovorona', nameZh: '塔诺沃罗纳', votes: 16, partyId: 'p-usp', system: 'wta' },
+      { id: 'new_engolia', name: 'New Engolia', nameZh: '新英戈利亚', votes: 9, partyId: 'p-pfjp', system: 'wta' },
+      { id: 'tsvillevka', name: 'Tsvillevka', nameZh: '齐维列夫卡', votes: 13, partyId: 'p-ind', system: 'wta' },
+      { id: 'york', name: 'York', nameZh: '约克', votes: 18, partyId: 'p-pfjp', system: 'wta' },
+      { id: 'central', name: 'Central', nameZh: '中央区', votes: 11, partyId: 'p-pfjp', system: 'wta' },
+      { id: 'los_rico', name: 'Los Rico', nameZh: '洛斯里科', votes: 26, partyId: 'p-usp', system: 'wta' },
+      { id: 'faira', name: 'Faira', nameZh: '法伊拉', votes: 16, partyId: 'p-nfp', system: 'wta' },
+      { id: 'meloyabe', name: 'Meloyabe', nameZh: '梅洛亚贝', votes: 3, partyId: 'p-bwp', system: 'wta' },
+      { id: 'water', name: 'Water', nameZh: '沃特', votes: 6, partyId: 'p-usp', system: 'wta' },
+      { id: 'miziugh', name: 'Miziugh', nameZh: '米齐格', votes: 7, partyId: 'p-nfp', system: 'wta' },
+      { id: 'aya', name: 'Aya', nameZh: '阿亚', votes: 3, partyId: 'p-cps', system: 'wta' }
     ]
   },
   court: {
@@ -1485,26 +1496,26 @@ const DEFAULT_EN = {
     title: 'Engolia Electoral Map',
     subtitle: 'National district allocation · 18 districts',
     description: '',
-    options: { showLabels: true, showVotes: true, showLegend: true },
+    options: { showLabels: true, showVotes: true, showLegend: true, showSystems: true },
     districts: [
-      { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 12, partyId: 'p-usp' },
-      { id: 'takatsuk', name: 'Takatsuk', nameZh: '塔卡楚克', votes: 12, partyId: 'p-cps' },
-      { id: 'kreuto', name: 'Kreuto', nameZh: '克罗伊托', votes: 8, partyId: 'p-bwp' },
-      { id: 'teinel', name: 'Teinel', nameZh: '泰内尔', votes: 12, partyId: 'p-usp' },
-      { id: 'mimadan', name: 'Mimadan', nameZh: '米马丹', votes: 10, partyId: 'p-nfp' },
-      { id: 'baket', name: 'Baket', nameZh: '巴凯特', votes: 12, partyId: 'p-nfp' },
-      { id: 'akhtinge', name: 'Akhtinge', nameZh: '阿克廷格', votes: 11, partyId: 'p-bwp' },
-      { id: 'tanovorona', name: 'Tanovorona', nameZh: '塔诺沃罗纳', votes: 16, partyId: 'p-usp' },
-      { id: 'new_engolia', name: 'New Engolia', nameZh: '新英戈利亚', votes: 9, partyId: 'p-pfjp' },
-      { id: 'tsvillevka', name: 'Tsvillevka', nameZh: '齐维列夫卡', votes: 13, partyId: 'p-ind' },
-      { id: 'york', name: 'York', nameZh: '约克', votes: 18, partyId: 'p-pfjp' },
-      { id: 'central', name: 'Central', nameZh: '中央区', votes: 11, partyId: 'p-pfjp' },
-      { id: 'los_rico', name: 'Los Rico', nameZh: '洛斯里科', votes: 26, partyId: 'p-usp' },
-      { id: 'faira', name: 'Faira', nameZh: '法伊拉', votes: 16, partyId: 'p-nfp' },
-      { id: 'meloyabe', name: 'Meloyabe', nameZh: '梅洛亚贝', votes: 3, partyId: 'p-bwp' },
-      { id: 'water', name: 'Water', nameZh: '沃特', votes: 6, partyId: 'p-usp' },
-      { id: 'miziugh', name: 'Miziugh', nameZh: '米齐格', votes: 7, partyId: 'p-nfp' },
-      { id: 'aya', name: 'Aya', nameZh: '阿亚', votes: 3, partyId: 'p-cps' }
+      { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 12, partyId: 'p-usp', system: 'wta' },
+      { id: 'takatsuk', name: 'Takatsuk', nameZh: '塔卡楚克', votes: 12, partyId: 'p-cps', system: 'wta' },
+      { id: 'kreuto', name: 'Kreuto', nameZh: '克罗伊托', votes: 8, partyId: 'p-bwp', system: 'wta' },
+      { id: 'teinel', name: 'Teinel', nameZh: '泰内尔', votes: 12, partyId: 'p-usp', system: 'wta' },
+      { id: 'mimadan', name: 'Mimadan', nameZh: '米马丹', votes: 10, partyId: 'p-nfp', system: 'wta' },
+      { id: 'baket', name: 'Baket', nameZh: '巴凯特', votes: 12, partyId: 'p-nfp', system: 'wta' },
+      { id: 'akhtinge', name: 'Akhtinge', nameZh: '阿克廷格', votes: 11, partyId: 'p-bwp', system: 'wta' },
+      { id: 'tanovorona', name: 'Tanovorona', nameZh: '塔诺沃罗纳', votes: 16, partyId: 'p-usp', system: 'wta' },
+      { id: 'new_engolia', name: 'New Engolia', nameZh: '新英戈利亚', votes: 9, partyId: 'p-pfjp', system: 'wta' },
+      { id: 'tsvillevka', name: 'Tsvillevka', nameZh: '齐维列夫卡', votes: 13, partyId: 'p-ind', system: 'wta' },
+      { id: 'york', name: 'York', nameZh: '约克', votes: 18, partyId: 'p-pfjp', system: 'wta' },
+      { id: 'central', name: 'Central', nameZh: '中央区', votes: 11, partyId: 'p-pfjp', system: 'wta' },
+      { id: 'los_rico', name: 'Los Rico', nameZh: '洛斯里科', votes: 26, partyId: 'p-usp', system: 'wta' },
+      { id: 'faira', name: 'Faira', nameZh: '法伊拉', votes: 16, partyId: 'p-nfp', system: 'wta' },
+      { id: 'meloyabe', name: 'Meloyabe', nameZh: '梅洛亚贝', votes: 3, partyId: 'p-bwp', system: 'wta' },
+      { id: 'water', name: 'Water', nameZh: '沃特', votes: 6, partyId: 'p-usp', system: 'wta' },
+      { id: 'miziugh', name: 'Miziugh', nameZh: '米齐格', votes: 7, partyId: 'p-nfp', system: 'wta' },
+      { id: 'aya', name: 'Aya', nameZh: '阿亚', votes: 3, partyId: 'p-cps', system: 'wta' }
     ]
   },
   court: {
@@ -1792,6 +1803,24 @@ function districtLegendEntries(sec) {
   const un = totals.get('');
   if (un && un.count > 0) entries.push({ ...districtParty(''), count: un.count, votes: un.votes });
   return entries;
+}
+function normalizeDistrictSystem(v) {
+  return v === 'pr' ? 'pr' : 'wta';
+}
+function districtSystemShort(v) {
+  return normalizeDistrictSystem(v) === 'pr' ? 'PR' : 'WTA';
+}
+function districtSystemLabel(v) {
+  return t(normalizeDistrictSystem(v) === 'pr' ? 'sysPr' : 'sysWta');
+}
+function districtSystemTotals(sec) {
+  const out = { wta: { count: 0, votes: 0 }, pr: { count: 0, votes: 0 } };
+  ((sec && sec.districts) || []).forEach(d => {
+    const k = normalizeDistrictSystem(d.system);
+    out[k].count += 1;
+    out[k].votes += Number(d.votes) || 0;
+  });
+  return out;
 }
 function districtTotalVotes(sec) {
   return ((sec && sec.districts) || []).reduce((s, d) => s + (Number(d.votes) || 0), 0);
@@ -2113,7 +2142,8 @@ function normalizeSection(raw, mode) {
         if (typeof src.partyId === 'string') partyId = src.partyId;
         else if (src.category && Object.prototype.hasOwnProperty.call(LEGACY_DISTRICT_CAT_MAP, src.category)) partyId = LEGACY_DISTRICT_CAT_MAP[src.category];
         else partyId = d.partyId || '';
-        return { id: d.id, name: d.name, nameZh: d.nameZh, votes, partyId };
+        const system = (src.system === 'pr' || src.system === 'wta') ? src.system : (d.system === 'pr' ? 'pr' : 'wta');
+        return { id: d.id, name: d.name, nameZh: d.nameZh, votes, partyId, system };
       });
     }
     return out;
@@ -4103,7 +4133,7 @@ function districtPolyPath(ctx, geom, tf) {
 function districtCtxFont(ctx, size, weight = 800) {
   setFont(ctx, weight, size, FONT_SANS);
 }
-function drawDistrictLabel(ctx, d, geom, tf, cat, showLabels, showVotes, hoverId) {
+function drawDistrictLabel(ctx, d, geom, tf, cat, showLabels, showVotes, showSystem, hoverId) {
   const ax = tf.ox + geom.a[0] * tf.s;
   const ay = tf.oy + geom.a[1] * tf.s;
   const radius = Math.max(12, (geom.r || 80) * tf.s);
@@ -4111,15 +4141,17 @@ function drawDistrictLabel(ctx, d, geom, tf, cat, showLabels, showVotes, hoverId
   const mainCol = districtPartyColorText(cat.color, false);
   const subCol = mainCol === '#161616' ? 'rgba(22,22,22,.72)' : 'rgba(255,255,255,.86)';
   const dim = !!hoverId && hoverId !== d.id;
+  const hasName = !!(showLabels && mapName);
+  const hasVotes = !!showVotes;
   let nameSize = radius < 26 ? 7.4 : radius < 38 ? 8.8 : radius < 54 ? 10.4 : clamp(radius * 0.18, 11, 13.4);
-  if (showLabels && mapName) {
+  if (hasName) {
     const maxW = Math.max(46, radius * 2.38);
     districtCtxFont(ctx, nameSize, 800);
     while (nameSize > 6.4 && measureTracked(ctx, mapName, 0.8) > maxW) {
       nameSize -= 0.4; districtCtxFont(ctx, nameSize, 800);
     }
   }
-  const voteSize = radius < 26 ? 10.8 : radius < 38 ? 12.4 : radius < 54 ? 14.2 : clamp(radius * 0.23, 15, 17.5);
+  const voteSize = radius < 26 ? 10.8 : radius < 38 ? 12.4 : radius < 54 ? 14.2 : clamp(0.23 * radius, 15, 17.5);
   const unitSize = Math.max(7.2, voteSize * 0.58);
   const gap = Math.max(1.5, voteSize * 0.12);
   const voteNum = String(d.votes == null ? 0 : d.votes);
@@ -4129,26 +4161,40 @@ function drawDistrictLabel(ctx, d, geom, tf, cat, showLabels, showVotes, hoverId
   const unitTxt = t('ttDistrictVotes');
   const unitW = ctx.measureText(unitTxt).width;
   const totalVoteW = numW + gap + unitW;
+  const sysTxt = districtSystemShort(d.system);
+  const sysSize = Math.max(6.6, voteSize * 0.43);
+  let nameY = ay, voteY = ay, sysY = ay;
+  if (showSystem) {
+    if (hasName && hasVotes) { nameY = ay - voteSize * 0.86; voteY = ay - voteSize * 0.02; sysY = ay + voteSize * 0.8; }
+    else if (hasName) { nameY = ay - voteSize * 0.34; sysY = ay + voteSize * 0.58; }
+    else if (hasVotes) { voteY = ay - voteSize * 0.38; sysY = ay + voteSize * 0.62; }
+  } else {
+    if (hasName && hasVotes) { nameY = ay - Math.max(7, voteSize * 0.48); voteY = ay + Math.max(6, voteSize * 0.42); }
+    else if (hasName) nameY = ay;
+    else if (hasVotes) voteY = ay;
+  }
   ctx.save();
   ctx.globalAlpha = dim ? 0.32 : 1;
   ctx.textBaseline = 'middle';
-  let cursorY = ay;
-  if (showLabels && mapName && showVotes) cursorY = ay - Math.max(7, voteSize * 0.48);
-  if (showLabels && mapName) {
+  if (hasName) {
     districtCtxFont(ctx, nameSize, 800);
     ctx.fillStyle = mainCol;
-    drawTracked(ctx, mapName, ax, cursorY, 0.8, 'center');
+    drawTracked(ctx, mapName, ax, nameY, 0.8, 'center');
   }
-  if (showVotes) {
-    const y = showLabels && mapName ? ay + Math.max(6, voteSize * 0.42) : ay;
+  if (hasVotes) {
     const sx = ax - totalVoteW / 2;
     ctx.textAlign = 'left';
     districtCtxFont(ctx, voteSize, 800);
     ctx.fillStyle = mainCol;
-    ctx.fillText(voteNum, sx, y + 0.5);
+    ctx.fillText(voteNum, sx, voteY + 0.5);
     districtCtxFont(ctx, unitSize, 700);
     ctx.fillStyle = subCol;
-    ctx.fillText(unitTxt, sx + numW + gap, y + voteSize * 0.14);
+    ctx.fillText(unitTxt, sx + numW + gap, voteY + voteSize * 0.14);
+  }
+  if (showSystem) {
+    districtCtxFont(ctx, sysSize, 800);
+    ctx.fillStyle = subCol;
+    drawTracked(ctx, sysTxt, ax, sysY, 0.9, 'center');
   }
   ctx.restore();
 }
@@ -4185,6 +4231,7 @@ function drawDistrictPoster(ctx, sec, pal, opts = {}) {
   const showLabels = !sec.options || sec.options.showLabels !== false;
   const showVotes = !sec.options || sec.options.showVotes !== false;
   const showLegend = !sec.options || sec.options.showLegend !== false;
+  const showSystems = !sec.options || sec.options.showSystems !== false;
   const hoverId = opts.forExport ? null : ui.hoverParty;
 
   drawBackdrop(ctx, pal, 'district');
@@ -4241,7 +4288,7 @@ function drawDistrictPoster(ctx, sec, pal, opts = {}) {
     const geom = DISTRICT_GEOMETRY[d.id];
     if (!geom) continue;
     const cat = districtParty(d.partyId);
-    drawDistrictLabel(ctx, d, geom, tf, cat, showLabels, showVotes, hoverId);
+    drawDistrictLabel(ctx, d, geom, tf, cat, showLabels, showVotes, showSystems, hoverId);
   }
   ctx.restore();
 
@@ -4335,7 +4382,7 @@ function showTooltipFor(id, px, py, wrapW, seatVote) {
     const sub = districtSecondaryName(d);
     tooltipEl.innerHTML = `<div class="tt-title"><span class="tt-dot" style="background:${cat.color}"></span>${esc(districtPrimaryName(d))}</div>`
       + `<div class="tt-meta">${sub ? esc(sub) + ' · ' : ''}${d.votes} ${t('ttDistrictVotes')} · ${t('ttDistrictShare', { pct })}</div>`
-      + `<div class="tt-note">${esc(cat.name)}</div>`;
+      + `<div class="tt-note">${esc(cat.name)} · ${esc(t('ttDistrictSystem', { mode: districtSystemLabel(d.system) }))}</div>`;
     tooltipEl.classList.remove('hidden');
     const below = py < 118;
     tooltipEl.classList.toggle('below', below);
@@ -4604,6 +4651,10 @@ function updateStageBar() {
     }
     const un = totals.get('');
     if (un && un.count > 0) parts.push(t('summaryDistrictCat', { name: esc(t('districtPartyUnassigned')), count: un.count, votes: un.votes }));
+    const sys = districtSystemTotals(sec);
+    if (dList.length > 0) parts.push(t('summaryDistrictSystem', {
+      wtaCount: sys.wta.count, wtaVotes: sys.wta.votes, prCount: sys.pr.count, prVotes: sys.pr.votes
+    }));
     $('#stageSummary').innerHTML = joinSummary(parts);
     return;
   }
@@ -4967,6 +5018,8 @@ function districtRowHTML(item, idx, total) {
   const hasParty = ps.some(p => p.id === item.partyId);
   const opts = `<option value="" ${!hasParty ? 'selected' : ''}>${esc(t('districtPartyUnassigned'))}</option>`
     + ps.map(p => `<option value="${esc(p.id)}" ${p.id === item.partyId ? 'selected' : ''}>${esc(partyOptionLabel(p) || p.id)}</option>`).join('');
+  const sys = normalizeDistrictSystem(item.system);
+  const sysOpts = ['wta', 'pr'].map(k => `<option value="${k}" ${sys === k ? 'selected' : ''}>${esc(t(k === 'pr' ? 'sysPr' : 'sysWta'))}</option>`).join('');
   const stepper = `<div class="stepper" aria-label="${esc(t('districtVotesAria'))}">`
     + `<button type="button" data-action="district-vote-dec" data-id="${item.id}" ${item.votes <= 0 ? 'disabled' : ''} aria-label="${esc(t('districtVoteDec'))}" title="${esc(t('districtVoteDec'))}">−</button>`
     + `<input data-field="votes" data-id="${item.id}" type="number" inputmode="numeric" min="0" max="${DISTRICT_MAX_VOTES}" value="${item.votes}" aria-label="${esc(t('districtVotesAria'))}">`
@@ -4976,6 +5029,7 @@ function districtRowHTML(item, idx, total) {
     + `<span class="district-index">${pad2(idx + 1)}</span>`
     + `<span class="district-dot" data-dot="${item.id}" style="background:${cat.color}" title="${esc(cat.name)}"></span>`
     + `<div class="district-name"><b>${esc(districtPrimaryName(item))}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`
+    + `<select class="select sys-select" data-field="system" data-id="${item.id}" aria-label="${esc(t('districtSystemAria'))}">${sysOpts}</select>`
     + `<span class="district-share" data-share="${item.id}">${pct}</span>`
     + `</div>`
     + `<div class="row-meta district-meta">`
@@ -5041,6 +5095,7 @@ function buildDistrictInspectorHTML() {
         ${toggleHTML('showLabels', t('optShowLabels'), t('optShowLabelsDesc'), sec.options.showLabels !== false)}
         ${toggleHTML('showVotes', t('optShowVotes'), t('optShowVotesDesc'), sec.options.showVotes !== false)}
         ${toggleHTML('showLegend', t('optShowLegend'), t('optShowLegendDesc'), sec.options.showLegend !== false)}
+        ${toggleHTML('showSystems', t('optShowSystems'), t('optShowSystemsDesc'), sec.options.showSystems !== false)}
       </div>
     </section>
 
@@ -5648,6 +5703,17 @@ inspectorEl.addEventListener('change', (e) => {
     if (!item) return;
     recordHistory('party:' + id);
     item.partyId = (el.value && findPartyById(el.value)) ? el.value : '';
+    syncDerivedUI();
+    draw();
+    save();
+    return;
+  }
+  if (mode === 'district' && field === 'system') {
+    const id = el.dataset.id || (el.closest('[data-row-id]') || { dataset: {} }).dataset.rowId;
+    const item = (sec.districts || []).find(x => x.id === id);
+    if (!item) return;
+    recordHistory('system:' + id);
+    item.system = normalizeDistrictSystem(el.value);
     syncDerivedUI();
     draw();
     save();
