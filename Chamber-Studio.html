@@ -3085,16 +3085,76 @@ function computeParliamentLayout(parties, opts) {
   const dotR = clamp(Math.min(approxSpacing * 0.37, rowGap * 0.37), 5.5, total <= 45 ? 30 : 24);
 
   const seats = [];
-  for (let k = 0; k < rowsN; k++) {
-    const r = radii[k];
+  const outerCounts = mat[rowsN - 1];
+  const maxRowCount = Math.max.apply(null, rowCounts);
+  let useColumnGrid = rowCounts[rowsN - 1] === maxRowCount;
+  if (useColumnGrid) {
     for (let p = 0; p < parties.length; p++) {
-      const cnt = mat[k][p];
-      if (!cnt) continue;
-      const start = Math.PI + (cumBefore[p] / total) * Math.PI;
-      const end = Math.PI + ((cumBefore[p] + seatsArr[p]) / total) * Math.PI;
-      for (let j = 0; j < cnt; j++) {
-        const a = start + (j + 0.5) * (end - start) / cnt;
-        seats.push({ x: cx + r * Math.cos(a), y: baseY + r * Math.sin(a), r: dotR, partyId: parties[p].id, color: parties[p].color, vote: voteQueues[p].shift() || 'oppose' });
+      if (seatsArr[p] <= 0) continue;
+      if (outerCounts[p] <= 0) { useColumnGrid = false; break; }
+      let prevCnt = outerCounts[p];
+      for (let k = rowsN - 1; k >= 0; k--) {
+        const c = mat[k][p];
+        if (c > prevCnt) { useColumnGrid = false; break; }
+        prevCnt = c;
+      }
+      if (!useColumnGrid) break;
+    }
+  }
+  if (useColumnGrid) {
+    // 放射列对齐：每个党占有固定的一组全局列，内排只从自己外排的列中均匀抽取，
+    // 因而每一列都沿半径对齐，党派分界也保持整齐的扇形。
+    const colAngle = (idx) => Math.PI + (idx + 0.5) * Math.PI / maxRowCount;
+    const partyCols = parties.map(() => new Array(rowsN));
+    // van der Corput 低差异序列：每向内一层移除一列时，移除位置均匀打散在整个党派宽度上
+    const vdc = (i) => {
+      let f = 1, r = 0;
+      while (i > 0) { f /= 2; r += (i % 2) * f; i = Math.floor(i / 2); }
+      return r;
+    };
+    let colOffset = 0;
+    for (let p = 0; p < parties.length; p++) {
+      const W = outerCounts[p];
+      let cur = [];
+      for (let i = 0; i < W; i++) cur.push(colOffset + i);
+      colOffset += W;
+      partyCols[p][rowsN - 1] = cur.slice();
+      let dropCount = 0;
+      for (let k = rowsN - 2; k >= 0; k--) {
+        const cnt = mat[k][p];
+        while (cur.length > cnt) {
+          dropCount++;
+          const idx = Math.min(cur.length - 1, Math.floor(vdc(dropCount) * cur.length));
+          cur.splice(idx, 1);
+        }
+        partyCols[p][k] = cur.slice();
+      }
+    }
+    for (let k = 0; k < rowsN; k++) {
+      const r = radii[k];
+      for (let p = 0; p < parties.length; p++) {
+        const cnt = mat[k][p];
+        if (!cnt) continue;
+        const cols = partyCols[p][k];
+        for (let j = 0; j < cnt; j++) {
+          const a = colAngle(cols[j]);
+          seats.push({ x: cx + r * Math.cos(a), y: baseY + r * Math.sin(a), r: dotR, partyId: parties[p].id, color: parties[p].color, vote: voteQueues[p].shift() || 'oppose' });
+        }
+      }
+    }
+  } else {
+    // 回退：极少数无法满足列宽约束的分布，按党派固定扇形均匀排布
+    for (let k = 0; k < rowsN; k++) {
+      const r = radii[k];
+      for (let p = 0; p < parties.length; p++) {
+        const cnt = mat[k][p];
+        if (!cnt) continue;
+        const start = Math.PI + (cumBefore[p] / total) * Math.PI;
+        const end = Math.PI + ((cumBefore[p] + seatsArr[p]) / total) * Math.PI;
+        for (let j = 0; j < cnt; j++) {
+          const a = start + (j + 0.5) * (end - start) / cnt;
+          seats.push({ x: cx + r * Math.cos(a), y: baseY + r * Math.sin(a), r: dotR, partyId: parties[p].id, color: parties[p].color, vote: voteQueues[p].shift() || 'oppose' });
+        }
       }
     }
   }
