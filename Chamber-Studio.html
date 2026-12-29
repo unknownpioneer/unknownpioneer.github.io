@@ -3227,9 +3227,9 @@ function voteLabel(vote) {
 function traceVoteGlyph(ctx, x, y, s, vote) {
   ctx.beginPath();
   if (vote === 'support') {
-    ctx.moveTo(x - s * 0.62, y + s * 0.02);
-    ctx.lineTo(x - s * 0.14, y + s * 0.46);
-    ctx.lineTo(x + s * 0.68, y - s * 0.46);
+    ctx.moveTo(x - s * 0.64, y + s * 0.02);
+    ctx.lineTo(x - s * 0.16, y + s * 0.44);
+    ctx.lineTo(x + s * 0.64, y - s * 0.42);
   } else if (vote === 'oppose') {
     ctx.moveTo(x - s * 0.46, y - s * 0.46); ctx.lineTo(x + s * 0.46, y + s * 0.46);
     ctx.moveTo(x + s * 0.46, y - s * 0.46); ctx.lineTo(x - s * 0.46, y + s * 0.46);
@@ -3238,14 +3238,12 @@ function traceVoteGlyph(ctx, x, y, s, vote) {
   }
 }
 function drawVoteSeatMark(ctx, x, y, r, vote, pal) {
-  // 精简版：不再叠加红/绿粗环，只在党派色圆点里放干净的白色 ✓ / ✕ / —
+  // 干净的白色 ✓ / ✕ / —：不加深色描边，避免小尺寸下与底色混合产生扭曲/发糊
   ctx.save();
-  const gs = r * 0.52;
+  const gs = r * 0.50;
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   traceVoteGlyph(ctx, x, y, gs, vote);
-  ctx.strokeStyle = 'rgba(12,12,12,.38)'; ctx.lineWidth = Math.max(2.0, r * 0.24); ctx.stroke();
-  traceVoteGlyph(ctx, x, y, gs, vote);
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.25, r * 0.145); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.96)'; ctx.lineWidth = Math.max(1.6, r * 0.19); ctx.stroke();
   ctx.restore();
 }
 function drawVoteKey(ctx, pal, rightX, y) {
