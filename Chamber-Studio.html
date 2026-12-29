@@ -752,6 +752,19 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline-color: #cc
   .top-actions .btn { height: 32px; padding: 0 5px; font-size: 11px; gap: 3px; }
   .top-actions .btn .ic { width: 14px; height: 14px; }
 }
+
+/* 选区分配面板 */
+.district-row .row-main { gap: 8px; align-items: center; }
+.district-index { width: 20px; flex: none; font-size: 10.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.district-dot { width: 13px; height: 13px; border-radius: 4px; flex: none; border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
+.district-name { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+.district-name b { display: block; font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.district-name span { display: block; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.district-row .row-meta.district-meta { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.district-row .cat-select { flex: 1 1 auto; width: auto; min-width: 0; max-width: none; height: 30px; padding: 0 7px; font-size: 11.5px; }
+.district-row .stepper { flex: none; }
+.district-row .stepper input { width: 46px; }
+.district-share { min-width: 46px; flex: none; text-align: right; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -774,6 +787,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline-color: #cc
     <path d="M7.4 11v7.2M12 11v7.2M16.6 11v7.2"/>
     <path d="M5.8 20h2.4M10.8 20h2.4M15.8 20h2.4"/>
   </symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.5 9 4l6 2 5.5-2.2v13.8L15 20l-6-2-5.5 2.2z"/><path d="M9 4v14M15 6v14"/></symbol>
   <symbol id="i-president" viewBox="0 0 24 24">
     <path d="M3.4 10.2 12 4.7l8.6 5.5z"/>
     <path d="M4.8 10.6h14.4M5.6 20.2h12.8"/>
@@ -813,6 +827,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline-color: #cc
     <button type="button" class="mode-tab active" id="tabParliament" data-mode="parliament" role="tab" aria-selected="true"><svg class="ic"><use href="#i-parliament"/></svg><span data-i18n="tabParliament">议会席位</span></button>
     <button type="button" class="mode-tab" id="tabCourt" data-mode="court" role="tab" aria-selected="false"><svg class="ic"><use href="#i-court"/></svg><span data-i18n="tabCourt">最高法院</span></button>
     <button type="button" class="mode-tab" id="tabPresidency" data-mode="presidency" role="tab" aria-selected="false"><svg class="ic"><use href="#i-president"/></svg><span data-i18n="tabPresidency">总统与内阁</span></button>
+    <button type="button" class="mode-tab" id="tabDistrict" data-mode="district" role="tab" aria-selected="false"><svg class="ic"><use href="#i-map"/></svg><span data-i18n="tabDistrict">选区分配</span></button>
   </nav>
 
   <div class="top-actions">
@@ -925,7 +940,16 @@ const MAX_ROLE_LEN = 48;
 const MAX_TERM_LEN = 24;
 const MAX_MOTTO_LEN = 64;
 const MAX_CABINET = 12;
-const MODES = ['parliament', 'court', 'presidency'];
+const MODES = ['parliament', 'court', 'presidency', 'district'];
+const DISTRICT_CATS = [
+  { id: 'red', color: '#bb2719' },
+  { id: 'blue', color: '#3c88e8' },
+  { id: 'yellow', color: '#f2c15f' },
+  { id: 'gray', color: '#e6e6e6' }
+];
+const DISTRICT_MAX_VOTES = 999;
+// Engolia 选区几何：坐标为 1837 × 1214 参考图像素空间；每个选区为多个环，anchor 为标签锚点
+const DISTRICT_GEOMETRY = {"frein":{"p":[[[479,38],[417,43],[415,61],[385,61],[383,74],[309,78],[301,99],[276,108],[270,141],[244,143],[241,153],[217,171],[188,173],[183,181],[150,181],[139,199],[131,199],[123,218],[107,218],[105,231],[92,244],[82,244],[75,256],[62,258],[61,288],[36,300],[31,362],[352,344],[424,330],[430,299],[459,295],[483,279]]],"a":[366,204],"r":114.5,"area":91317},"takatsuk":{"p":[[[480,37],[484,279],[560,319],[633,319],[701,329],[759,300],[800,244],[819,180],[846,158],[800,152],[796,92],[766,75],[754,60],[732,59],[696,34],[671,34],[647,22],[602,26],[597,18],[548,20],[527,33]]],"a":[626,172],"r":147.0,"area":87807},"kreuto":{"p":[[[810,249],[799,246],[759,301],[701,330],[633,320],[560,320],[484,280],[459,296],[430,300],[425,330],[471,360],[471,464],[483,459],[550,469],[624,505],[686,524],[734,530],[757,504],[759,489],[744,439],[758,392],[817,361]]],"a":[656,417],"r":93.3,"area":60307},"teinel":{"p":[[[470,360],[428,330],[352,345],[22,366],[30,449],[43,458],[47,470],[48,520],[66,520],[80,554],[106,571],[210,569],[380,581],[425,558],[419,500],[471,465]]],"a":[310,461],"r":115.0,"area":90665},"mimadan":{"p":[[[499,680],[468,618],[428,559],[374,583],[210,570],[107,572],[123,582],[127,594],[157,600],[157,631],[216,630],[221,768],[208,769],[199,781],[161,783],[153,793],[172,809],[214,824],[317,817],[444,831],[490,824],[489,799],[509,741]]],"a":[371,703],"r":121.0,"area":74204},"baket":{"p":[[[28,843],[27,859],[6,877],[1,900],[0,973],[26,994],[31,1037],[47,1041],[56,1054],[74,1058],[76,1072],[95,1073],[100,1088],[132,1107],[152,1107],[159,1119],[195,1120],[206,1134],[291,1139],[294,1148],[320,1148],[359,1080],[349,1000],[300,931],[223,851],[214,825],[178,813],[152,794],[89,801],[80,815]]],"a":[145,954],"r":126.5,"area":85628},"akhtinge":{"p":[[[215,824],[224,851],[301,931],[350,1000],[360,1080],[321,1148],[481,1154],[548,1087],[579,1040],[599,932],[549,900],[590,882],[592,869],[491,824],[451,832],[332,818]]],"a":[467,989],"r":120.2,"area":82259},"tanovorona":{"p":[[[420,500],[426,558],[469,618],[501,684],[510,741],[490,799],[492,824],[595,871],[623,868],[704,885],[779,869],[826,870],[809,840],[819,779],[779,661],[786,617],[769,600],[752,557],[733,531],[686,525],[624,506],[550,470],[483,460]]],"a":[651,730],"r":143.4,"area":116207},"new_engolia":{"p":[[[847,158],[820,180],[801,243],[811,249],[817,360],[880,369],[932,412],[951,472],[941,530],[910,566],[947,572],[988,566],[1020,523],[1039,430],[1087,398],[1044,340],[1029,203],[1061,186],[1063,168],[1039,168],[1032,160]]],"a":[929,269],"r":110.6,"area":68878},"tsvillevka":{"p":[[[1030,200],[1045,340],[1088,397],[1105,389],[1201,399],[1348,448],[1381,472],[1411,476],[1411,460],[1379,460],[1366,449],[1358,385],[1367,349],[1384,335],[1387,305],[1454,307],[1479,300],[1454,191],[1429,164],[1176,167],[1142,164],[1125,154],[1084,156],[1064,168],[1061,187]]],"a":[1257,289],"r":122.0,"area":93786},"york":{"p":[[[1040,430],[1021,523],[991,566],[1016,605],[1041,630],[1082,741],[1133,785],[1145,778],[1221,769],[1312,800],[1364,794],[1389,769],[1413,768],[1413,758],[1401,749],[1407,702],[1423,693],[1467,686],[1467,676],[1439,659],[1411,659],[1391,638],[1369,638],[1362,627],[1362,597],[1370,579],[1439,579],[1439,567],[1430,563],[1430,547],[1413,532],[1413,498],[1421,480],[1381,473],[1348,449],[1195,399],[1100,390]]],"a":[1201,579],"r":165.5,"area":131995},"central":{"p":[[[990,566],[956,573],[910,568],[871,590],[891,620],[851,641],[800,631],[787,618],[780,661],[820,779],[810,840],[827,871],[837,877],[1077,849],[1113,865],[1089,820],[1131,782],[1080,740],[1040,630],[1015,605]]],"a":[944,739],"r":128.0,"area":73888},"los_rico":{"p":[[[1169,960],[1139,900],[1116,869],[1081,850],[853,880],[826,871],[779,870],[704,886],[623,869],[598,871],[590,883],[550,900],[600,930],[580,1040],[549,1087],[482,1155],[543,1154],[547,1161],[563,1161],[573,1178],[600,1179],[621,1192],[652,1192],[657,1197],[798,1182],[807,1195],[1013,1201],[1023,1213],[1060,1202],[1093,1205],[1130,1138],[1159,1051]]],"a":[981,1032],"r":170.2,"area":189383},"faira":{"p":[[[1335,799],[1312,801],[1217,770],[1140,780],[1090,820],[1170,960],[1160,1051],[1131,1138],[1094,1205],[1100,1211],[1275,1208],[1281,1197],[1379,1193],[1386,1183],[1398,1182],[1427,1134],[1462,1042],[1465,997],[1479,969],[1456,926],[1427,925],[1427,911],[1419,905],[1419,875],[1400,873],[1368,844],[1321,842],[1321,811],[1334,807]]],"a":[1312,1019],"r":148.6,"area":120212},"meloyabe":{"p":[[[1565,861],[1521,860],[1520,872],[1505,872],[1503,888],[1481,893],[1475,919],[1457,926],[1480,969],[1467,993],[1463,1042],[1428,1134],[1399,1182],[1426,1182],[1445,1170],[1470,1170],[1474,1162],[1501,1162],[1508,1150],[1517,1148],[1521,1121],[1505,1118],[1498,1091],[1482,1074],[1480,962],[1486,952],[1517,951],[1548,933],[1552,905],[1565,892]]],"a":[1471,1127],"r":36.4,"area":15868},"water":{"p":[[[820,360],[760,390],[745,439],[760,489],[758,504],[734,531],[753,557],[770,600],[800,630],[851,640],[890,620],[870,590],[909,568],[908,562],[940,530],[950,469],[928,408],[880,370]]],"a":[853,481],"r":95.5,"area":42905},"miziugh":{"p":[[[1755,14],[1733,3],[1659,0],[1642,5],[1627,26],[1597,27],[1595,41],[1582,49],[1582,63],[1558,71],[1555,91],[1540,96],[1538,118],[1521,129],[1519,141],[1492,161],[1430,164],[1455,191],[1480,300],[1505,300],[1516,307],[1517,315],[1528,315],[1537,292],[1552,292],[1571,273],[1619,273],[1636,291],[1675,286],[1684,245],[1674,179],[1698,63],[1742,54],[1772,37]]],"a":[1590,188],"r":85.3,"area":52275},"aya":{"p":[[[1823,48],[1783,47],[1782,36],[1775,35],[1742,55],[1700,60],[1675,179],[1685,251],[1714,241],[1719,221],[1747,198],[1751,185],[1769,185],[1788,169],[1824,169],[1836,160],[1836,63],[1826,58]]],"a":[1775,109],"r":63.5,"area":22037}};
 let currentLang = 'zh';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -1131,7 +1155,25 @@ const I18N = {
     cabinetRolePh: '职位，如 内政部长', cabinetPartyPh: '党籍，如 联合索德兰党（USP）',
     optShowParties: '显示党派 / 党籍', optShowPartiesDesc: '在总统与内阁卡片上显示党籍和代表色；关闭后使用统一金色饰条',
     emptyCabinetTitle: '尚未配置内阁', emptyCabinetSub: '在右侧添加总统与内阁成员',
-    chipCabinetCount: '政府成员 <b>{n}</b> 位', chipPresident: '总统 <b>{name}</b>', chipTerm: '任期 <b>{term}</b>', chipMotto: '纲领 <b>{motto}</b>'
+    chipCabinetCount: '政府成员 <b>{n}</b> 位', chipPresident: '总统 <b>{name}</b>', chipTerm: '任期 <b>{term}</b>', chipMotto: '纲领 <b>{motto}</b>',
+    tabDistrict: '选区分配',
+    brandSubDistrict: 'ENGOLIA · ELECTORAL MAP',
+    sectionDistrictChamber: '选区图信息', sectionDistrictChamberNote: '显示在海报顶部',
+    districtDescriptionLabel: 'Description（简介）', districtDescriptionPh: '简要介绍这次选区分配；留空则海报不显示', districtDescriptionAria: '选区图简介',
+    sectionDistricts: '选区与票数', totalCountDistricts: '合计 {n} 个选区', totalCountVotes: '合计 {n} 票', totalCountDistrictVotes: '{n} 个选区 · {votes} 票',
+    helpDistricts: '以英戈利亚（Engolia）为版图，共 18 个选区。每个选区的票数可单独增减；地图上的票数标注、图例合计与过半门槛会自动重算。',
+    districtVotesAria: '该选区票数', districtVoteDec: '减少一票', districtVoteInc: '增加一票', districtCategoryAria: '选区归属阵营',
+    catRed: '政府阵营', catBlue: '反对阵营', catYellow: '关键选区', catGray: '未定 / 其他',
+    optShowLabels: '显示选区名称', optShowLabelsDesc: '在地图上标注各选区名称',
+    optShowVotes: '显示选区票数', optShowVotesDesc: '在每个选区内显示该选区所值票数',
+    optShowLegend: '显示图例', optShowLegendDesc: '在右侧显示四个阵营的选区数与合计票数',
+    totalCaptionDistrict: 'TOTAL VOTES · 总票数', pillMajorityVotes: '过半门槛 {n} 票', pillAwaitVotes: '等待配置票数',
+    districtLegendTitle: '选区归属', districtLegendStat: '{count} 个选区 · {votes} 票',
+    summaryDistrictTotal: '英戈利亚共有 <b>{n}</b> 个选区、合计 <b>{total}</b> 票，过半门槛为 <b>{threshold}</b> 票',
+    summaryDistrictEmpty: '尚未配置选区票数',
+    summaryDistrictCat: '{name} <b>{count}</b> 个选区 / <b>{votes}</b> 票',
+    ttDistrictVotes: '票', ttDistrictShare: '占全国总票数 {pct}',
+    fileDistrict: '英戈利亚选区图'
   },
   en: {
     pageTitle: 'Chamber Studio · Parliament, Supreme Court & Cabinet Designer',
@@ -1294,7 +1336,25 @@ const I18N = {
     cabinetRolePh: 'Portfolio, e.g. Minister of Interior', cabinetPartyPh: 'Party, e.g. United Sordland Party (USP)',
     optShowParties: 'Show party affiliations', optShowPartiesDesc: 'Show party names and colors on the president and cabinet cards; when off, a uniform gold accent is used',
     emptyCabinetTitle: 'No cabinet configured yet', emptyCabinetSub: 'Add the President and cabinet members on the right',
-    chipCabinetCount: 'Officials <b>{n}</b>', chipPresident: 'President <b>{name}</b>', chipTerm: 'Term <b>{term}</b>', chipMotto: 'Mandate <b>{motto}</b>'
+    chipCabinetCount: 'Officials <b>{n}</b>', chipPresident: 'President <b>{name}</b>', chipTerm: 'Term <b>{term}</b>', chipMotto: 'Mandate <b>{motto}</b>',
+    tabDistrict: 'Districts',
+    brandSubDistrict: 'ENGOLIA · ELECTORAL MAP',
+    sectionDistrictChamber: 'Map details', sectionDistrictChamberNote: 'Shown at top of poster',
+    districtDescriptionLabel: 'Description', districtDescriptionPh: 'Briefly describe this district allocation; leave empty to hide from the poster', districtDescriptionAria: 'District map description',
+    sectionDistricts: 'Districts & Votes', totalCountDistricts: 'Total {n} districts', totalCountVotes: 'Total {n} votes', totalCountDistrictVotes: '{n} districts · {votes} votes',
+    helpDistricts: 'Based on the Engolia map with 18 districts. Set each district’s vote value independently; map labels, legend totals, and the majority threshold update automatically.',
+    districtVotesAria: 'District votes', districtVoteDec: 'Decrease by one vote', districtVoteInc: 'Increase by one vote', districtCategoryAria: 'District category',
+    catRed: 'Government', catBlue: 'Opposition', catYellow: 'Key races', catGray: 'Undecided / Other',
+    optShowLabels: 'Show district names', optShowLabelsDesc: 'Label each district on the map',
+    optShowVotes: 'Show district votes', optShowVotesDesc: 'Show each district’s vote value on the map',
+    optShowLegend: 'Show legend', optShowLegendDesc: 'Show the four categories with district counts and vote totals on the right',
+    totalCaptionDistrict: 'TOTAL VOTES', pillMajorityVotes: 'Majority {n} votes', pillAwaitVotes: 'Awaiting votes',
+    districtLegendTitle: 'Key districts', districtLegendStat: '{count} districts · {votes} votes',
+    summaryDistrictTotal: '<b>{n}</b> Engolia districts, <b>{total}</b> votes in total, with a <b>{threshold}</b>-vote majority threshold',
+    summaryDistrictEmpty: 'No district votes configured yet',
+    summaryDistrictCat: '{name} <b>{count}</b> districts / <b>{votes}</b> votes',
+    ttDistrictVotes: 'votes', ttDistrictShare: '{pct} of national votes',
+    fileDistrict: 'engolia-districts'
   }
 };
 function t(key, vars) {
@@ -1326,6 +1386,33 @@ const DEFAULT_ZH = {
       { id: 'p-usp', name: '联合索德兰党', short: 'USP', color: '#00897b', seats: 72, coalition: true, stance: 'support', supportRatio: 90 },
       { id: 'p-nfp', name: '民族阵线', short: 'NFP', color: '#d71920', seats: 45, coalition: false, stance: 'oppose', supportRatio: 5 },
       { id: 'p-ind', name: '独立人士', short: 'IND', color: '#8a94a3', seats: 13, coalition: false, stance: 'neutral', supportRatio: 45 }
+    ]
+  },
+  district: {
+    eyebrow: 'ENGOLIA · ELECTORAL MAP',
+    title: '英戈利亚选区图',
+    subtitle: '全国选区分配 · 18 个选区',
+    description: '',
+    options: { showLabels: true, showVotes: true, showLegend: true },
+    districts: [
+      { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 12, category: 'red' },
+      { id: 'takatsuk', name: 'Takatsuk', nameZh: '塔卡楚克', votes: 12, category: 'blue' },
+      { id: 'kreuto', name: 'Kreuto', nameZh: '克罗伊托', votes: 8, category: 'blue' },
+      { id: 'teinel', name: 'Teinel', nameZh: '泰内尔', votes: 12, category: 'red' },
+      { id: 'mimadan', name: 'Mimadan', nameZh: '米马丹', votes: 10, category: 'red' },
+      { id: 'baket', name: 'Baket', nameZh: '巴凯特', votes: 12, category: 'yellow' },
+      { id: 'akhtinge', name: 'Akhtinge', nameZh: '阿克廷格', votes: 11, category: 'yellow' },
+      { id: 'tanovorona', name: 'Tanovorona', nameZh: '塔诺沃罗纳', votes: 16, category: 'red' },
+      { id: 'new_engolia', name: 'New Engolia', nameZh: '新英戈利亚', votes: 9, category: 'gray' },
+      { id: 'tsvillevka', name: 'Tsvillevka', nameZh: '齐维列夫卡', votes: 13, category: 'yellow' },
+      { id: 'york', name: 'York', nameZh: '约克', votes: 18, category: 'blue' },
+      { id: 'central', name: 'Central', nameZh: '中央区', votes: 11, category: 'red' },
+      { id: 'los_rico', name: 'Los Rico', nameZh: '洛斯里科', votes: 26, category: 'red' },
+      { id: 'faira', name: 'Faira', nameZh: '法伊拉', votes: 16, category: 'blue' },
+      { id: 'meloyabe', name: 'Meloyabe', nameZh: '梅洛亚贝', votes: 3, category: 'gray' },
+      { id: 'water', name: 'Water', nameZh: '沃特', votes: 6, category: 'blue' },
+      { id: 'miziugh', name: 'Miziugh', nameZh: '米齐格', votes: 7, category: 'yellow' },
+      { id: 'aya', name: 'Aya', nameZh: '阿亚', votes: 3, category: 'blue' }
     ]
   },
   court: {
@@ -1393,6 +1480,33 @@ const DEFAULT_EN = {
       { id: 'p-usp', name: 'United Sordland Party', short: 'USP', color: '#00897b', seats: 72, coalition: true, stance: 'support', supportRatio: 90 },
       { id: 'p-nfp', name: 'National Front Party', short: 'NFP', color: '#d71920', seats: 45, coalition: false, stance: 'oppose', supportRatio: 5 },
       { id: 'p-ind', name: 'Independent Deputies', short: 'IND', color: '#8a94a3', seats: 13, coalition: false, stance: 'neutral', supportRatio: 45 }
+    ]
+  },
+  district: {
+    eyebrow: 'ENGOLIA · ELECTORAL MAP',
+    title: 'Engolia Electoral Map',
+    subtitle: 'National district allocation · 18 districts',
+    description: '',
+    options: { showLabels: true, showVotes: true, showLegend: true },
+    districts: [
+      { id: 'frein', name: 'Frein', nameZh: '弗雷因', votes: 12, category: 'red' },
+      { id: 'takatsuk', name: 'Takatsuk', nameZh: '塔卡楚克', votes: 12, category: 'blue' },
+      { id: 'kreuto', name: 'Kreuto', nameZh: '克罗伊托', votes: 8, category: 'blue' },
+      { id: 'teinel', name: 'Teinel', nameZh: '泰内尔', votes: 12, category: 'red' },
+      { id: 'mimadan', name: 'Mimadan', nameZh: '米马丹', votes: 10, category: 'red' },
+      { id: 'baket', name: 'Baket', nameZh: '巴凯特', votes: 12, category: 'yellow' },
+      { id: 'akhtinge', name: 'Akhtinge', nameZh: '阿克廷格', votes: 11, category: 'yellow' },
+      { id: 'tanovorona', name: 'Tanovorona', nameZh: '塔诺沃罗纳', votes: 16, category: 'red' },
+      { id: 'new_engolia', name: 'New Engolia', nameZh: '新英戈利亚', votes: 9, category: 'gray' },
+      { id: 'tsvillevka', name: 'Tsvillevka', nameZh: '齐维列夫卡', votes: 13, category: 'yellow' },
+      { id: 'york', name: 'York', nameZh: '约克', votes: 18, category: 'blue' },
+      { id: 'central', name: 'Central', nameZh: '中央区', votes: 11, category: 'red' },
+      { id: 'los_rico', name: 'Los Rico', nameZh: '洛斯里科', votes: 26, category: 'red' },
+      { id: 'faira', name: 'Faira', nameZh: '法伊拉', votes: 16, category: 'blue' },
+      { id: 'meloyabe', name: 'Meloyabe', nameZh: '梅洛亚贝', votes: 3, category: 'gray' },
+      { id: 'water', name: 'Water', nameZh: '沃特', votes: 6, category: 'blue' },
+      { id: 'miziugh', name: 'Miziugh', nameZh: '米齐格', votes: 7, category: 'yellow' },
+      { id: 'aya', name: 'Aya', nameZh: '阿亚', votes: 3, category: 'blue' }
     ]
   },
   court: {
@@ -1526,6 +1640,9 @@ const PRESET_DEFS = {
     ],
     presidency: [
       { id: 'sordland', label: '索德兰 · 雷恩总统与内阁', data: DEFAULT_ZH.presidency }
+    ],
+    district: [
+      { id: 'engolia', label: '英戈利亚选区图 · 18 选区', data: DEFAULT_ZH.district }
     ]
   },
   en: {
@@ -1613,6 +1730,9 @@ const PRESET_DEFS = {
     ],
     presidency: [
       { id: 'sordland', label: 'Sordland · The Rayne Administration', data: DEFAULT_EN.presidency }
+    ],
+    district: [
+      { id: 'engolia', label: 'Engolia Electoral Map · 18 districts', data: DEFAULT_EN.district }
     ]
   }
 };
@@ -1622,7 +1742,47 @@ function defaultSection(mode, lang = currentLang) {
   return pack[mode];
 }
 function defaultData() {
-  return { parliament: clone(defaultSection('parliament')), court: clone(defaultSection('court')), presidency: clone(defaultSection('presidency')) };
+  return {
+    parliament: clone(defaultSection('parliament')),
+    court: clone(defaultSection('court')),
+    presidency: clone(defaultSection('presidency')),
+    district: clone(defaultSection('district'))
+  };
+}
+function districtCategory(id) {
+  const cat = DISTRICT_CATS.find(c => c.id === id) || DISTRICT_CATS[3];
+  const key = 'cat' + cat.id.charAt(0).toUpperCase() + cat.id.slice(1);
+  return { id: cat.id, color: cat.color, name: t(key) };
+}
+function districtTotalVotes(sec) {
+  return ((sec && sec.districts) || []).reduce((s, d) => s + (Number(d.votes) || 0), 0);
+}
+function districtThreshold(sec) {
+  const total = districtTotalVotes(sec);
+  return total > 0 ? Math.floor(total / 2) + 1 : 0;
+}
+function districtCategoryTotals(sec) {
+  const out = {};
+  DISTRICT_CATS.forEach(c => { out[c.id] = { count: 0, votes: 0 }; });
+  ((sec && sec.districts) || []).forEach(d => {
+    const k = DISTRICT_CATS.some(c => c.id === d.category) ? d.category : 'gray';
+    out[k].count += 1;
+    out[k].votes += Number(d.votes) || 0;
+  });
+  return out;
+}
+function districtMapName(d) {
+  return String((d && d.name) || '').trim();
+}
+function districtPrimaryName(d) {
+  if (!d) return '';
+  if (currentLang === 'en') return String(d.name || '').trim() || String(d.nameZh || '').trim();
+  return String(d.nameZh || '').trim() || String(d.name || '').trim();
+}
+function districtSecondaryName(d) {
+  if (!d || currentLang === 'en') return '';
+  const a = String(d.name || '').trim(), b = String(d.nameZh || '').trim();
+  return a && b && a !== b ? a : '';
 }
 function presetsFor(mode, lang = currentLang) {
   return (PRESET_DEFS[lang === 'en' ? 'en' : 'zh'][mode] || []);
@@ -1630,6 +1790,7 @@ function presetsFor(mode, lang = currentLang) {
 function getList(sec, mode = ui.mode) {
   if (mode === 'court') return sec.factions || [];
   if (mode === 'presidency') return sec.cabinet || [];
+  if (mode === 'district') return sec.districts || [];
   return sec.parties || [];
 }
 function parliamentParties() {
@@ -1899,6 +2060,33 @@ function normalizeSection(raw, mode) {
   const isPres = mode === 'presidency';
   const str = (v, fb, max) => (typeof v === 'string' ? v.slice(0, max) : fb);
 
+  if (mode === 'district') {
+    const out = {
+      eyebrow: def.eyebrow, title: def.title, subtitle: def.subtitle, description: '',
+      options: clone(def.options), districts: clone(def.districts)
+    };
+    if (!raw || typeof raw !== 'object') return out;
+    out.eyebrow = str(raw.eyebrow, def.eyebrow, MAX_EYEBROW_LEN);
+    out.title = str(raw.title, def.title, MAX_TITLE_LEN);
+    out.subtitle = str(raw.subtitle, def.subtitle, MAX_SUBTITLE_LEN);
+    out.description = str(raw.description, '', MAX_DESCRIPTION_LEN);
+    if (raw.options && typeof raw.options === 'object') {
+      for (const k of Object.keys(out.options)) if (typeof raw.options[k] === 'boolean') out.options[k] = raw.options[k];
+    }
+    if (Array.isArray(raw.districts)) {
+      const byId = new Map(raw.districts.map(d => [d && d.id, d]));
+      out.districts = def.districts.map(d => {
+        const src = byId.get(d.id) || {};
+        const n = Number(src.votes);
+        const votes = (src.votes === undefined || src.votes === null || src.votes === '' || !isFinite(n))
+          ? d.votes : clamp(Math.round(n), 0, DISTRICT_MAX_VOTES);
+        const category = DISTRICT_CATS.some(c => c.id === src.category) ? src.category : d.category;
+        return { id: d.id, name: d.name, nameZh: d.nameZh, votes, category };
+      });
+    }
+    return out;
+  }
+
   if (isPres) {
     const out = {
       eyebrow: def.eyebrow, title: def.title, subtitle: def.subtitle,
@@ -2045,6 +2233,7 @@ function normalizeData(raw) {
   if (raw.parliament && typeof raw.parliament === 'object') out.parliament = normalizeSection(raw.parliament, 'parliament');
   if (raw.court && typeof raw.court === 'object') out.court = normalizeSection(raw.court, 'court');
   if (raw.presidency && typeof raw.presidency === 'object') out.presidency = normalizeSection(raw.presidency, 'presidency');
+  if (raw.district && typeof raw.district === 'object') out.district = normalizeSection(raw.district, 'district');
   return linkPresidencyParties(out);
 }
 
@@ -2320,6 +2509,8 @@ function drawBackdrop(ctx, pal, variant) {
     // 总统海报保持纯白留白，不加同心圆等装饰纹理
   } else if (variant === 'court') {
     // 最高法院海报保持纯白留白，不加竖向纹理
+  } else if (variant === 'district') {
+    // 选区图保持纯白版面，让平面色块地图成为主体
   } else {
     for (let x = 24; x < W; x += 32) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke(); }
   }
@@ -3860,6 +4051,185 @@ function drawPresidencyPoster(ctx, sec, pal, opts = {}) {
 }
 
 /* ============================================================
+   8.5 选区分配（Engolia 选区图）
+   ============================================================ */
+function districtPolyPath(ctx, geom, tf) {
+  ctx.beginPath();
+  for (const ring of geom.p || []) {
+    for (let i = 0; i < ring.length; i++) {
+      const x = tf.ox + ring[i][0] * tf.s;
+      const y = tf.oy + ring[i][1] * tf.s;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+}
+function districtCtxFont(ctx, size, weight = 800) {
+  setFont(ctx, weight, size, FONT_SANS);
+}
+function drawDistrictLabel(ctx, d, geom, tf, cat, showLabels, showVotes, hoverId) {
+  const ax = tf.ox + geom.a[0] * tf.s;
+  const ay = tf.oy + geom.a[1] * tf.s;
+  const radius = Math.max(12, (geom.r || 80) * tf.s);
+  const mapName = districtMapName(d).toUpperCase();
+  const darkText = cat.id === 'yellow' || cat.id === 'gray';
+  const mainCol = darkText ? '#161616' : '#ffffff';
+  const subCol = darkText ? 'rgba(22,22,22,.72)' : 'rgba(255,255,255,.86)';
+  const dim = !!hoverId && hoverId !== d.id;
+  let nameSize = radius < 26 ? 7.4 : radius < 38 ? 8.8 : radius < 54 ? 10.4 : clamp(radius * 0.18, 11, 13.4);
+  if (showLabels && mapName) {
+    const maxW = Math.max(46, radius * 2.38);
+    districtCtxFont(ctx, nameSize, 800);
+    while (nameSize > 6.4 && measureTracked(ctx, mapName, 0.8) > maxW) {
+      nameSize -= 0.4; districtCtxFont(ctx, nameSize, 800);
+    }
+  }
+  const voteSize = radius < 26 ? 10.8 : radius < 38 ? 12.4 : radius < 54 ? 14.2 : clamp(radius * 0.23, 15, 17.5);
+  const unitSize = Math.max(7.2, voteSize * 0.58);
+  const gap = Math.max(1.5, voteSize * 0.12);
+  const voteNum = String(d.votes == null ? 0 : d.votes);
+  districtCtxFont(ctx, voteSize, 800);
+  const numW = ctx.measureText(voteNum).width;
+  districtCtxFont(ctx, unitSize, 700);
+  const unitTxt = t('ttDistrictVotes');
+  const unitW = ctx.measureText(unitTxt).width;
+  const totalVoteW = numW + gap + unitW;
+  ctx.save();
+  ctx.globalAlpha = dim ? 0.32 : 1;
+  ctx.textBaseline = 'middle';
+  let cursorY = ay;
+  if (showLabels && mapName && showVotes) cursorY = ay - Math.max(7, voteSize * 0.48);
+  if (showLabels && mapName) {
+    districtCtxFont(ctx, nameSize, 800);
+    ctx.fillStyle = mainCol;
+    drawTracked(ctx, mapName, ax, cursorY, 0.8, 'center');
+  }
+  if (showVotes) {
+    const y = showLabels && mapName ? ay + Math.max(6, voteSize * 0.42) : ay;
+    const sx = ax - totalVoteW / 2;
+    ctx.textAlign = 'left';
+    districtCtxFont(ctx, voteSize, 800);
+    ctx.fillStyle = mainCol;
+    ctx.fillText(voteNum, sx, y + 0.5);
+    districtCtxFont(ctx, unitSize, 700);
+    ctx.fillStyle = subCol;
+    ctx.fillText(unitTxt, sx + numW + gap, y + voteSize * 0.14);
+  }
+  ctx.restore();
+}
+function drawDistrictLegend(ctx, sec, pal, x, y, w) {
+  const totals = districtCategoryTotals(sec);
+  ctx.save();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  districtCtxFont(ctx, 13.5, 800);
+  ctx.fillStyle = pal.muted;
+  drawTracked(ctx, t('districtLegendTitle'), x, y + 12, 1.2, 'left');
+  // 图三式短下划线：黄色细条作为“Key races”强调
+  ctx.fillStyle = '#f2c15f';
+  ctx.fillRect(x, y + 21, 56, 3.4);
+  let cy = y + 56;
+  for (const base of DISTRICT_CATS) {
+    const cat = districtCategory(base.id);
+    const st = totals[cat.id] || { count: 0, votes: 0 };
+    roundRectPath(ctx, x + 0.5, cy - 6.5, 15, 15, 3.2);
+    ctx.fillStyle = cat.color; ctx.fill();
+    if (cat.id === 'gray') { ctx.strokeStyle = 'rgba(0,0,0,.14)'; ctx.lineWidth = 1; ctx.stroke(); }
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    districtCtxFont(ctx, 13.2, 700); ctx.fillStyle = pal.ink;
+    ctx.fillText(ellipsize(ctx, cat.name, w - 24), x + 24, cy + 1.5);
+    districtCtxFont(ctx, 11.3, 500); ctx.fillStyle = pal.muted;
+    ctx.fillText(ellipsize(ctx, t('districtLegendStat', { count: st.count, votes: st.votes }), w - 2), x, cy + 24);
+    cy += 54;
+  }
+  ctx.restore();
+}
+function drawDistrictPoster(ctx, sec, pal, opts = {}) {
+  const districts = Array.isArray(sec.districts) ? sec.districts : [];
+  const total = districtTotalVotes(sec);
+  const threshold = districtThreshold(sec);
+  const showLabels = !sec.options || sec.options.showLabels !== false;
+  const showVotes = !sec.options || sec.options.showVotes !== false;
+  const showLegend = !sec.options || sec.options.showLegend !== false;
+  const hoverId = opts.forExport ? null : ui.hoverParty;
+
+  drawBackdrop(ctx, pal, 'district');
+  drawPosterHeader(ctx, pal, {
+    eyebrow: sec.eyebrow || '', title: sec.title || '', subtitle: sec.subtitle || '',
+    total, totalCaption: t('totalCaptionDistrict'),
+    pillText: total > 0 ? t('pillMajorityVotes', { n: threshold }) : t('pillAwaitVotes'),
+    motionText: ''
+  });
+
+  let top = 212;
+  const desc = descriptionText(sec);
+  if (desc) {
+    const descH = drawDescriptionBox(ctx, pal, desc, {
+      x: 82, y: 204, w: 1168, maxLines: 2, maxSize: 14, minSize: 10.8,
+      label: t('descriptionBadge')
+    });
+    top = 204 + descH + 16;
+  }
+
+  // 地图区：右侧留出 214px 窄栏放“Key districts”图例，风格参考 CNN 平面州图
+  const boxX = 66, boxW = 1196, bottom = 948;
+  const boxH = Math.max(360, bottom - top);
+  const scale = Math.min(boxW / 1837, boxH / 1214);
+  const mw = 1837 * scale, mh = 1214 * scale;
+  const tf = { s: scale, ox: boxX + (boxW - mw) / 2, oy: top + (boxH - mh) / 2 };
+
+  const hits = [];
+  ctx.save();
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // 先填充全部选区（白边分隔，无渐变、无纹理）
+  for (const d of districts) {
+    const geom = DISTRICT_GEOMETRY[d.id];
+    if (!geom) continue;
+    const cat = districtCategory(d.category);
+    const dim = !!hoverId && hoverId !== d.id;
+    ctx.globalAlpha = dim ? 0.36 : 1;
+    districtPolyPath(ctx, geom, tf);
+    ctx.fillStyle = cat.color; ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // 悬停的选区描一圈深色细线
+  if (hoverId) {
+    const hd = districts.find(d => d.id === hoverId);
+    const hg = hd && DISTRICT_GEOMETRY[hd.id];
+    if (hg) {
+      districtPolyPath(ctx, hg, tf);
+      ctx.strokeStyle = 'rgba(12,12,12,.78)'; ctx.lineWidth = 2.2; ctx.stroke();
+    }
+  }
+  // 选区名称与票数
+  for (const d of districts) {
+    const geom = DISTRICT_GEOMETRY[d.id];
+    if (!geom) continue;
+    const cat = districtCategory(d.category);
+    drawDistrictLabel(ctx, d, geom, tf, cat, showLabels, showVotes, hoverId);
+  }
+  ctx.restore();
+
+  // 悬浮命中：直接使用映射后的多边形
+  for (const d of districts) {
+    const geom = DISTRICT_GEOMETRY[d.id];
+    if (!geom) continue;
+    const polys = geom.p.map(ring => ring.map(pt => [tf.ox + pt[0] * tf.s, tf.oy + pt[1] * tf.s]));
+    hits.push({ type: 'district', id: d.id, polys });
+  }
+
+  if (showLegend) drawDistrictLegend(ctx, sec, pal, 1304, 218, 212);
+
+  // 右下角极简署名行
+  ctx.save();
+  ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+  districtCtxFont(ctx, 10.5, 700); ctx.fillStyle = pal.muted;
+  drawTracked(ctx, t('brandSubDistrict'), 1518, 962, 2.2, 'right');
+  ctx.restore();
+  return hits;
+}
+
+/* ============================================================
    9. 场景入口与实时预览
    ============================================================ */
 function drawScene(ctx, mode, theme, opts = {}) {
@@ -3872,7 +4242,9 @@ function drawScene(ctx, mode, theme, opts = {}) {
       ? drawCourtPoster(ctx, data.court, pal, opts)
       : mode === 'presidency'
         ? drawPresidencyPoster(ctx, data.presidency, pal, opts)
-        : drawParliamentPoster(ctx, data.parliament, pal, opts);
+        : mode === 'district'
+          ? drawDistrictPoster(ctx, data.district, pal, opts)
+          : drawParliamentPoster(ctx, data.parliament, pal, opts);
   } finally {
     ctx.restore();
   }
@@ -3896,7 +4268,7 @@ function toast(msg, type = 'info') {
 function hideTooltip() { tooltipEl.classList.add('hidden'); }
 function itemInfo(id) {
   const sec = data[ui.mode], isCourt = ui.mode === 'court', list = getList(sec, ui.mode);
-  if (ui.mode === 'presidency') return null;
+  if (ui.mode === 'presidency' || ui.mode === 'district') return null;
   const item = list.find(x => x.id === id);
   if (!item) return null;
   const total = sumSeats(list);
@@ -3918,6 +4290,25 @@ function itemInfo(id) {
   return { item, total, pct, note, isCourt };
 }
 function showTooltipFor(id, px, py, wrapW, seatVote) {
+  if (ui.mode === 'district') {
+    const sec = data.district;
+    const d = (sec.districts || []).find(x => x.id === id);
+    if (!d) { hideTooltip(); return; }
+    const cat = districtCategory(d.category);
+    const total = districtTotalVotes(sec);
+    const pct = total > 0 ? formatPct(d.votes / total * 100) : '0%';
+    const sub = districtSecondaryName(d);
+    tooltipEl.innerHTML = `<div class="tt-title"><span class="tt-dot" style="background:${cat.color}"></span>${esc(districtPrimaryName(d))}</div>`
+      + `<div class="tt-meta">${sub ? esc(sub) + ' · ' : ''}${d.votes} ${t('ttDistrictVotes')} · ${t('ttDistrictShare', { pct })}</div>`
+      + `<div class="tt-note">${esc(cat.name)}</div>`;
+    tooltipEl.classList.remove('hidden');
+    const below = py < 118;
+    tooltipEl.classList.toggle('below', below);
+    const x = clamp(px, Math.min(118, wrapW / 2), Math.max(wrapW - 118, wrapW / 2));
+    tooltipEl.style.left = x + 'px';
+    tooltipEl.style.top = (below ? py + 20 : py - 12) + 'px';
+    return;
+  }
   const info = itemInfo(id);
   if (!info) { hideTooltip(); return; }
   const { item, pct, note, isCourt } = info;
@@ -3937,6 +4328,14 @@ function showTooltipFor(id, px, py, wrapW, seatVote) {
   tooltipEl.style.left = x + 'px';
   tooltipEl.style.top = (below ? py + 20 : py - 12) + 'px';
 }
+function pointInRing(lx, ly, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+    if (((yi > ly) !== (yj > ly)) && (lx < (xj - xi) * (ly - yi) / ((yj - yi) || 1e-9) + xi)) inside = !inside;
+  }
+  return inside;
+}
 function handleCanvasMove(e) {
   const rect = canvas.getBoundingClientRect();
   if (!rect.width) return;
@@ -3947,6 +4346,8 @@ function handleCanvasMove(e) {
     const h = ui.hits[i];
     if (h.type === 'rect') {
       if (lx >= h.x && lx <= h.x + h.w && ly >= h.y && ly <= h.y + h.h) { hit = h; break; }
+    } else if (h.type === 'district') {
+      if (h.polys && h.polys.some(ring => pointInRing(lx, ly, ring))) { hit = h; break; }
     } else if (Math.hypot(lx - h.x, ly - h.y) <= h.r) { hit = h; break; }
   }
   const id = hit ? hit.id : null;
@@ -4154,6 +4555,22 @@ function updateStageBar() {
   const mode = ui.mode, isCourt = mode === 'court', isPres = mode === 'presidency', sec = data[mode], list = getList(sec, mode);
   const joinSummary = (parts) => currentLang === 'en' ? parts.join('; ') + '.' : parts.join('；') + '。';
 
+  if (mode === 'district') {
+    const dList = sec.districts || [];
+    const totalVotes = districtTotalVotes(sec);
+    const threshold = districtThreshold(sec);
+    const parts = [];
+    if (totalVotes > 0) parts.push(t('summaryDistrictTotal', { n: dList.length, total: totalVotes, threshold }));
+    else parts.push(t('summaryDistrictEmpty'));
+    const totals = districtCategoryTotals(sec);
+    for (const c of DISTRICT_CATS) {
+      const st = totals[c.id];
+      if (st && st.count > 0) parts.push(t('summaryDistrictCat', { name: esc(districtCategory(c.id).name), count: st.count, votes: st.votes }));
+    }
+    $('#stageSummary').innerHTML = joinSummary(parts);
+    return;
+  }
+
   if (isPres) {
     const cabinet = sec.cabinet || [];
     const parts = [t('summaryPresCount', { n: 1 + cabinet.length })];
@@ -4228,6 +4645,31 @@ function updateStageBar() {
 
 function syncDerivedUI() {
   const mode = ui.mode, sec = data[mode], list = getList(sec, mode), total = sumSeats(list);
+  if (mode === 'district') {
+    const dList = sec.districts || [], totalVotes = districtTotalVotes(sec);
+    $$('#inspector [data-share]').forEach(el => {
+      const it = dList.find(x => x.id === el.dataset.share);
+      el.textContent = it && totalVotes > 0 ? formatPct(it.votes / totalVotes * 100) : '0%';
+    });
+    const totalEl = $('#seatTotal');
+    if (totalEl) totalEl.textContent = String(totalVotes);
+    dList.forEach(it => {
+      const dot = document.querySelector(`[data-dot="${it.id}"]`);
+      if (dot) dot.style.background = districtCategory(it.category).color;
+      const row = $(`[data-row-id="${it.id}"]`);
+      if (row) {
+        const inp = row.querySelector('[data-field="votes"]');
+        if (inp && document.activeElement !== inp) inp.value = String(it.votes);
+        const dec = row.querySelector('[data-action="district-vote-dec"]');
+        const inc = row.querySelector('[data-action="district-vote-inc"]');
+        if (dec) dec.disabled = it.votes <= 0;
+        if (inc) inc.disabled = it.votes >= DISTRICT_MAX_VOTES;
+      }
+    });
+    updateStageBar();
+    updateUndoRedo();
+    return;
+  }
   $$('#inspector [data-share]').forEach(el => {
     const it = list.find(x => x.id === el.dataset.share);
     el.textContent = it && total > 0 ? formatPct(it.seats / total * 100) : '0%';
@@ -4480,7 +4922,95 @@ function buildPresidencyInspectorHTML() {
   </div>`;
 }
 
+function districtRowHTML(item, idx, total) {
+  const cat = districtCategory(item.category);
+  const pct = total > 0 ? formatPct(item.votes / total * 100) : '0%';
+  const sub = districtSecondaryName(item);
+  const opts = DISTRICT_CATS.map(c => `<option value="${c.id}" ${c.id === item.category ? 'selected' : ''}>${esc(districtCategory(c.id).name)}</option>`).join('');
+  const stepper = `<div class="stepper" aria-label="${esc(t('districtVotesAria'))}">`
+    + `<button type="button" data-action="district-vote-dec" data-id="${item.id}" ${item.votes <= 0 ? 'disabled' : ''} aria-label="${esc(t('districtVoteDec'))}" title="${esc(t('districtVoteDec'))}">−</button>`
+    + `<input data-field="votes" data-id="${item.id}" type="number" inputmode="numeric" min="0" max="${DISTRICT_MAX_VOTES}" value="${item.votes}" aria-label="${esc(t('districtVotesAria'))}">`
+    + `<button type="button" data-action="district-vote-inc" data-id="${item.id}" ${item.votes >= DISTRICT_MAX_VOTES ? 'disabled' : ''} aria-label="${esc(t('districtVoteInc'))}" title="${esc(t('districtVoteInc'))}">+</button></div>`;
+  return `<div class="party-row district-row" data-row-id="${item.id}">`
+    + `<div class="row-main">`
+    + `<span class="district-index">${pad2(idx + 1)}</span>`
+    + `<span class="district-dot" data-dot="${item.id}" style="background:${cat.color}" title="${esc(cat.name)}"></span>`
+    + `<div class="district-name"><b>${esc(districtPrimaryName(item))}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`
+    + `<span class="district-share" data-share="${item.id}">${pct}</span>`
+    + `</div>`
+    + `<div class="row-meta district-meta">`
+    + `<select class="select cat-select" data-field="category" data-id="${item.id}" aria-label="${esc(t('districtCategoryAria'))}">${opts}</select>`
+    + `${stepper}`
+    + `</div></div>`;
+}
+function buildDistrictInspectorHTML() {
+  const sec = data.district;
+  const list = sec.districts || [];
+  const total = districtTotalVotes(sec);
+  const presets = presetsFor('district');
+  const presetOptions = presets.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join('');
+  return `<div class="inspector-head">
+    <div>
+      <div class="inspector-eyebrow">EDITOR</div>
+      <h2 class="inspector-title">${t('designPanel')}</h2>
+    </div>
+    <label class="preset-wrap">
+      <span class="sr-only">${t('loadPresetAria')}</span>
+      <select id="presetSelect" class="select preset-select" aria-label="${esc(t('loadPresetAria'))}">
+        <option value="">${t('loadPreset')}</option>${presetOptions}
+      </select>
+    </label>
+  </div>
+  <div class="inspector-body" id="inspectorBody">
+
+    <section class="section">
+      <div class="section-head"><h3 class="section-title">${t('sectionDistrictChamber')}</h3><span class="section-note">${t('sectionDistrictChamberNote')}</span></div>
+      <div class="field">
+        <label for="f-eyebrow">${t('eyebrowLabel')}</label>
+        <input id="f-eyebrow" class="input" data-field="eyebrow" type="text" maxlength="${MAX_EYEBROW_LEN}" value="${esc(sec.eyebrow)}" placeholder="${esc(t('eyebrowPh'))}">
+      </div>
+      <div class="field">
+        <label for="f-title">${t('titleLabel')}</label>
+        <input id="f-title" class="input" data-field="title" type="text" maxlength="${MAX_TITLE_LEN}" value="${esc(sec.title)}" placeholder="${esc(t('titlePh'))}">
+      </div>
+      <div class="field">
+        <label for="f-subtitle">${t('subtitleLabel')}</label>
+        <input id="f-subtitle" class="input" data-field="subtitle" type="text" maxlength="${MAX_SUBTITLE_LEN}" value="${esc(sec.subtitle)}" placeholder="${esc(t('subtitlePh'))}">
+      </div>
+      <div class="field">
+        <label for="f-description">${t('districtDescriptionLabel')}</label>
+        <textarea id="f-description" class="input textarea" data-field="description" rows="3" maxlength="${MAX_DESCRIPTION_LEN}" placeholder="${esc(t('districtDescriptionPh'))}" aria-label="${esc(t('districtDescriptionAria'))}">${esc(sec.description || '')}</textarea>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h3 class="section-title">${t('sectionDistricts')}</h3>
+        <span class="count-pill">${t('totalCountDistrictVotes', { n: list.length, votes: `<span id="seatTotal">${total}</span>` })}</span>
+      </div>
+      <p class="section-help">${t('helpDistricts')}</p>
+      <div class="party-list" id="partyList">
+        ${list.map((it, i) => districtRowHTML(it, i, total)).join('')}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h3 class="section-title">${t('sectionOptions')}</h3><span class="section-note">${t('optionsNote')}</span></div>
+      <div class="toggle-list">
+        ${toggleHTML('showLabels', t('optShowLabels'), t('optShowLabelsDesc'), sec.options.showLabels !== false)}
+        ${toggleHTML('showVotes', t('optShowVotes'), t('optShowVotesDesc'), sec.options.showVotes !== false)}
+        ${toggleHTML('showLegend', t('optShowLegend'), t('optShowLegendDesc'), sec.options.showLegend !== false)}
+      </div>
+    </section>
+
+    <div class="inspector-foot">
+      <span class="foot-dot" aria-hidden="true"></span>
+      <span>${t('footerNote')}</span>
+    </div>
+  </div>`;
+}
 function buildInspectorHTML() {
+  if (ui.mode === 'district') return buildDistrictInspectorHTML();
   if (ui.mode === 'presidency') return buildPresidencyInspectorHTML();
   const mode = ui.mode, isCourt = mode === 'court', sec = data[mode];
   const list = getList(sec, mode);
@@ -4728,6 +5258,20 @@ inspectorEl.addEventListener('click', (e) => {
   const action = btn.dataset.action;
   const mode = ui.mode, sec = data[mode], list = getList(sec, mode);
 
+  if (action === 'district-vote-dec' || action === 'district-vote-inc') {
+    if (mode !== 'district') return;
+    const id = btn.dataset.id;
+    const item = (sec.districts || []).find(x => x.id === id);
+    if (!item) return;
+    recordHistory('votes:' + id);
+    item.votes = clamp((Number(item.votes) || 0) + (action === 'district-vote-inc' ? 1 : -1), 0, DISTRICT_MAX_VOTES);
+    resetRowInput(id, 'votes', item.votes);
+    syncDerivedUI();
+    draw();
+    save();
+    return;
+  }
+
   if (action === 'add') {
     const maxList = mode === 'presidency' ? MAX_CABINET : MAX_PARTIES;
     if (list.length >= maxList) return;
@@ -4900,6 +5444,23 @@ inspectorEl.addEventListener('input', (e) => {
   if (!field) return;
   const mode = ui.mode, sec = data[mode];
 
+  if (field === 'votes') {
+    if (mode !== 'district') return;
+    const id = el.dataset.id || (el.closest('[data-row-id]') || { dataset: {} }).dataset.rowId;
+    const item = (sec.districts || []).find(x => x.id === id);
+    if (!item || el.value === '') return;
+    let v = Math.round(Number(el.value));
+    if (!isFinite(v)) return;
+    v = clamp(v, 0, DISTRICT_MAX_VOTES);
+    recordHistory('votes:' + id);
+    item.votes = v;
+    if (String(v) !== el.value) el.value = String(v);
+    syncDerivedUI();
+    draw();
+    save();
+    return;
+  }
+
   if (field === 'speakerName') {
     if (mode !== 'parliament') return;
     recordHistory('field:speakerName');
@@ -5039,6 +5600,17 @@ inspectorEl.addEventListener('change', (e) => {
   }
   const field = el.dataset.field;
   if (!field) return;
+  if (mode === 'district' && field === 'category') {
+    const id = el.dataset.id || (el.closest('[data-row-id]') || { dataset: {} }).dataset.rowId;
+    const item = (sec.districts || []).find(x => x.id === id);
+    if (!item) return;
+    recordHistory('cat:' + id);
+    item.category = DISTRICT_CATS.some(c => c.id === el.value) ? el.value : item.category;
+    syncDerivedUI();
+    draw();
+    save();
+    return;
+  }
   if (mode === 'court' && field.indexOf('vote-') === 0) {
     const row = el.closest('[data-row-id]');
     if (!row) return;
@@ -5185,7 +5757,7 @@ importFile.addEventListener('change', () => {
     let obj;
     try { obj = JSON.parse(String(reader.result)); } catch (err) { toast(t('toastImportBadJson'), 'error'); return; }
     const payload = (obj && typeof obj === 'object' && obj.data && typeof obj.data === 'object') ? obj.data : obj;
-    if (!payload || typeof payload !== 'object' || (!payload.parliament && !payload.court && !payload.presidency)) {
+    if (!payload || typeof payload !== 'object' || (!payload.parliament && !payload.court && !payload.presidency && !payload.district)) {
       toast(t('toastImportNoData'), 'error');
       return;
     }
@@ -5235,7 +5807,7 @@ function exportFilename() {
   const mode = ui.mode;
   const sec = data[mode];
   const title = safeFilePart(sec.title) || t('unnamedTitle');
-  const kind = mode === 'court' ? t('fileCourt') : mode === 'presidency' ? t('filePresidency') : t('fileParliament');
+  const kind = mode === 'court' ? t('fileCourt') : mode === 'presidency' ? t('filePresidency') : mode === 'district' ? t('fileDistrict') : t('fileParliament');
   return `${t('fileBase')}-${kind}-${title}-${exportState.scale}x.png`;
 }
 function setExportScaleButtons() {
